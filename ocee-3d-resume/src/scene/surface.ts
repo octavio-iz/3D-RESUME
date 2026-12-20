@@ -282,19 +282,33 @@ surfK = uSurfKind;
 }
 `;
 
-// Gouache light: the direct sun is eased into two soft value steps (lit /
-// shade) and the shade side is cooled toward lavender, as in Moebius's flat
-// colour planes. Measured on the light reaching the surface (not its colour),
+// Gouache light: the direct sun snaps to three flat value steps and the
+// shade side is cooled toward lavender, as in Moebius's flat colour planes. Measured on the light reaching the surface (not its colour),
 // so dark paint isn't mistaken for shadow. On desktop, the deepest shade
 // within a few metres also gets a whisper of world-anchored pen hatching.
 const FRAG_TOON = /* glsl */ `
 {
   vec3 lw = vec3( 0.299, 0.587, 0.114 );
   float lum = dot( reflectedLight.directDiffuse, lw ) / max( dot( diffuseColor.rgb, lw ), 0.02 );
-  float band = smoothstep( 0.08, 0.22, lum ) * 0.55 + smoothstep( 0.35, 0.6, lum ) * 0.45;
-  reflectedLight.directDiffuse = mix( reflectedLight.directDiffuse, reflectedLight.directDiffuse * ( 0.72 + 0.38 * band ), 0.42 );
+  // Cel ramp: the sunlight on a surface snaps to three flat tones (shade,
+  // half-light, full light) with crisp, anti-aliased edges, the way a
+  // colourist lays flat gouache planes. Water keeps its soft shading.
+  if ( surfK != 12 ) {
+    float e = fwidth( lum ) * 1.5 + 0.01;
+    float tone = smoothstep( 0.12 - e, 0.12 + e, lum ) * 0.5 + smoothstep( 0.46 - e, 0.46 + e, lum ) * 0.5;
+    float target = tone * 0.82;
+    reflectedLight.directDiffuse *= target / max( lum, 0.02 );
+    // flat highlights instead of a plastic sheen: specular becomes a
+    // sharp-edged dab where it is strongest, and nothing elsewhere
+    float sp = dot( reflectedLight.directSpecular, lw );
+    float spe = fwidth( sp ) + 0.01;
+    reflectedLight.directSpecular *= smoothstep( 0.35 - spe, 0.35 + spe, sp ) * 0.6;
+    reflectedLight.indirectSpecular *= 0.55;
+  }
+  // shade is cooled toward lavender and lit planes warmed a touch, so the
+  // shadow side reads as a different colour, not just a darker one
   float inShade = 1.0 - smoothstep( 0.05, 0.26, lum );
-  reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, reflectedLight.indirectDiffuse * vec3( 0.86, 0.84, 1.16 ), inShade * 0.45 );
+  reflectedLight.indirectDiffuse *= mix( vec3( 1.03, 1.0, 0.95 ), vec3( 0.8, 0.78, 1.2 ), inShade );
   #ifndef SURF_LITE
   if ( surfK != 12 ) {
     float camD = length( cameraPosition - vSWPos );
