@@ -105,7 +105,6 @@ const en: Copy = {
       points: [
         "Built El Niño Américas, a map of the 2026–27 El Niño in 17 regions.",
         "Pulls weekly data from NOAA, the UN and national agencies.",
-        "Built Caudal, a system dynamics model for running and growing Kiosco.",
         "Studying EDF Corporate Climate Action Essentials.",
         "Finished Course 1 of Meta Social Media Marketing.",
       ],
@@ -224,7 +223,6 @@ const es: Copy = {
       points: [
         "Creé El Niño Américas, un mapa de El Niño 2026–27 en 17 regiones.",
         "Toma datos semanales de NOAA, la ONU y agencias nacionales.",
-        "Creé Caudal: dinámica de sistemas para gestionar y hacer crecer Kiosco.",
         "Cursando EDF Corporate Climate Action Essentials.",
         "Terminé el Curso 1 de Meta Social Media Marketing.",
       ],
