@@ -153,12 +153,6 @@ const en: Copy = {
       tags: ["Astronomy", "3D map", "Three.js"],
       href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
     },
-    {
-      title: "Caudal",
-      description: "A system dynamics modeler for planning how Kiosco runs and grows.",
-      tags: ["System dynamics"],
-      href: "", // TO FILL: link, or keep private
-    },
   ],
   ui: {
     works: "Works",
@@ -273,12 +267,6 @@ const es: Copy = {
       description: "Un mapa 3D de los tres objetos interestelares conocidos, 1I, 2I y 3I, y de cómo el Observatorio Rubin busca el próximo.",
       tags: ["Astronomía", "Mapa 3D", "Three.js"],
       href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
-    },
-    {
-      title: "Caudal",
-      description: "Un modelador de dinámica de sistemas para planificar cómo funciona y crece Kiosco.",
-      tags: ["Dinámica de sistemas"],
-      href: "",
     },
   ],
   ui: {
