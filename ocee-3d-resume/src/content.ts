@@ -25,7 +25,10 @@ export type Copy = {
   profile: {
     name: string;
     title: string;
+    // one line on what you do, under your title (fix 1 of the Dec 20 critique)
     tagline: string;
+    // the small "scroll" prompt under the tagline
+    hint: string;
     location: string;
     links: { label: string; href: string }[];
     // résumé PDF; "" hides the Résumé button until there is one
@@ -41,6 +44,9 @@ export type Copy = {
     sound: string;
     soundOn: string;
     soundOff: string;
+    motion: string;
+    motionOn: string;
+    motionOff: string;
     newTab: string;
     langLabel: string;
     credit: string;
@@ -61,8 +67,11 @@ const en: Copy = {
   profile: {
     name: "Octavio Izaurralde",
     title: "Sustainability Strategist · Brand Founder · Creative Technologist",
-    tagline: "Scroll to walk through my story in 3D.",
-    location: "Miami, FL",
+    // DRAFT for Ocee to approve or rewrite: built only from facts already on this site
+    tagline:
+      "I turn climate data, materials and design into things people use: an El Niño climate dashboard, a small-batch lifestyle brand and a system dynamics model.",
+    hint: "Scroll to walk through it in 3D.",
+    location: "Miami, FL · English / Español",
     resumeHref: "",
     links: [
       { label: "Email", href: links.email },
@@ -85,10 +94,9 @@ const en: Copy = {
     {
       spot: "The door",
       period: "2024", // TO FILL: start year
-      role: "Studio & Technical Craft",
+      role: "B.S. in Sustainability, Energy",
       org: "Arizona State University",
       points: [
-        "B.S. in Sustainability, concentration in energy, 2024.",
         "Tools: Adobe Creative Suite, Procreate, Shopify, Obsidian, system dynamics modeling.",
       ],
     },
@@ -106,7 +114,9 @@ const en: Copy = {
     {
       spot: "Community garden",
       period: "Now", // TO FILL: start year
-      role: "Community & Collaborations",
+      // was "Community & Collaborations"; renamed to match the one item shown.
+      // TO DECIDE: add the futbol club proposals and switch back, or keep this.
+      role: "Logo and brand design",
       org: "La Teteria", // TO FILL: community, group or partners
       points: [
         "Designed the logo and a vector logo kit for La Teteria's social media team.",
@@ -136,7 +146,9 @@ const en: Copy = {
       title: "El Niño Américas",
       description: "Interactive map of the 2026–27 El Niño's impacts across 17 regions, with an animated Pacific cross-section and data sourced weekly in three languages.",
       tags: ["Climate", "Data viz", "3 languages"],
-      href: "", // TO FILL: link
+      // TO FILL once the dashboard is published: "https://octavio-iz.github.io/el-nino-americas/"
+      // (that address showed GitHub's 404 page on Dec 20, so the card stays unlinked)
+      href: "",
     },
     {
       title: "Caudal",
@@ -156,6 +168,9 @@ const en: Copy = {
     sound: "Sound",
     soundOn: "Sound on",
     soundOff: "Sound off",
+    motion: "Motion",
+    motionOn: "Motion on",
+    motionOff: "Motion paused",
     newTab: "(opens in a new tab)",
     langLabel: "Language",
     credit: "© 2027 Kiosco Studios",
@@ -171,8 +186,11 @@ const es: Copy = {
   profile: {
     name: "Octavio Izaurralde",
     title: "Estratega en sustentabilidad · Fundador de marca · Tecnólogo creativo",
-    tagline: "Deslizá para recorrer mi historia en 3D.",
-    location: "Miami, FL",
+    // BORRADOR para que Ocee lo apruebe o reescriba
+    tagline:
+      "Convierto datos climáticos, materiales y diseño en cosas que la gente usa: un tablero climático sobre El Niño, una marca lifestyle de pequeños lotes y un modelo de dinámica de sistemas.",
+    hint: "Deslizá para recorrerlo en 3D.",
+    location: "Miami, FL · English / Español",
     resumeHref: "",
     links: [
       { label: "Email", href: links.email },
@@ -194,10 +212,9 @@ const es: Copy = {
     {
       spot: "La puerta",
       period: "2024",
-      role: "Estudio y oficio técnico",
+      role: "Licenciatura en Sustentabilidad, Energía",
       org: "Arizona State University",
       points: [
-        "Licenciatura (B.S.) en Sustentabilidad, orientación en energía, 2024.",
         "Herramientas: Adobe Creative Suite, Procreate, Shopify, Obsidian, modelado de dinámica de sistemas.",
       ],
     },
@@ -215,7 +232,7 @@ const es: Copy = {
     {
       spot: "Huerta comunitaria",
       period: "Hoy",
-      role: "Comunidad y colaboraciones",
+      role: "Diseño de logo y marca",
       org: "La Teteria",
       points: [
         "Diseñé el logo y un kit vectorial de logos para el equipo de redes sociales de La Teteria.",
@@ -263,6 +280,9 @@ const es: Copy = {
     sound: "Sonido",
     soundOn: "Sonido sí",
     soundOff: "Sonido no",
+    motion: "Movimiento",
+    motionOn: "Movimiento sí",
+    motionOff: "Movimiento en pausa",
     newTab: "(se abre en una pestaña nueva)",
     langLabel: "Idioma",
     credit: "© 2027 Kiosco Studios",

@@ -35,6 +35,9 @@ export function goToStop(index: number) {
   goTo(index);
 }
 
+// One slug per stop, in order: hero, five résumé stops, Works.
+export const SLUGS = ["intro", "kiosk", "door", "solar", "garden", "mango", "works"];
+
 const LOCK_MS = 850; // time for one smooth move between stops
 export const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -152,6 +155,16 @@ export function trackScroll(el: HTMLElement) {
     el.scrollTo({ top: ps[k].offsetTop, behavior: instant ? "auto" : "smooth" });
   };
   goTo = scrollToIndex;
+
+  // A link for each stop (#works, #solar…): opens there, and the address
+  // follows the active stop so a visitor can copy a link to it.
+  const start = SLUGS.indexOf(location.hash.slice(1));
+  if (start > 0) requestAnimationFrame(() => scrollToIndex(start));
+  const offHash = onActiveIndex((i) => {
+    if (!SLUGS[i]) return;
+    const url = i ? `#${SLUGS[i]}` : location.pathname + location.search;
+    if (url !== (i ? location.hash : location.pathname + location.search + location.hash)) history.replaceState(null, "", url);
+  });
   const step = (dir: 1 | -1) => {
     // Going up out of a tall section lands on the previous section's top.
     scrollToIndex(currentIndex() + dir);
@@ -268,6 +281,7 @@ export function trackScroll(el: HTMLElement) {
   // iOS Safari resizes the visual viewport (toolbar collapsing) without always firing resize
   window.visualViewport?.addEventListener("resize", onResize);
   return () => {
+    offHash();
     window.visualViewport?.removeEventListener("resize", onResize);
     el.removeEventListener("touchcancel", onTouchCancel);
     el.classList.remove("snap");

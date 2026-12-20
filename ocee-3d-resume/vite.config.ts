@@ -13,6 +13,9 @@ export default defineConfig({
         // Vendor libraries get their own long-lived chunks, so editing the scene
         // or the text doesn't make returning visitors re-download three.js.
         manualChunks(id) {
+          // Vite's preload helper must not ride in a vendor chunk, or the entry
+          // has to load three.js before the page can show anything
+          if (id.includes("vite/preload-helper")) return "preload";
           if (!id.includes("node_modules")) return;
           // post-processing (ambient occlusion, bloom) only loads on desktop
           if (id.includes("postprocessing") || id.includes("n8ao")) return "fx";
