@@ -22,7 +22,9 @@ export function SunSweep() {
     const between = Math.sin(Math.PI * f);
     glow.current += (between - glow.current) * Math.min(1, dt * 6);
     l.intensity = glow.current * 2.4;
-    l.visible = glow.current > 0.01;
+    // stays "on" at zero intensity: switching it off and on would change the
+    // scene's light count, and every material would recompile its shader the
+    // first time the camera moves (a long freeze on phones)
     ca.set(HUES[i % HUES.length]);
     cb.set(HUES[(i + 1) % HUES.length]);
     l.color.copy(ca).lerp(cb, f);

@@ -7,6 +7,7 @@ import { LITE } from "../lite";
 import { kioscoFocus, Sunglasses } from "./Ocee";
 import { laMonaPrint } from "./body";
 import { tagAvatarSurfaces } from "./surface";
+import { useCompiledBeforeShow } from "./WarmUp";
 import { bend, makeRig, midJoint, modelPos, orient, resetRig, V } from "./avatarRig";
 
 // Ocee's own 3D avatar (from their model.glb, compressed to ocee-avatar.glb),
@@ -58,6 +59,8 @@ export function OceeAvatar({ position }: { position: V3 }) {
     r.bones.RightHandPinky1?.scale.setScalar(0.8);
     return r;
   }, [scene]);
+  // stay on the stand-in until this model's shaders are compiled
+  useCompiledBeforeShow(scene);
 
   const b = rig.bones;
   // fixed measurements from the rest (T) pose

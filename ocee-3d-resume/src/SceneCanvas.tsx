@@ -5,6 +5,7 @@ import * as THREE from "three";
 import Scene from "./Scene";
 import { onScrollMove, scrollState } from "./scroll";
 import { carShadow } from "./scene/Citroen2CV";
+import { WarmUp } from "./scene/WarmUp";
 
 import { LITE } from "./lite";
 export { LITE };
@@ -25,20 +26,24 @@ export default function SceneCanvas({ onReady }: { onReady: () => void }) {
       // near/far kept tight (sky dome is 90 m) so the depth buffer has the
       // precision to stop close surfaces and the AO pass from shimmering
       camera={{ position: [-12.5, 3.3, 12.5], fov: 50, near: 0.2, far: 220 }}
-      onCreated={({ gl }) => {
+      onCreated={(state) => {
+        const { gl } = state;
+        // dev builds (or ?stats): lets the browser console read draw calls and frame stats
+        if (import.meta.env.DEV || location.search.includes("stats")) (window as unknown as { __r3f: typeof state }).__r3f = state;
         // iOS can drop the GL context when the tab is backgrounded: let it restore
         gl.domElement.addEventListener("webglcontextlost", (e) => e.preventDefault(), false);
         // ...and once it's back, redraw (shadows included)
         gl.domElement.addEventListener("webglcontextrestored", () => {
           gl.shadowMap.needsUpdate = true;
         });
-        requestAnimationFrame(onReady);
       }}
     >
       {/* any device that can't hold the frame rate drops to 1x pixels */}
       <PerformanceMonitor onDecline={() => setDpr(1)} />
       {LITE && <PhoneClock />}
       <Scene lite={LITE} />
+      {/* shows the scene once every shader is compiled (or after 4 s) */}
+      <WarmUp onDone={onReady} lite={LITE} />
     </Canvas>
   );
 }
