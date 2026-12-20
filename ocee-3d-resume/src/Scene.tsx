@@ -1,0 +1,146 @@
+import { Citroen2CV } from "./scene/Citroen2CV";
+import { Spoonbill } from "./scene/Spoonbill";
+import { SunSweep } from "./scene/SunSweep";
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect } from "react";
+import { surfaceAll, surfTime } from "./scene/surface";
+// Composition root for the 3D scene. The pieces live in ./scene/.
+import { ContactShadows } from "@react-three/drei";
+import { SkyLight } from "./scene/SkyLight";
+import { lazy, Suspense } from "react";
+const Effects = lazy(() => import("./scene/Effects"));
+import { CameraRig } from "./scene/CameraRig";
+import {
+  Bike,
+  BikeRack,
+  RepairStand,
+  Bins,
+  RainCatcher,
+  CommunityGarden,
+  MangoTree,
+  Palms,
+  Street,
+  SunsetSky,
+  Swamp,
+} from "./scene/Environment";
+import {
+  Battery,
+  Facade,
+  Mural,
+  RefillStation,
+  Roof,
+  SolarHeater,
+} from "./scene/House";
+import { FRONT, H } from "./scene/palette";
+import { StaticBatch } from "./scene/StaticBatch";
+
+// Gives every material its real-world surface detail (see scene/surface.ts).
+// Re-checks for a few seconds so lazily loaded pieces get it too.
+function SurfacePatcher({ lite }: { lite: boolean }) {
+  const scene = useThree((s) => s.scene);
+  // patch once on mount, then a few times as late pieces (lazy chunks,
+  // merged batches) appear, instead of polling every 20 frames for 10 s
+  useEffect(() => {
+    surfaceAll(scene, lite);
+    const ids = [300, 1200, 3500, 8000].map((ms) => window.setTimeout(() => surfaceAll(scene, lite), ms));
+    return () => ids.forEach((id) => window.clearTimeout(id));
+  }, [scene, lite]);
+  useFrame((st) => {
+    surfTime.value = st.clock.elapsedTime;
+  });
+  return null;
+}
+
+export default function Scene({ lite = false }: { lite?: boolean }) {
+  return (
+    <>
+      <SurfacePatcher lite={lite} />
+      <SunsetSky />
+      <fog attach="fog" args={["#d6e4f8", 22, 68]} />
+      {/* image-based light: sky, horizon, low sun and ground bounce, made in code */}
+      <SkyLight size={lite ? 128 : 256} />
+      <hemisphereLight args={["#9ed4ff", "#b89ec9", 0.26]} />
+      <directionalLight
+        // midday sun, tilted just off vertical so walls and faces get shape
+        position={[4.5, 19.5, 5.5]}
+        intensity={2.85}
+        color="#fff2dc"
+        castShadow
+        shadow-mapSize={lite ? [1024, 1024] : [2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
+        shadow-radius={3}
+        shadow-camera-left={-11}
+        shadow-camera-right={11}
+        shadow-camera-top={11}
+        shadow-camera-bottom={-11}
+      />
+      <directionalLight
+        position={[-6, 8, -12]}
+        intensity={0.48}
+        color="#8e94f2"
+      />
+      {/* no ambient light: the sky light and hemisphere carry the bounce */}
+      <CameraRig />
+      {/* roseate spoonbill gliding across the far sky (opening view) */}
+      <Spoonbill />
+      <SunSweep />
+      {/* electric Citroën 2CV that drives by on the final (Works) view */}
+      <Citroen2CV lane={[0, 0, FRONT + 4.6]} />
+      <StaticBatch>
+        <Facade lite={lite} />
+        <Mural lite={lite} />
+        {/* bike rack in front of the mural, bikes nosed in toward the wall */}
+        <BikeRack position={[-4.55, 0, 0]} count={3} gap={1.15} />
+        <RepairStand position={[-4.3, 0, 1.45]} />
+        <Bike
+          position={[-4.7, 0, -1.72]}
+          rotation={Math.PI}
+          color="#2ec4b6"
+          accent="#fff6ec"
+          basket
+        />
+        <Bike
+          position={[-4.7, 0, -0.57]}
+          rotation={Math.PI}
+          color="#ffd166"
+          accent="#ff4f8b"
+          lean={0.04}
+        />
+        <Bike
+          position={[-4.7, 0, 0.58]}
+          rotation={Math.PI}
+          color="#b388eb"
+          accent="#fff6ec"
+          lean={-0.03}
+        />
+        <Roof />
+        <Street />
+        <MangoTree />
+        <CommunityGarden position={[-7.0, 0, -1.3]} />
+        <Palms />
+        <RainCatcher position={[3.38, 0.12, FRONT + 0.35]} />
+        <Bins position={[3.9, 0.12, FRONT + 0.4]} />
+        <RefillStation position={[-2.68, 0.91, FRONT + 0.25]} />
+        <SolarHeater position={[1.1, H, 1.05]} />
+        <Battery position={[0.27, 1.55, FRONT + 0.07]} />
+        <Swamp />
+      </StaticBatch>
+      {!lite && (
+        <Suspense fallback={null}>
+          <Effects />
+        </Suspense>
+      )}
+      {!lite && (
+      <ContactShadows
+        frames={1}
+        position={[0, 0.13, FRONT + 1.5]}
+        opacity={0.25}
+        scale={14}
+        blur={2.5}
+        far={4}
+      />
+      )}
+    </>
+  );
+}

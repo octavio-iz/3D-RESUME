@@ -1,0 +1,1826 @@
+import { useLangMap } from "../lang";
+import { Suspense, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { StaticBatch } from "./StaticBatch";
+import * as THREE from "three";
+import {
+  Box,
+  Instanced,
+  Leaves,
+  leafPoints,
+  Tube,
+  cached,
+  canvasTexture,
+  unitCylinder,
+  type Inst,
+} from "./Primitives";
+import { C, FRONT, ISLAND, type V3 } from "./palette";
+import { frondTexture } from "./foliage";
+import { Lilies } from "./Lilies";
+import { Reader } from "./Reader";
+import { ReaderAvatar } from "./ReaderAvatar";
+import { Deferred } from "./Deferred";
+import { LITE } from "../lite";
+import { AvatarErrorBoundary } from "./AvatarErrorBoundary";
+import { Sunflower } from "./Sunflower";
+
+export function Street() {
+  // Pastel pink/white checkerboard tiles, Miami-deco style.
+  const tiles = useMemo(() => {
+    // toned down from pure white so the pattern survives the midday sun
+    const t = canvasTexture(256, 256, (g) => {
+      g.fillStyle = "#6f6c82"; // grout: soft plum-slate ink
+      g.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 2; y++)
+        for (let x = 0; x < 2; x++) {
+          g.fillStyle = (x + y) % 2 ? "#6fc4c9" : "#e4dccd";
+          g.fillRect(x * 128 + 3, y * 128 + 3, 122, 122);
+        }
+    });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2 * ISLAND - 6, 3); // one tile pair per metre, the road's full length
+    t.userData.surface = "tile";
+    return t;
+  }, []);
+  return (
+    <group>
+      {/* sidewalk tiles */}
+      <mesh position={[0, 0.06, FRONT + 1.5]} receiveShadow>
+        <boxGeometry args={[2 * ISLAND - 6, 0.12, 3]} />
+        <meshStandardMaterial map={tiles} roughness={0.85} envMapIntensity={0.6} />
+      </mesh>
+      {/* curb + street */}
+      <Box p={[0, 0.08, FRONT + 3.05]} s={[2 * ISLAND - 6, 0.16, 0.12]} c="#2ec4b6" />
+      <Box
+        p={[0, -0.01, FRONT + 6]}
+        s={[2 * ISLAND - 6, 0.02, 6]}
+        c={C.street}
+        roughness={1}
+        surface="asphalt"
+      />
+      {Array.from({ length: 12 }, (_, i) => (
+        <Box
+          key={i}
+          p={[-19 + i * 3.4, 0.005, FRONT + 6]}
+          s={[1.6, 0.01, 0.12]}
+          c="#ffd166"
+          sharp
+        />
+      ))}
+      {Array.from({ length: 7 }, (_, i) => (
+        <Box
+          key={`c${i}`}
+          p={[-7.5, 0.006, FRONT + 3.6 + i * 0.75]}
+          s={[1.8, 0.01, 0.38]}
+          c="#fff6ec"
+          sharp
+        />
+      ))}
+      {/* ground: a sandy island that fades into marsh, then swamp water */}
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -0.02, 0]}
+        receiveShadow
+      >
+        <circleGeometry args={[ISLAND, 64]} />
+        <meshStandardMaterial color="#e6d2b0" roughness={1} userData={{ surface: "sand" }} />
+      </mesh>
+      {/* planters on the sidewalk */}
+      {[-3.2, 0.1].map((x) => (
+        <group key={x}>
+          <Box p={[x, 0.35, FRONT + 0.5]} s={[0.5, 0.5, 0.5]} c="#ff9f68" />
+          <Box p={[x, 0.61, FRONT + 0.5]} s={[0.44, 0.02, 0.44]} c="#5a3b2a" sharp />
+          <Leaves at={[x, 0.82, FRONT + 0.5]} n={7} spread={0.14} size={0.14} smooth />
+        </group>
+      ))}
+      {/* pink bike parked to the right of the mango tree */}
+      <Bike
+        position={[6.2, 0.12, FRONT + 2.1]}
+        rotation={-0.35}
+        color="#ff4f8b"
+        accent="#2ec4b6"
+      />
+    </group>
+  );
+}
+
+// Shared radial-spoke texture for every wheel (transparent between spokes).
+let _spokeMat: THREE.MeshBasicMaterial | null = null;
+function spokeMaterial() {
+  if (_spokeMat) return _spokeMat;
+  const tex = canvasTexture(128, 128, (g) => {
+    g.strokeStyle = "#d9d9e0";
+    g.lineWidth = 2;
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const off = i % 2 ? 0.35 : -0.35; // tangential lacing
+      g.beginPath();
+      g.moveTo(64 + Math.cos(a + off) * 7, 64 + Math.sin(a + off) * 7);
+      g.lineTo(64 + Math.cos(a) * 63, 64 + Math.sin(a) * 63);
+      g.stroke();
+    }
+  });
+  _spokeMat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  return _spokeMat;
+}
+const spokeDisc = new THREE.CircleGeometry(0.33 - 0.055, 24);
+
+export function Wheel({ x }: { x: number }) {
+  const R = 0.33;
+  return (
+    <group position={[x, R, 0]}>
+      {/* tyre, rim, hub */}
+      <mesh castShadow>
+        <torusGeometry args={[R - 0.02, 0.026, 10, 40]} />
+        <meshStandardMaterial color="#26222b" roughness={0.9} />
+      </mesh>
+      <mesh>
+        <torusGeometry args={[R - 0.055, 0.012, 8, 40]} />
+        <meshStandardMaterial
+          color="#e8e8ee"
+          metalness={0.8}
+          roughness={0.25}
+        />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.025, 0.025, 0.1, 12]} />
+        <meshStandardMaterial color="#cfcfd6" metalness={0.8} roughness={0.3} />
+      </mesh>
+      {/* spokes: one textured disc instead of 16 thin tubes */}
+      <mesh geometry={spokeDisc} material={spokeMaterial()} />
+    </group>
+  );
+}
+
+// Wicker weave: vertical stakes with horizontal reeds woven over and under,
+// small gaps between them (alpha-cut) so it reads as a real basket.
+let _wicker: THREE.MeshStandardMaterial | null = null;
+function wickerMat() {
+  if (_wicker) return _wicker;
+  const map = canvasTexture(128, 64, (g) => {
+    g.clearRect(0, 0, 128, 64);
+    // stakes
+    g.fillStyle = "#a8794c";
+    for (let x = 4; x < 128; x += 16) g.fillRect(x, 0, 5, 64);
+    // reeds, alternating over/under
+    for (let r = 0; r < 6; r++) {
+      const y = 2 + r * 10.5;
+      for (let x = 0; x < 128; x += 16) {
+        const over = ((x / 16) + r) % 2 === 0;
+        g.fillStyle = over ? "#e2b884" : "#c99a68";
+        g.beginPath();
+        g.ellipse(x + 8 + (over ? 0 : 0), y + 4, 9, 4, 0, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = "rgba(42,27,61,0.35)";
+        g.lineWidth = 1;
+        g.stroke();
+      }
+    }
+    // a solid woven band at the top and bottom
+    g.fillStyle = "#c99a68";
+    g.fillRect(0, 0, 128, 3);
+    g.fillRect(0, 61, 128, 3);
+  });
+  map.wrapS = THREE.RepeatWrapping;
+  map.repeat.set(4, 1);
+  _wicker = new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 });
+  return _wicker;
+}
+
+// A city bike with a proper frame, spoked wheels, chainring, saddle,
+// swept-back bars, fenders and an optional front basket.
+export function Bike({
+  position,
+  rotation = 0,
+  color = "#ff4f8b",
+  accent = "#fff6ec",
+  basket = false,
+  lean = 0,
+}: {
+  position: V3;
+  rotation?: number;
+  color?: string;
+  accent?: string;
+  basket?: boolean;
+  lean?: number;
+}) {
+  const rear: V3 = [-0.52, 0.33, 0];
+  const front: V3 = [0.52, 0.33, 0];
+  const bb: V3 = [-0.06, 0.3, 0];
+  const seatTop: V3 = [-0.2, 0.82, 0];
+  const headTop: V3 = [0.36, 0.84, 0];
+  const headBot: V3 = [0.4, 0.68, 0];
+  return (
+    <group position={position} rotation={[lean, rotation, 0]}>
+      <Wheel x={rear[0]} />
+      <Wheel x={front[0]} />
+      {/* frame (step-through city style) */}
+      <Tube a={bb} b={seatTop} r={0.022} c={color} />
+      <Tube a={bb} b={headBot} r={0.026} c={color} />
+      <Tube a={[-0.1, 0.42, 0]} b={[0.38, 0.76, 0]} r={0.02} c={color} />
+      <Tube a={[-0.18, 0.74, 0]} b={headTop} r={0.016} c={color} />
+      {[-0.045, 0.045].map((z) => (
+        <group key={z}>
+          <Tube
+            a={[bb[0], bb[1], z]}
+            b={[rear[0], rear[1], z]}
+            r={0.012}
+            c={color}
+          />
+          <Tube
+            a={[-0.19, 0.76, z * 0.6]}
+            b={[rear[0], rear[1], z]}
+            r={0.011}
+            c={color}
+          />
+          <Tube
+            a={[headBot[0], headBot[1], z * 0.8]}
+            b={[front[0], front[1], z]}
+            r={0.013}
+            c={color}
+          />
+        </group>
+      ))}
+      <Tube a={headBot} b={headTop} r={0.03} c={color} />
+      {/* stem + swept-back handlebar with grips */}
+      <Tube a={headTop} b={[0.34, 0.98, 0]} r={0.014} c="#cfcfd6" metal={0.8} />
+      <Tube
+        a={[0.34, 0.98, -0.26]}
+        b={[0.34, 0.98, 0.26]}
+        r={0.012}
+        c="#cfcfd6"
+        metal={0.8}
+      />
+      {[-0.26, 0.26].map((z) => (
+        <Tube
+          key={z}
+          a={[0.34, 0.98, z]}
+          b={[0.2, 0.98, z * 1.08]}
+          r={0.02}
+          c={accent}
+          metal={0}
+        />
+      ))}
+      {/* seat post + saddle */}
+      <Tube
+        a={seatTop}
+        b={[-0.23, 0.95, 0]}
+        r={0.012}
+        c="#cfcfd6"
+        metal={0.8}
+      />
+      <mesh position={[-0.22, 0.97, 0]} scale={[1.5, 0.35, 0.8]} castShadow>
+        <sphereGeometry args={[0.09, 16, 10]} />
+        <meshStandardMaterial color={accent} roughness={0.6} />
+      </mesh>
+      {/* chainring, chain and cranks */}
+      <mesh position={[bb[0], bb[1], 0.06]}>
+        <torusGeometry args={[0.085, 0.01, 6, 28]} />
+        <meshStandardMaterial
+          color="#b8b8c2"
+          metalness={0.9}
+          roughness={0.25}
+        />
+      </mesh>
+      <Tube
+        a={[bb[0], bb[1] + 0.085, 0.06]}
+        b={[rear[0], rear[1] + 0.04, 0.06]}
+        r={0.006}
+        c="#555"
+        metal={0.6}
+      />
+      <Tube
+        a={[bb[0], bb[1] - 0.085, 0.06]}
+        b={[rear[0], rear[1] - 0.04, 0.06]}
+        r={0.006}
+        c="#555"
+        metal={0.6}
+      />
+      <Tube
+        a={[bb[0], bb[1], 0.08]}
+        b={[bb[0] + 0.1, bb[1] - 0.12, 0.08]}
+        r={0.012}
+        c="#b8b8c2"
+        metal={0.8}
+      />
+      <Tube
+        a={[bb[0], bb[1], -0.08]}
+        b={[bb[0] - 0.1, bb[1] + 0.12, -0.08]}
+        r={0.012}
+        c="#b8b8c2"
+        metal={0.8}
+      />
+      {[0.1, -0.1].map((d, i) => (
+        <mesh
+          key={i}
+          position={[
+            bb[0] + d,
+            bb[1] - (d > 0 ? 0.12 : -0.12),
+            i ? -0.12 : 0.12,
+          ]}
+        >
+          <boxGeometry args={[0.08, 0.015, 0.06]} />
+          <meshStandardMaterial color="#2a1b3d" />
+        </mesh>
+      ))}
+      {/* fenders */}
+      {[rear[0], front[0]].map((x, i) => (
+        <mesh
+          key={x}
+          position={[x, 0.33, 0]}
+          rotation={[0, 0, i ? 0.1 : Math.PI / 2 - 0.3]}
+        >
+          <torusGeometry args={[0.35, 0.022, 6, 24, Math.PI * 0.55]} />
+          <meshStandardMaterial color={accent} roughness={0.5} />
+        </mesh>
+      ))}
+      {/* rear rack */}
+      <Tube
+        a={[-0.2, 0.72, 0]}
+        b={[-0.62, 0.72, 0]}
+        r={0.008}
+        c="#cfcfd6"
+        metal={0.8}
+      />
+      <Tube a={[-0.62, 0.72, 0]} b={rear} r={0.008} c="#cfcfd6" metal={0.8} />
+      {basket && (
+        <>
+          {/* woven wicker basket on the front: tapered open sides with
+              see-through weave, a solid floor and a rolled rim, held by two
+              struts down to the fork ends and a strap to the bars */}
+          <group position={[0.5, 0.9, 0]} scale={[1, 1, 1.23]}>
+            <mesh rotation={[0, Math.PI / 4, 0]} material={wickerMat()} castShadow>
+              <cylinderGeometry args={[0.19, 0.17, 0.18, 4, 1, true]} />
+            </mesh>
+            <mesh position={[0, -0.088, 0]} rotation={[0, Math.PI / 4, 0]}>
+              <cylinderGeometry args={[0.168, 0.168, 0.008, 4]} />
+              <meshStandardMaterial color="#b88a5a" roughness={1} />
+            </mesh>
+            <mesh position={[0, 0.09, 0]} rotation={[Math.PI / 2, 0, Math.PI / 4]}>
+              <torusGeometry args={[0.19, 0.012, 6, 4]} />
+              <meshStandardMaterial color="#c99a68" roughness={0.9} />
+            </mesh>
+            <Leaves at={[0, 0.12, 0]} n={4} spread={0.08} size={0.06} color="#ff9ecf" />
+          </group>
+          {[-0.1, 0.1].map((z) => (
+            <Tube key={z} a={[0.58, 0.81, z]} b={[front[0], front[1], z * 0.5]} r={0.006} c="#cfcfd6" metal={0.8} />
+          ))}
+          <Tube a={[0.38, 0.9, 0]} b={[0.4, 0.97, 0]} r={0.012} c="#6b4a2f" metal={0} />
+        </>
+      )}
+      {/* headlight */}
+      <mesh position={[0.43, 0.82, 0]}>
+        <sphereGeometry args={[0.03, 10, 10]} />
+        <meshBasicMaterial color="#fff6c2" toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
+// Inverted-U steel bike rack staples.
+// Public bike repair stand with a pump, next to the rack.
+export function RepairStand({ position }: { position: V3 }) {
+  return (
+    <group position={position}>
+      <Box p={[0, 0.02, 0]} s={[0.3, 0.04, 0.3]} c="#9aa3ad" sharp />
+      <Tube a={[0, 0, 0]} b={[0, 1.05, 0]} r={0.035} c="#2ec4b6" metal={0.4} />
+      <Tube a={[0, 1.05, 0]} b={[0.32, 1.2, 0]} r={0.025} c="#2ec4b6" metal={0.4} />
+      {/* clamp arm and hanging tools */}
+      <Box p={[0.34, 1.2, 0]} s={[0.08, 0.06, 0.06]} c="#ff9f1c" />
+      {[-0.06, 0.06].map((x) => (
+        <Tube key={x} a={[0.04 + x, 0.95, 0.04]} b={[0.04 + x, 0.75, 0.05]} r={0.006} c="#d0d4da" metal={0.9} />
+      ))}
+      {/* pump: gauge, barrel and hose */}
+      <mesh position={[0, 0.62, 0.045]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.05, 0.05, 0.02, 24]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.3} />
+      </mesh>
+      <Tube a={[0, 0.62, 0.035]} b={[0.18, 0.1, 0.12]} r={0.008} c="#1d1d22" metal={0} />
+    </group>
+  );
+}
+
+export function BikeRack({
+  position,
+  count = 3,
+  gap = 0.9,
+}: {
+  position: V3;
+  count?: number;
+  gap?: number;
+}) {
+  return (
+    <group position={position}>
+      {Array.from({ length: count }, (_, i) => (
+        <group key={i} position={[0, 0, (i - (count - 1) / 2) * gap]}>
+          <mesh position={[0, 0.62, 0]} castShadow>
+            <torusGeometry args={[0.3, 0.025, 10, 24, Math.PI]} />
+            <meshStandardMaterial
+              color="#2ec4b6"
+              metalness={0.5}
+              roughness={0.3}
+            />
+          </mesh>
+          {[-0.3, 0.3].map((x) => (
+            <Tube
+              key={x}
+              a={[x, 0, 0]}
+              b={[x, 0.62, 0]}
+              r={0.025}
+              c="#2ec4b6"
+              metal={0.5}
+            />
+          ))}
+        </group>
+      ))}
+      {/* little painted bike symbol on the ground */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.9, 0.02, 0]}>
+        <circleGeometry args={[0.28, 24]} />
+        <meshBasicMaterial color="#fff6ec" />
+      </mesh>
+    </group>
+  );
+}
+
+const mangoGeometry = new THREE.SphereGeometry(0.14, 14, 10);
+
+// Mango tree: thick trunk, dense rounded canopy and ripe mangoes hanging from it.
+export function MangoTree() {
+  // Each mango hangs from the underside of a real canopy sphere, so none float.
+  const mangoes = useMemo(() => {
+    const spheres = [
+      ...leafPoints([0, 3.0, 0], 18, 1.35, 0.6),
+      ...leafPoints([0, 2.5, 0], 8, 1.5, 0.42),
+    ];
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const colors = ["#ffb703", "#fb8500", "#f26a1b", "#e63946", "#ffb703", "#a7c957"];
+    return Array.from({ length: 26 }, () => {
+      const [x, y, z, r] = spheres[Math.floor(rnd() * spheres.length)];
+      // a point on the lower half of the sphere, facing outward
+      const az = rnd() * Math.PI * 2;
+      const el = -(0.35 + rnd() * 0.75); // radians below the equator
+      const d = r * 0.66; // just outside the dense core, inside the leaves
+      return {
+        p: [x + Math.cos(az) * Math.cos(el) * d, y + Math.sin(el) * d - 0.04, z + Math.sin(az) * Math.cos(el) * d] as V3,
+        c: colors[Math.floor(rnd() * colors.length)],
+        tilt: (rnd() - 0.5) * 0.6,
+      };
+    });
+  }, []);
+  return (
+    <group>
+      <group position={[4.8, 0, FRONT + 1.6]}>
+        {/* trunk + main branches */}
+        <Tube a={[0, 0, 0]} b={[0.05, 1.7, 0]} r={0.2} c="#7a5440" metal={0} />
+        {/* buttress roots flaring into the ground */}
+        {[0.3, 1.9, 3.4, 5.0].map((a) => (
+          <Tube
+            key={a}
+            a={[Math.cos(a) * 0.14, 0.52, Math.sin(a) * 0.14]}
+            b={[Math.cos(a) * 0.46, 0.02, Math.sin(a) * 0.46]}
+            r={0.075}
+            c="#7a5440"
+            metal={0}
+          />
+        ))}
+        <Tube
+          a={[0.05, 1.6, 0]}
+          b={[-0.6, 2.5, 0.2]}
+          r={0.1}
+          c="#7a5440"
+          metal={0}
+        />
+        <Tube
+          a={[0.05, 1.6, 0]}
+          b={[0.6, 2.6, -0.2]}
+          r={0.1}
+          c="#7a5440"
+          metal={0}
+        />
+        <Tube
+          a={[0.05, 1.6, 0]}
+          b={[0.1, 2.8, 0.5]}
+          r={0.09}
+          c="#7a5440"
+          metal={0}
+        />
+        {/* canopy */}
+        <Leaves
+          at={[0, 3.0, 0]}
+          n={18}
+          spread={1.35}
+          size={0.6}
+          color="#2f8f46"
+        />
+        <Leaves
+          at={[0, 3.7, 0]}
+          n={8}
+          spread={0.9}
+          size={0.5}
+          color="#74c75c"
+        />
+        <Leaves
+          at={[0, 2.5, 0]}
+          n={8}
+          spread={1.5}
+          size={0.42}
+          color="#2a7a3f"
+        />
+        {/* a low branch reaching toward the camera: soft, out-of-focus
+            leaves framing the top of the bench shot */}
+        <Tube a={[0.05, 1.75, 0.05]} b={[-0.6, 2.3, 1.3]} r={0.06} c="#7a5440" metal={0} />
+        <Leaves at={[-0.6, 2.35, 1.35]} n={5} spread={0.45} size={0.34} color="#2a7a3f" />
+        {/* mangoes */}
+        {/* all mangoes in one draw call, all stems in another */}
+        <Instanced
+          geometry={mangoGeometry}
+          roughness={0.4}
+          castShadow
+          items={mangoes.map((m) => ({
+            p: [m.p[0], m.p[1] - 0.077, m.p[2]] as V3,
+            s: [0.48, 0.64, 0.448] as V3, // 64% of the first size (two 20% trims)
+            r: [0, 0, m.tilt] as V3,
+            c: m.c,
+          }))}
+        />
+        <Instanced
+          geometry={unitCylinder}
+          roughness={0.8}
+          items={mangoes.map((m) => ({
+            p: [m.p[0], m.p[1] + 0.12, m.p[2]] as V3,
+            s: [0.01, 0.22, 0.01] as V3,
+            c: "#5b3a29",
+          }))}
+        />
+      </group>
+      {/* bench under the tree */}
+      <group position={[3.95, 0.12, FRONT + 2.3]}>
+        <Box p={[0, 0.42, 0]} s={[1.4, 0.08, 0.4]} c={C.wood} surface="wood" />
+        <Box p={[0, 0.7, -0.18]} s={[1.4, 0.35, 0.06]} c={C.wood} surface="wood" />
+        {[-0.6, 0.6].map((x) => (
+          <Box key={x} p={[x, 0.2, 0]} s={[0.06, 0.4, 0.36]} c={C.iron} />
+        ))}
+        {/* a girl reading on the bench */}
+        <AvatarErrorBoundary fallback={<Reader position={[0.25, 0, 0.02]} />}>
+          <Suspense fallback={<Reader position={[0.25, 0, 0.02]} />}>
+            <Deferred ms={12000} atStop={3} fallback={<Reader position={[0.25, 0, 0.02]} />}>
+              <ReaderAvatar position={[0.25, 0, 0.02]} />
+            </Deferred>
+          </Suspense>
+        </AvatarErrorBoundary>
+        {/* desktop: warm sunlit-sidewalk bounce on her face and book under the canopy */}
+        {!LITE && <pointLight position={[0.25, 1.2, 0.95]} intensity={0.6} distance={2.6} decay={2} color="#fff0d8" />}
+        {/* one ripe mango resting on the bench */}
+        <mesh position={[-0.35, 0.497, 0.04]} scale={[0.48, 0.64, 0.448]} rotation={[0, 0.4, 1.3]} castShadow>
+          <sphereGeometry args={[0.08, 32, 24]} />
+          <meshStandardMaterial color="#fb8500" roughness={0.45} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+// Community garden on the ground in front of the bike rack: raised beds,
+// veggies, sunflowers, a vine trellis along the back and a sign.
+export function CommunityGarden({ position }: { position: V3 }) {
+  // crushed-limestone bed that fades softly into the sand (no hard edge)
+  const gravel = useMemo(
+    () =>
+      canvasTexture(256, 256, (g) => {
+        const grad = g.createRadialGradient(128, 128, 70, 128, 128, 127);
+        grad.addColorStop(0, "rgba(160,142,112,1)");
+        grad.addColorStop(0.7, "rgba(160,142,112,0.9)");
+        grad.addColorStop(1, "rgba(160,142,112,0)");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 256, 256);
+        let seed = 9;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        for (let i = 0; i < 2500; i++) {
+          const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 100;
+          g.fillStyle = rnd() > 0.5 ? "rgba(225,214,190,0.55)" : "rgba(110,95,75,0.45)";
+          g.fillRect(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 2, 2);
+        }
+      }),
+    [],
+  );
+  // garden sign in both languages; it follows the page's EN/ES toggle
+  const signs = useMemo(() => {
+    const make = (big: string, small: string) =>
+      canvasTexture(512, 160, (g) => {
+        g.fillStyle = "#fff6ec";
+        g.beginPath();
+        g.roundRect(0, 0, 512, 160, 24);
+        g.fill();
+        g.strokeStyle = "#1fab89";
+        g.lineWidth = 8;
+        g.beginPath();
+        g.roundRect(6, 6, 500, 148, 20);
+        g.stroke();
+        g.fillStyle = "#1fab89";
+        g.font = "bold 58px system-ui, sans-serif";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(big, 256, 56);
+        g.font = "bold 40px system-ui, sans-serif";
+        g.fillStyle = "#ff8a5c";
+        g.fillText(small, 256, 116);
+      });
+    return { es: make("HUERTA", "comunitaria 🌱"), en: make("COMMUNITY", "garden 🌱") };
+  }, []);
+  const signMat = useRef<THREE.MeshStandardMaterial>(null);
+  useLangMap(signMat, signs);
+  const beds = [-0.95, 0, 0.95];
+  return (
+    <group position={position}>
+      {/* gravel ground patch */}
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0.01, 0]}
+        receiveShadow
+      >
+        <circleGeometry args={[2.4, 48]} />
+        <meshStandardMaterial map={gravel} roughness={1} transparent depthWrite={false} />
+      </mesh>
+      {beds.map((x, bi) => (
+        <group key={x} position={[x, 0, 0]}>
+          {/* raised bed */}
+          <Box p={[0, 0.2, 0]} s={[0.7, 0.4, 2.4]} c="#c99a6b" />
+          <Box p={[0, 0.39, 0]} s={[0.6, 0.04, 2.3]} c="#5c3d2e" sharp />
+          {/* crops */}
+          {Array.from({ length: 5 }, (_, i) => {
+            const z = -0.95 + i * 0.47;
+            if (bi === 0)
+              return (
+                <Leaves
+                  key={i}
+                  at={[0, 0.5, z]}
+                  n={3}
+                  spread={0.12}
+                  size={0.1}
+                  color="#a7e36b"
+                />
+              );
+            if (bi === 1)
+              return (
+                <group key={i} position={[0, 0.42, z]}>
+                  <Tube
+                    a={[0, 0, 0]}
+                    b={[0, 0.5, 0]}
+                    r={0.01}
+                    c="#d9b38c"
+                    metal={0}
+                  />
+                  <Leaves at={[0, 0.35, 0]} n={4} spread={0.14} size={0.08} />
+                  {[0.2, 0.32, 0.44].map((y, k) => (
+                    <mesh key={k} position={[k % 2 ? 0.06 : -0.06, y, 0.05]}>
+                      <sphereGeometry args={[0.045, 10, 8]} />
+                      <meshStandardMaterial color="#e63946" roughness={0.35} />
+                    </mesh>
+                  ))}
+                </group>
+              );
+            return (
+              <group key={i} position={[0, 0.42, z]}>
+                <Leaves
+                  at={[0, 0.06, 0]}
+                  n={2}
+                  spread={0.06}
+                  size={0.07}
+                  color="#3ddc97"
+                />
+                <mesh position={[0, 0.02, 0.08]} rotation={[0.3, 0, 0]}>
+                  <coneGeometry args={[0.025, 0.14, 8]} />
+                  <meshStandardMaterial color="#fb8500" />
+                </mesh>
+              </group>
+            );
+          })}
+        </group>
+      ))}
+      {/* sunflowers, on the left side of the beds */}
+      {([
+        [-1.6, -0.9, 1.55],
+        [-1.75, -0.3, 1.3],
+        [-1.55, 0.4, 1.45],
+      ] as V3[]).map(([x, z, h], i) => (
+        <Sunflower key={i} p={[x, 0, z]} h={h} ry={0.35 + i * 0.12} seed={i + 1} />
+      ))}
+      {/* vine trellis along the back of the beds */}
+      <group position={[0, 0, -1.5]}>
+        {[-1.3, -0.45, 0.45, 1.3].map((x) => (
+          <Box key={x} p={[x, 0.9, 0]} s={[0.07, 1.8, 0.07]} c={C.wood} />
+        ))}
+        <Box p={[0, 1.83, 0]} s={[2.75, 0.07, 0.2]} c={C.wood} />
+        {/* lattice slats the vines climb */}
+        {[0.55, 0.95, 1.35].map((y) => (
+          <Box key={y} p={[0, y, 0]} s={[2.6, 0.03, 0.03]} c={C.wood} />
+        ))}
+        {[-0.9, 0, 0.9].map((x) => (
+          <Leaves key={`t${x}`} at={[x, 1.9, 0]} n={5} spread={0.4} size={0.12} />
+        ))}
+        <Leaves at={[-1.3, 1.2, 0.05]} n={3} spread={0.1} size={0.1} />
+        <Leaves at={[-0.45, 0.8, 0.05]} n={3} spread={0.12} size={0.1} />
+        <Leaves at={[0.45, 1.5, 0.05]} n={3} spread={0.1} size={0.1} />
+        <Leaves at={[1.3, 1.0, 0.05]} n={3} spread={0.12} size={0.1} />
+      </group>
+      {/* sign + watering can */}
+      <group position={[-1.2, 0, 1.75]} rotation={[0, -0.95, 0]}>
+        <Tube a={[0, 0, 0]} b={[0, 0.7, 0]} r={0.025} c="#c99a6b" metal={0} />
+        <mesh position={[0, 0.85, 0.03]} userData={{ dynamic: true }}>
+          <planeGeometry args={[0.88, 0.28]} />
+          <meshStandardMaterial ref={signMat} map={signs.en} side={THREE.DoubleSide} />
+        </mesh>
+      </group>
+      <group position={[0.5, 0, 1.0]}>
+        <mesh position={[0, 0.12, 0]}>
+          <cylinderGeometry args={[0.1, 0.11, 0.22, 16]} />
+          <meshStandardMaterial
+            color="#2ec4b6"
+            metalness={0.4}
+            roughness={0.4}
+          />
+        </mesh>
+        <Tube a={[0.08, 0.1, 0]} b={[0.25, 0.25, 0]} r={0.015} c="#2ec4b6" />
+      </group>
+    </group>
+  );
+}
+
+// A palm frond: a long leaf that tapers to a point and arcs downward,
+// with a fold down the middle. Built once and shared by every palm.
+export const frondGeometry = (() => {
+  const g = new THREE.PlaneGeometry(2.4, 1.15, 18, 4);
+  g.rotateX(-Math.PI / 2);
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i) + 1.2; // 0 at the trunk → 2.4 at the tip
+    const t = x / 2.4;
+    // leaflets in the texture taper the frond; the card itself stays wide
+    const z = pos.getZ(i) * (1 - t * 0.2);
+    const y = 0.5 * t - 1.25 * t * t - Math.abs(z) * 0.55; // arc + V fold
+    pos.setXYZ(i, x, y, z);
+  }
+  g.computeVertexNormals();
+  return g;
+})();
+
+// Palm tree: a gently curved, ringed trunk with drooping fronds.
+const frondMats = ["#1f9a6e", "#34b97f", "#2aa877"].map(
+  (c) =>
+    new THREE.MeshStandardMaterial({
+      color: c,
+      map: frondTexture(),
+      alphaTest: 0.5,
+      roughness: 0.65,
+      side: THREE.DoubleSide,
+    }),
+);
+const frondMat = (i: number) => frondMats[i];
+// Smooth, gently curved palm trunk that tapers upward, with the ridged leaf
+// scars real palms have. Cached per height/lean.
+const trunkCache = new Map<string, THREE.BufferGeometry>();
+function palmTrunk(height: number, lean: number) {
+  const key = `${height}|${lean}`;
+  let g = trunkCache.get(key);
+  if (g) return g;
+  const rings = 32;
+  const sides = 10;
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+  for (let i = 0; i <= rings; i++) {
+    const t = i / rings;
+    const cx = Math.sin(t * 1.4) * lean * height * 0.5;
+    const cy = t * height;
+    const ridge = 1 + 0.07 * Math.pow(Math.abs(Math.sin(t * Math.PI * 26)), 3);
+    const r = (0.22 - t * 0.08 + (t < 0.06 ? (0.06 - t) * 1.5 : 0)) * ridge;
+    for (let j = 0; j <= sides; j++) {
+      const a = (j / sides) * Math.PI * 2;
+      pos.push(cx + Math.cos(a) * r, cy, Math.sin(a) * r);
+      uv.push(j / sides, t);
+    }
+  }
+  for (let i = 0; i < rings; i++)
+    for (let j = 0; j < sides; j++) {
+      const a = i * (sides + 1) + j;
+      const b = a + sides + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  trunkCache.set(key, g);
+  return g;
+}
+
+// Banded bark with plum-inked leaf scars, shared by every palm.
+let barkMat: THREE.MeshStandardMaterial | null = null;
+function palmBarkMat() {
+  if (barkMat) return barkMat;
+  const map = canvasTexture(64, 512, (g) => {
+    g.fillStyle = "#cfa982";
+    g.fillRect(0, 0, 64, 512);
+    for (let i = 0; i < 28; i++) {
+      const y = (i + 0.5) * (512 / 28);
+      // lighter band, then a wavy plum scar line under it
+      g.fillStyle = "rgba(240,214,176,0.35)";
+      g.fillRect(0, y - 9, 64, 6);
+      g.strokeStyle = "rgba(42,27,61,0.42)";
+      g.lineWidth = 2.2;
+      g.beginPath();
+      for (let x = 0; x <= 64; x += 8) {
+        const yy = y + Math.sin(x * 0.2 + i * 1.7) * 1.6;
+        if (x === 0) g.moveTo(x, yy);
+        else g.lineTo(x, yy);
+      }
+      g.stroke();
+    }
+  });
+  map.wrapS = THREE.RepeatWrapping;
+  barkMat = new THREE.MeshStandardMaterial({ map, roughness: 0.92 });
+  barkMat.userData.surface = "wood";
+  return barkMat;
+}
+
+export function Palm({
+  position,
+  height = 5,
+  lean = 0.12,
+  turn = 0,
+}: {
+  position: V3;
+  height?: number;
+  lean?: number;
+  turn?: number;
+}) {
+  const fronds = 11;
+  return (
+    <group position={position} rotation={[0, turn, 0]}>
+      <mesh
+        geometry={palmTrunk(height, lean)}
+        material={palmBarkMat()}
+        castShadow
+        receiveShadow
+      />
+      <group position={[Math.sin(1.4) * lean * height * 0.5, height, 0]}>
+        {Array.from({ length: fronds }, (_, i) => (
+          <group
+            key={i}
+            rotation={[0, (i / fronds) * Math.PI * 2 + (i % 2) * 0.2, 0]}
+          >
+            <mesh
+              geometry={frondGeometry}
+              rotation={[0.15 * ((i % 3) - 1), 0, 0.15 - (i % 3) * 0.12]}
+              scale={0.85 + (i % 3) * 0.1}
+              castShadow
+            >
+              <primitive object={frondMat(i % 3)} attach="material" />
+            </mesh>
+          </group>
+        ))}
+        {[0, 2.1, 4.2].map((a) => (
+          <mesh
+            key={a}
+            position={[Math.cos(a) * 0.18, -0.15, Math.sin(a) * 0.18]}
+          >
+            <sphereGeometry args={[0.12, 12, 12]} />
+            <meshStandardMaterial color="#8a5a44" roughness={0.8} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  );
+}
+
+export function Palms() {
+  const spots: { p: V3; h: number; lean: number; turn: number }[] = [
+    { p: [-6.6, 0, -4.6], h: 5.4, lean: 0.14, turn: 2.6 },
+    { p: [-4.6, 0, -5.2], h: 6.4, lean: 0.1, turn: 3.4 },
+    { p: [6.9, 0, -2.4], h: 6.0, lean: 0.16, turn: 0.4 },
+    { p: [8.6, 0, 4.8], h: 4.8, lean: 0.18, turn: 0 },
+    { p: [-10, 0, -8], h: 7.0, lean: 0.1, turn: 2.8 },
+    { p: [12, 0, -10], h: 6.6, lean: 0.12, turn: 0.2 },
+    { p: [-15.8, 0, 1.2], h: 5.8, lean: 0.15, turn: 3.0 },
+  ];
+  return (
+    <>
+      {spots.map((s, i) => (
+        <Palm key={i} position={s.p} height={s.h} lean={s.lean} turn={s.turn} />
+      ))}
+    </>
+  );
+}
+
+// ── Sustainability details ────────────────────────────────────────
+// Rain chain from the roof into a barrel.
+export function RainCatcher({ position }: { position: V3 }) {
+  // (no falling drops: they blinked in and out beside the door)
+  return (
+    <group position={position}>
+      {/* gutter spout */}
+      <Box p={[0, 3.35, -0.15]} s={[0.12, 0.08, 0.4]} c={C.cornice} />
+      {/* chain of cups */}
+      {Array.from({ length: 11 }, (_, i) => (
+        <mesh key={i} position={[0, 3.2 - i * 0.22, 0]}>
+          <cylinderGeometry args={[0.06, 0.035, 0.1, 10]} />
+          <meshStandardMaterial
+            color="#d4a373"
+            metalness={0.8}
+            roughness={0.3}
+          />
+        </mesh>
+      ))}
+      {/* barrel */}
+      <mesh position={[0, 0.55, 0]} castShadow>
+        <cylinderGeometry args={[0.32, 0.3, 0.8, 20]} />
+        <meshStandardMaterial color="#2ec4b6" roughness={0.6} />
+      </mesh>
+      {/* raised staves round the barrel */}
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+        return (
+          <Box
+            key={i}
+            p={[Math.sin(a) * 0.315, 0.55, Math.cos(a) * 0.315]}
+            r={[0, a, 0]}
+            s={[0.05, 0.78, 0.014]}
+            c="#219e93"
+            sharp
+          />
+        );
+      })}
+      {[0.3, 0.8].map((y) => (
+        <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.325, 0.015, 6, 24]} />
+          <meshStandardMaterial color="#ffffff" />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.955, 0]}>
+        <cylinderGeometry args={[0.3, 0.3, 0.02, 20]} />
+        <meshStandardMaterial color="#5fd0c3" />
+      </mesh>
+      {/* brass level gauge on the front */}
+      <group position={[0, 0.68, 0.326]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.06, 0.06, 0.012, 20]} />
+          <meshStandardMaterial color="#c8a04a" metalness={0.8} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 0, 0.0065]}>
+          <circleGeometry args={[0.048, 20]} />
+          <meshStandardMaterial color="#fff4dc" roughness={0.6} />
+        </mesh>
+        <Box p={[0.012, 0.012, 0.009]} r={[0, 0, -0.8]} s={[0.004, 0.036, 0.002]} c="#2a1b3d" sharp />
+      </group>
+      {/* tap for the garden */}
+      <Box
+        p={[0, 0.3, 0.33]}
+        s={[0.05, 0.05, 0.08]}
+        c="#d4a373"
+        metalness={0.8}
+      />
+    </group>
+  );
+}
+
+// Round cream badges with a plum-inked pictogram: paper sheet (blue bin),
+// bottle (yellow), jar (green).
+const badgeMats: THREE.MeshStandardMaterial[] = [];
+function binBadge(i: number) {
+  if (badgeMats[i]) return badgeMats[i];
+  const map = canvasTexture(128, 128, (g) => {
+    g.clearRect(0, 0, 128, 128);
+    g.fillStyle = "#fffaf0";
+    g.strokeStyle = "#2a1b3d";
+    g.lineWidth = 6;
+    g.beginPath();
+    g.arc(64, 64, 58, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.lineWidth = 5;
+    g.lineJoin = "round";
+    g.beginPath();
+    if (i === 0) {
+      // sheet with a folded corner and text lines
+      g.moveTo(42, 30); g.lineTo(76, 30); g.lineTo(88, 42); g.lineTo(88, 98); g.lineTo(42, 98); g.closePath();
+      g.moveTo(76, 30); g.lineTo(76, 42); g.lineTo(88, 42);
+      for (const y of [56, 68, 80]) { g.moveTo(50, y); g.lineTo(80, y); }
+    } else if (i === 1) {
+      // bottle
+      g.moveTo(58, 24); g.lineTo(70, 24); g.lineTo(70, 40);
+      g.quadraticCurveTo(84, 48, 84, 62); g.lineTo(84, 100); g.lineTo(44, 100); g.lineTo(44, 62);
+      g.quadraticCurveTo(44, 48, 58, 40); g.closePath();
+      g.moveTo(48, 70); g.lineTo(80, 70);
+    } else {
+      // jar with a lid
+      g.rect(48, 30, 32, 10);
+      g.moveTo(46, 44); g.lineTo(82, 44); g.quadraticCurveTo(90, 46, 90, 56); g.lineTo(90, 92);
+      g.quadraticCurveTo(90, 100, 82, 100); g.lineTo(46, 100); g.quadraticCurveTo(38, 100, 38, 92);
+      g.lineTo(38, 56); g.quadraticCurveTo(38, 46, 46, 44);
+    }
+    g.stroke();
+  });
+  return (badgeMats[i] = new THREE.MeshStandardMaterial({ map, transparent: true, alphaTest: 0.5, roughness: 0.6 }));
+}
+
+// Recycling bins (blue paper, yellow plastic, green glass) and a compost box.
+export function Bins({ position }: { position: V3 }) {
+  const bins: [string, string][] = [
+    ["#3a86ff", "PAPEL"],
+    ["#ffbe0b", "PLÁSTICO"],
+    ["#38b000", "VIDRIO"],
+  ];
+  return (
+    <group position={position}>
+      {bins.map(([c], i) => (
+        <group key={c} position={[i * 0.42, 0, 0]}>
+          <Box p={[0, 0.33, 0]} s={[0.36, 0.54, 0.36]} c={c} roughness={0.5} />
+          <Box
+            p={[0, 0.63, -0.02]}
+            s={[0.39, 0.05, 0.4]}
+            c={c}
+            roughness={0.5}
+          />
+          {/* inked badge: what goes in this bin */}
+          <mesh position={[0, 0.36, 0.184]} material={binBadge(i)}>
+            <planeGeometry args={[0.19, 0.19]} />
+          </mesh>
+        </group>
+      ))}
+      {/* compost box: wooden slats with soil and a sprout */}
+      <group position={[1.35, 0, 0]}>
+        {[0.12, 0.26, 0.4].map((y) => (
+          <Box key={y} p={[0, y, 0]} s={[0.5, 0.1, 0.45]} c="#c99a6b" />
+        ))}
+        {[-0.24, 0.24].map((x) =>
+          [-0.21, 0.21].map((z) => (
+            <Box
+              key={`${x}${z}`}
+              p={[x, 0.26, z]}
+              s={[0.04, 0.5, 0.04]}
+              c="#a5784f"
+            />
+          )),
+        )}
+        <Box p={[0, 0.44, 0]} s={[0.44, 0.04, 0.4]} c="#5c3d2e" />
+        <Leaves at={[0.05, 0.55, 0]} n={3} spread={0.08} size={0.06} />
+      </group>
+    </group>
+  );
+}
+
+// ── Everglades swamp around the island ────────────────────────────
+export const SAWGRASS = ["#9cae54", "#b5b862", "#7f9a45", "#c2b46a"];
+
+// The whole sawgrass field is one instanced mesh: every blade is a thin
+// tilted cone (base at the origin), with its own height and colour.
+const bladeGeometry = new THREE.ConeGeometry(0.04, 1, 4).translate(0, 0.5, 0);
+const padGeometry = new THREE.CircleGeometry(1, 14, 0.3, Math.PI * 2 - 0.3);
+const flowerGeometry = new THREE.ConeGeometry(0.07, 0.08, 6);
+export function SawgrassField({
+  clumps,
+  blades = 6,
+}: {
+  clumps: { p: V3; h: number }[];
+  blades?: number;
+}) {
+  const items = useMemo(() => {
+    const out: Inst[] = [];
+    clumps.forEach(({ p, h }) => {
+      for (let i = 0; i < blades; i++) {
+        const a = (i / blades) * Math.PI * 2 + p[0];
+        const bh = h * (0.8 + (i % 3) * 0.2);
+        out.push({
+          p: [p[0] + Math.cos(a) * 0.12, p[1], p[2] + Math.sin(a) * 0.12],
+          r: [Math.sin(a) * 0.35, 0, Math.cos(a) * 0.35],
+          s: [1, bh, 1],
+          c: SAWGRASS[i % 4],
+        });
+      }
+    });
+    return out;
+  }, [clumps, blades]);
+  return <Instanced geometry={bladeGeometry} items={items} roughness={1} />;
+}
+
+// Bald cypress: flared trunk, layered flat canopy, hanging Spanish moss.
+export function Cypress({ at, h = 7 }: { at: V3; h?: number }) {
+  return (
+    <group position={at}>
+      <mesh position={[0, 0.5, 0]}>
+        <coneGeometry args={[0.7, 1.2, 10]} />
+        <meshStandardMaterial color="#6b5446" roughness={1} />
+      </mesh>
+      {/* trunk tapers and ends inside the crown, so no bare stump shows */}
+      <Tube a={[0, 0, 0]} b={[0, h * 0.6, 0]} r={0.28} c="#6b5446" metal={0} />
+      <Tube a={[0, h * 0.58, 0]} b={[0.05, h * 0.9, 0]} r={0.17} c="#6b5446" metal={0} />
+      {/* a few limbs reaching out into the foliage */}
+      {[
+        [1.0, 0.62, 0.3],
+        [-0.9, 0.7, -0.2],
+        [0.5, 0.8, -0.6],
+        [-0.4, 0.86, 0.6],
+      ].map(([x, t, z], i) => (
+        <Tube key={i} a={[0, h * (t - 0.08), 0]} b={[x, h * t, z]} r={0.07} c="#6b5446" metal={0} />
+      ))}
+      {/* flat-topped tiers of feathery foliage, with a full crown on top */}
+      {[0.55, 0.68, 0.8, 0.92].map((t, i) => (
+        <Leaves
+          key={t}
+          at={[i % 2 ? 0.3 : -0.2, h * t, 0]}
+          n={9 - i}
+          spread={1.25 - i * 0.12}
+          size={0.6 - i * 0.04}
+          color={["#4f7a3a", "#5f8a44", "#6e9a4c", "#77a352"][i]}
+          density={1}
+        />
+      ))}
+      <Leaves at={[0.05, h * 0.99, 0]} n={7} spread={0.75} size={0.55} color="#6e9a4c" density={1} />
+      {/* Spanish moss: two crossed cut-out cards per strand */}
+      {[-1.2, -0.5, 0.4, 1.1].map((x, i) => (
+        <group key={x} position={[x, h * 0.55 - 0.75, (i % 2) * 0.6 - 0.3]} rotation={[0, i * 0.9, 0]}>
+          {[0, Math.PI / 2].map((r) => (
+            <mesh key={r} rotation={[0, r, 0]} material={mossMat()}>
+              <planeGeometry args={[0.45, 1.35]} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
+// Hanging Spanish moss: grey-green tendrils with a thin plum ink edge.
+let mossM: THREE.MeshStandardMaterial | null = null;
+function mossMat() {
+  if (mossM) return mossM;
+  const map = canvasTexture(128, 256, (g) => {
+    g.clearRect(0, 0, 128, 256);
+    g.lineCap = "round";
+    for (let k = 0; k < 2; k++)
+      for (let i = 0; i < 16; i++) {
+        const x0 = 14 + ((i * 37) % 100);
+        const len = 120 + ((i * 53) % 120);
+        g.strokeStyle = k === 0 ? "rgba(42,27,61,0.55)" : "#8ea082";
+        g.lineWidth = k === 0 ? 5 : 3;
+        g.beginPath();
+        g.moveTo(x0, 0);
+        for (let y = 0; y <= len; y += 12)
+          g.lineTo(x0 + Math.sin(y * 0.05 + i) * 6 * (y / len), y);
+        g.stroke();
+      }
+    // a denser clump at the top where it hangs from the branch
+    g.fillStyle = "#8ea082";
+    g.beginPath();
+    g.ellipse(64, 10, 54, 14, 0, 0, Math.PI * 2);
+    g.fill();
+  });
+  mossM = new THREE.MeshStandardMaterial({
+    map,
+    alphaTest: 0.4,
+    side: THREE.DoubleSide,
+    roughness: 1,
+  });
+  return mossM;
+}
+
+// American alligator. `swimming` sinks it so only the head ridge and back show.
+// ── American alligator ─────────────────────────────────────────────
+// Smooth sculpted shapes with an armoured scute texture (also used as a bump
+// map), dark olive back fading to a cream belly, a hinged head: the upper jaw
+// tips up and the lower jaw drops, each carrying its own skin, teeth, palate
+// and tongue, so the whole mouth opens together.
+const GATOR_TOP = new THREE.Color("#4b5631");
+const GATOR_BELLY = new THREE.Color("#c4bd92");
+let scuteTex: THREE.CanvasTexture | null = null;
+function scutes() {
+  if (scuteTex) return scuteTex;
+  scuteTex = canvasTexture(256, 512, (g) => {
+    g.fillStyle = "#6e6e6e";
+    g.fillRect(0, 0, 256, 512);
+    let seed = 3;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const rows = 22, cols = 10;
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++) {
+        const w = 256 / cols, h = 512 / rows;
+        const x = c * w + (r % 2) * w * 0.5, y = r * h;
+        const v = 150 + rnd() * 70;
+        const grad = g.createRadialGradient(x + w / 2, y + h * 0.4, 1, x + w / 2, y + h / 2, w * 0.6);
+        grad.addColorStop(0, `rgb(${v},${v},${v})`);
+        grad.addColorStop(1, `rgb(${v * 0.55},${v * 0.55},${v * 0.55})`);
+        g.fillStyle = grad;
+        g.beginPath();
+        g.roundRect(x + 1.5, y + 1.5, w - 3, h - 3, 4);
+        g.fill();
+      }
+  });
+  scuteTex.colorSpace = THREE.NoColorSpace;
+  scuteTex.wrapS = scuteTex.wrapT = THREE.RepeatWrapping;
+  return scuteTex;
+}
+let gatorMatCache: THREE.MeshStandardMaterial | null = null;
+const gatorMat = () =>
+  (gatorMatCache ??= new THREE.MeshStandardMaterial({
+    map: scutes(),
+    bumpMap: scutes(),
+    bumpScale: 2.5,
+    vertexColors: true,
+    roughness: 0.62,
+  }));
+
+// A sphere with its poles along x, reshaped by `shape` (works in unit space),
+// then coloured olive on top and cream underneath.
+function gatorShape(
+  key: string,
+  shape: (x: number, y: number, z: number) => [number, number, number],
+  bellyFrom = -0.25,
+  segs: [number, number] = [32, 20],
+) {
+  return cached(`gator-${key}`, () => {
+    const g = new THREE.SphereGeometry(1, segs[0], segs[1]);
+    g.rotateZ(Math.PI / 2);
+    const p = g.attributes.position;
+    const col = new Float32Array(p.count * 3);
+    const c = new THREE.Color();
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const t = THREE.MathUtils.smoothstep(-y, -bellyFrom - 0.25, -bellyFrom + 0.35);
+      c.copy(GATOR_TOP).lerp(GATOR_BELLY, t);
+      col.set([c.r, c.g, c.b], i * 3);
+      const [nx, ny, nz] = shape(x, y, z);
+      p.setXYZ(i, nx, ny, nz);
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    return g;
+  });
+}
+// body: fullest just behind the front legs, flat belly, low back ridge
+const gBody = () =>
+  gatorShape("body", (x, y, z) => {
+    const w = 1 - 0.35 * Math.pow(Math.abs(x + 0.1), 2.2);
+    return [x, (y < 0 ? y * 0.6 : y) * w, z * w];
+  });
+// upper jaw: broad rounded snout (alligator, not crocodile), flat underside
+const gUpper = () =>
+  gatorShape(
+    "upper",
+    (x, y, z) => {
+      const tip = THREE.MathUtils.smoothstep(x, -0.4, 1);
+      const w = 1 - 0.45 * tip;
+      const h = 1 - 0.55 * tip;
+      return [x, (y < 0 ? y * 0.15 : y) * h, z * w];
+    },
+    0.6,
+  );
+const gLower = () =>
+  gatorShape(
+    "lower",
+    (x, y, z) => {
+      const tip = THREE.MathUtils.smoothstep(x, -0.4, 1);
+      const w = 1 - 0.45 * tip;
+      return [x, (y > 0 ? y * 0.12 : y) * (1 - 0.4 * tip), z * w];
+    },
+    0.2,
+  );
+const gLimb = () =>
+  gatorShape("limb", (x, y, z) => [x, y * 0.8, z], 0.2);
+// tiny back and neck scutes: low-poly is plenty at this size
+const gScute = () =>
+  gatorShape("scute", (x, y, z) => [x, y * 0.8, z], 0.2, [8, 6]);
+const toothGeo = new THREE.ConeGeometry(0.008, 0.028, 6);
+
+// teeth along both sides of a jaw (unit jaw space mapped to its scale)
+function Teeth({ len, half, y, down }: { len: number; half: number; y: number; down: boolean }) {
+  const items = useMemo<Inst[]>(() => {
+    const out: Inst[] = [];
+    for (let i = 0; i < 11; i++) {
+      const u = -0.25 + (i / 10) * 1.15; // along the jaw, unit space
+      const tip = THREE.MathUtils.smoothstep(u, -0.4, 1);
+      const w = half * (1 - 0.45 * tip) * Math.sqrt(Math.max(0, 1 - u * u * 0.85));
+      for (const sd of [-1, 1])
+        out.push({
+          p: [u * len, y, sd * w * 0.94],
+          s: 1 + (i % 3 === 0 ? 0.4 : 0),
+          r: [down ? Math.PI : 0, 0, 0],
+          c: "#f1ead2",
+        });
+    }
+    return out;
+  }, [len, half, y, down]);
+  return <Instanced geometry={toothGeo} items={items} roughness={0.4} />;
+}
+
+// A leg: upper and lower limb plus a splayed four-toed foot.
+// capsule between two points (gator limbs)
+const UPV = new THREE.Vector3(0, 1, 0);
+function GLimbSeg({ a, b, r, m }: { a: V3; b: V3; r: number; m: THREE.Material }) {
+  const { pos, quat, len } = useMemo(() => {
+    const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
+    const d = vb.clone().sub(va);
+    return { pos: va.clone().add(vb).multiplyScalar(0.5), quat: new THREE.Quaternion().setFromUnitVectors(UPV, d.clone().normalize()), len: d.length() };
+  }, [a, b]);
+  const geo = cached(`gcap${r}|${len.toFixed(3)}`, () => new THREE.CapsuleGeometry(r, len, 6, 16));
+  return <mesh geometry={geo} material={m} position={pos} quaternion={quat} castShadow />;
+}
+let legMatCache: THREE.MeshStandardMaterial | null = null;
+const legMat = () => {
+  if (legMatCache) return legMatCache;
+  const t = scutes().clone();
+  t.repeat.set(2, 2);
+  t.needsUpdate = true;
+  return (legMatCache = new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 1.5, color: "#5a6539", roughness: 0.65 }));
+};
+// A leg: upper leg out sideways, lower leg down to a splayed four-toed foot.
+function GatorLeg({ at, side, front }: { at: V3; side: 1 | -1; front: boolean }) {
+  const d = front ? 1 : -1;
+  const m = legMat();
+  const sh: V3 = [0, 0, side * 0.08];
+  const el: V3 = [0.05 * d, -0.03, side * 0.24];
+  const ft: V3 = [0.09 * d, -0.125, side * 0.27];
+  return (
+    <group position={at}>
+      <GLimbSeg a={sh} b={el} r={0.045} m={m} />
+      <GLimbSeg a={el} b={ft} r={0.032} m={m} />
+      <mesh position={ft} scale={[0.05, 0.014, 0.04]} material={m}>
+        <sphereGeometry args={[1, 16, 10]} />
+      </mesh>
+      {[-0.55, -0.18, 0.18, 0.55].map((a) => (
+        <GLimbSeg key={a} a={ft} b={[ft[0] + Math.cos(a) * 0.075 * d, ft[1] - 0.005, ft[2] + Math.sin(a) * 0.07 * side]} r={0.008} m={m} />
+      ))}
+    </group>
+  );
+}
+
+export function Gator({ swimming = false }: { swimming?: boolean }) {
+  const tail = useRef<THREE.Group>(null);
+  const upper = useRef<THREE.Group>(null);
+  const lower = useRef<THREE.Group>(null);
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    if (tail.current)
+      tail.current.children.forEach((seg, i) => {
+        seg.rotation.y =
+          Math.sin(t * (swimming ? 2.2 : 0.8) - i * 0.6) *
+          (swimming ? 0.22 : 0.06);
+      });
+    // basking gape every 10 s: opens over 0.6 s, holds just half a second
+    // (Ocee's ask), closes over 0.6 s
+    const gc = t % 10;
+    const open = swimming
+      ? 0
+      : gc < 1.1
+        ? THREE.MathUtils.smoothstep(gc, 0, 0.6)
+        : 1 - THREE.MathUtils.smoothstep(gc, 1.1, 1.7);
+    if (lower.current) lower.current.rotation.z = -open * 0.32;
+    if (upper.current) upper.current.rotation.z = open * 0.14;
+  });
+  const mat = gatorMat();
+  return (
+    <group position={[0, swimming ? -0.22 : 0, 0]} userData={{ dynamic: true }}>
+      <StaticBatch>
+        {/* body */}
+        <mesh geometry={gBody()} material={mat} position={[0, 0.17, 0]} scale={[1.15, 0.2, 0.42]} castShadow receiveShadow />
+        {/* rows of raised, keeled back osteoderms */}
+        {Array.from({ length: 12 }, (_, i) =>
+          [-0.17, -0.1, -0.035, 0.035, 0.1, 0.17].map((z) => (
+            <mesh key={`${i}${z}`} geometry={gScute()} material={mat} position={[0.86 - i * 0.16, 0.335 - z * z * 1.6 - Math.pow((i - 5) / 7, 2) * 0.07, z]} scale={[0.05, 0.022, 0.022]} />
+          )),
+        )}
+        {/* neck */}
+        <mesh geometry={gBody()} material={mat} position={[0.96, 0.19, 0]} scale={[0.26, 0.115, 0.24]} />
+        {[0, 1, 2].map((i) => (
+          <mesh key={i} geometry={gScute()} material={mat} position={[1.0 + i * 0.08, 0.35, (i % 2 ? 1 : -1) * 0.07]} scale={[0.035, 0.03, 0.03]} />
+        ))}
+        {/* head: both jaws hinge at the back of the skull */}
+        <group position={[1.1, 0.21, 0]}>
+          <group ref={upper} userData={{ dynamic: true }}>
+            <mesh geometry={gUpper()} material={mat} position={[0.34, 0.01, 0]} scale={[0.46, 0.13, 0.2]} castShadow />
+            {/* pale palate, upper teeth */}
+            <mesh position={[0.32, -0.006, 0]} scale={[0.4, 0.01, 0.16]}>
+              <sphereGeometry args={[1, 24, 10]} />
+              <meshStandardMaterial color="#e8c7a6" roughness={0.7} />
+            </mesh>
+            <group position={[0.34, 0, 0]}>
+              <Teeth len={0.46} half={0.2} y={-0.012} down />
+            </group>
+            {/* raised eyes with yellow-green irises and slit pupils */}
+            {[-0.09, 0.09].map((z) => (
+              <group key={z} position={[0.08, 0.1, z]}>
+                <mesh geometry={gLimb()} material={mat} scale={[0.06, 0.04, 0.045]} />
+                <mesh position={[0.025, 0.018, z > 0 ? 0.012 : -0.012]}>
+                  <sphereGeometry args={[0.024, 16, 12]} />
+                  <meshStandardMaterial color="#b8a93a" roughness={0.15} />
+                </mesh>
+                <mesh position={[0.045, 0.024, z > 0 ? 0.017 : -0.017]} rotation={[0, z > 0 ? -0.5 : 0.5, 0]}>
+                  <boxGeometry args={[0.004, 0.026, 0.006]} />
+                  <meshStandardMaterial color="#111" />
+                </mesh>
+              </group>
+            ))}
+            {/* nostril mound at the snout tip */}
+            <mesh geometry={gLimb()} material={mat} position={[0.74, 0.055, 0]} scale={[0.05, 0.025, 0.05]} />
+            {[-0.015, 0.015].map((z) => (
+              <mesh key={z} position={[0.76, 0.075, z]}>
+                <sphereGeometry args={[0.008, 8, 6]} />
+                <meshStandardMaterial color="#14170e" />
+              </mesh>
+            ))}
+          </group>
+          <group ref={lower} position={[0, -0.005, 0]} userData={{ dynamic: true }}>
+            <mesh geometry={gLower()} material={mat} position={[0.33, -0.012, 0]} scale={[0.45, 0.075, 0.19]} castShadow />
+            {/* tongue + lower teeth */}
+            <mesh position={[0.25, -0.006, 0]} scale={[0.3, 0.012, 0.12]}>
+              <sphereGeometry args={[1, 24, 10]} />
+              <meshStandardMaterial color="#d99f8a" roughness={0.6} />
+            </mesh>
+            <group position={[0.33, 0, 0]}>
+              <Teeth len={0.45} half={0.19} y={0.008} down={false} />
+            </group>
+          </group>
+        </group>
+        {/* legs, splayed out to the sides */}
+        <GatorLeg at={[0.55, 0.15, 0.25]} side={1} front />
+        <GatorLeg at={[0.55, 0.15, -0.25]} side={-1} front />
+        <GatorLeg at={[-0.6, 0.15, 0.25]} side={1} front={false} />
+        <GatorLeg at={[-0.6, 0.15, -0.25]} side={-1} front={false} />
+        {/* tail: chained segments that sway */}
+        <group ref={tail} position={[-1.0, 0.16, 0]} userData={{ dynamic: true }}>
+          <StaticBatch>
+            <TailSegment k={0} />
+          </StaticBatch>
+        </group>
+      </StaticBatch>
+    </group>
+  );
+}
+
+export function TailSegment({ k }: { k: number }) {
+  if (k > 6) return null;
+  const s = 1 - k * 0.13;
+  const mat = gatorMat();
+  return (
+    <group position={[k === 0 ? 0 : -0.3, 0, 0]}>
+      <mesh geometry={gBody()} material={mat} position={[-0.16, 0, 0]} scale={[0.24, 0.15 * s, 0.19 * s]} castShadow />
+      {/* double crest of upright scutes, merging into one toward the tip */}
+      {(k < 3 ? [-0.05, 0.05] : [0]).map((z) => (
+        <mesh key={z} position={[-0.16, 0.14 * s, z * s]} scale={[1, 1, 0.35]}>
+          <coneGeometry args={[0.04 * s + 0.01, 0.07 * s + 0.02, 4]} />
+          <meshStandardMaterial color="#323b20" roughness={0.7} />
+        </mesh>
+      ))}
+      <TailSegment k={k + 1} />
+    </group>
+  );
+}
+
+const tmpDir = new THREE.Vector3();
+
+// Swimming gator: glides along a line; at each end it sinks under the water,
+// stays down for 5 seconds, then rises facing the other way and swims back.
+const SINK = 1.6; // seconds to go under (and to come back up)
+const UNDER = 5; // seconds out of sight
+const DEPTH = 0.75;
+export function SwimmingGator({
+  from,
+  to,
+  speed = 0.05,
+}: {
+  from: V3;
+  to: V3;
+  speed?: number;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Group>(null);
+  const ripple = useRef<THREE.Mesh>(null);
+  const a = useMemo(() => new THREE.Vector3(...from), [from]);
+  const b = useMemo(() => new THREE.Vector3(...to), [to]);
+  const yaw = useMemo(() => {
+    const d = tmpDir.subVectors(b, a);
+    return Math.atan2(-d.z, d.x);
+  }, [a, b]);
+  useFrame((state) => {
+    if (!ref.current || !body.current) return;
+    const swim = 1 / speed; // seconds per leg
+    const leg = swim + 2 * SINK + UNDER;
+    const T = state.clock.elapsedTime % (2 * leg);
+    const forward = T < leg;
+    const s = forward ? T : T - leg;
+    // position along the leg: swim, then hold still while it dives and rises
+    const u = Math.min(s / swim, 1);
+    const e = u * u * (3 - 2 * u);
+    if (forward) ref.current.position.lerpVectors(a, b, e);
+    else ref.current.position.lerpVectors(b, a, e);
+    // dive at the far end, then come up already turned around
+    let depth = 0;
+    let turned = false;
+    if (s > swim) {
+      const d = s - swim;
+      if (d < SINK) depth = THREE.MathUtils.smoothstep(d, 0, SINK);
+      else if (d < SINK + UNDER) {
+        depth = 1;
+        turned = true;
+      } else {
+        depth = 1 - THREE.MathUtils.smoothstep(d - SINK - UNDER, 0, SINK);
+        turned = true;
+      }
+    }
+    const goingBack = forward ? turned : !turned;
+    ref.current.rotation.y = yaw + (goingBack ? Math.PI : 0);
+    body.current.position.y = -depth * DEPTH;
+    // nose dips going down, lifts coming up
+    body.current.rotation.z = (turned ? 0.15 : -0.15) * Math.sin(depth * Math.PI);
+    body.current.visible = depth < 0.98;
+    if (ripple.current) {
+      const k = (state.clock.elapsedTime * 0.6) % 1;
+      ripple.current.scale.setScalar(1 + k * 1.5);
+      const busy = depth > 0 && depth < 1 ? 1.6 : 1;
+      (ripple.current.material as THREE.MeshBasicMaterial).opacity =
+        Math.min(1, 0.5 * (1 - k) * busy) * (depth >= 1 ? 0.25 : 1);
+    }
+  });
+  return (
+    <group ref={ref} userData={{ dynamic: true }}>
+      <group ref={body}>
+        <Gator swimming />
+      </group>
+      <mesh
+        ref={ripple}
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0.2, 0.0, 0]}
+      >
+        <ringGeometry args={[1.0, 1.08, 40]} />
+        <meshBasicMaterial color="#d6f0e6" transparent opacity={0.4} />
+      </mesh>
+    </group>
+  );
+}
+
+export function Swamp() {
+  const clumps = useMemo(() => {
+    let seed = 21;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const out: { p: V3; h: number }[] = [];
+    // marshy edge of the island
+    for (let i = 0; i < 70; i++) {
+      const a = rnd() * Math.PI * 2;
+      const r = ISLAND - 0.5 + rnd() * 3.5;
+      out.push({
+        p: [Math.cos(a) * r, -0.05, Math.sin(a) * r],
+        h: 0.7 + rnd() * 0.8,
+      });
+    }
+    // scattered out in the water
+    for (let i = 0; i < 45; i++) {
+      const a = rnd() * Math.PI * 2;
+      const r = ISLAND + 5 + rnd() * 30;
+      out.push({
+        p: [Math.cos(a) * r, -0.08, Math.sin(a) * r],
+        h: 0.8 + rnd() * 1.0,
+      });
+    }
+    return out;
+  }, []);
+  const pads = useMemo(() => {
+    let seed = 5;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    return Array.from({ length: 40 }, () => {
+      const a = rnd() * Math.PI * 2;
+      const r = ISLAND + 2.5 + rnd() * 10;
+      return {
+        p: [Math.cos(a) * r, -0.045, Math.sin(a) * r] as V3,
+        s: 0.2 + rnd() * 0.25,
+        flower: rnd() > 0.8,
+      };
+    });
+  }, []);
+  return (
+    <group>
+      {/* murky green swamp water */}
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -0.07, 0]}
+        receiveShadow
+      >
+        <circleGeometry args={[85, 64]} />
+        <meshStandardMaterial
+          color="#2c5c50"
+          roughness={0.07}
+          envMapIntensity={1.2}
+          metalness={0}
+          userData={{ surface: "water" }}
+        />
+      </mesh>
+      {/* marshy shoreline ring */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]}>
+        <ringGeometry args={[ISLAND - 0.6, ISLAND + 1.6, 64]} />
+        <meshStandardMaterial color="#8fa865" roughness={1} />
+      </mesh>
+      {/* a thin pale water line just off the shore, like an inked contour */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
+        <ringGeometry args={[ISLAND + 1.62, ISLAND + 1.8, 72]} />
+        <meshBasicMaterial color="#e8f5ee" transparent opacity={0.45} depthWrite={false} />
+      </mesh>
+      {/* hammock islands with cypress */}
+      {[
+        [-24, -30, 8],
+        [-12, -38, 9],
+        [6, -34, 7.5],
+        [22, -28, 8.5],
+        [34, -18, 7],
+        [-34, -14, 7.5],
+        [30, 6, 6.5],
+        [-30, 10, 7],
+      ].map(([x, z, h], i) => (
+        <group key={i}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[x, -0.04, z]}>
+            <circleGeometry args={[3.2, 24]} />
+            <meshStandardMaterial color="#7f9a52" roughness={1} />
+          </mesh>
+          <Cypress at={[x, 0, z]} h={h} />
+          <Cypress at={[x + 2, 0, z + 1.2]} h={h * 0.75} />
+        </group>
+      ))}
+      <SawgrassField clumps={clumps} />
+      {/* lily pads + flowers, instanced */}
+      <Instanced
+        geometry={padGeometry}
+        roughness={0.6}
+        items={pads.map((p, i) => ({
+          p: p.p,
+          s: p.s,
+          r: [-Math.PI / 2, 0, i] as V3,
+          c: "#5fa35a",
+        }))}
+      />
+      <Instanced
+        geometry={flowerGeometry}
+        roughness={0.6}
+        items={pads
+          .filter((p) => p.flower)
+          .map((p) => ({
+            p: [p.p[0], p.p[1] + 0.05, p.p[2]] as V3,
+            s: 1,
+            c: "#ffd1e3",
+          }))}
+      />
+      {/* a few larger water lilies with blooms, close enough to see */}
+      <Lilies />
+      {/* one gator swimming, one basking on the bank */}
+      <group scale={1.4}>
+        <SwimmingGator
+          from={[-12, -0.05, -14.5]}
+          to={[-3, -0.05, -17]}
+          speed={0.035}
+        />
+      </group>
+      {/* basking gator on the right-hand shoreline, head turned toward the
+          kiosco (its head is local +x: atan2 toward [-1.6, FRONT]) */}
+      <group position={[15.1, -0.02, -8.2]} rotation={[0, -2.57, 0]} scale={1.3}>
+        <Gator />
+      </group>
+    </group>
+  );
+}
+
+// Puffy stylised clouds drifting slowly across the sunset.
+// Two kinds of cloud, drifting gently back and forth so they never pop out
+// of the sky: puffy cumulus (nearly opaque, flat grey-blue bases) high up,
+// and thin see-through stratus streaks low over the sea, which also show
+// above the horizon in the final Works view.
+const cloudMat = (color: string, opacity: number) =>
+  new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, fog: false, toneMapped: false, depthWrite: false });
+const CUMULUS_PUFFS: [number, number, number, number][] = [
+  [0, 0, 0, 2.2],
+  [2.2, -0.4, 0.3, 1.6],
+  [-2.1, -0.5, 0.2, 1.5],
+  [0.9, 0.9, -0.2, 1.5],
+  [-0.9, 0.7, 0.4, 1.3],
+  [3.6, -0.7, 0, 1.1],
+  [-3.4, -0.8, -0.1, 1.0],
+];
+const STRATUS_STREAKS: [number, number, number, number][] = [
+  [0, 0, 0, 1],
+  [3.5, 0.25, 0.4, 0.75],
+  [-3.8, -0.15, -0.3, 0.8],
+  [6.5, 0.05, 0.1, 0.5],
+];
+type CloudSpec = { kind: "cumulus" | "stratus"; p: V3; k: number; amp: number; w: number; ph: number };
+const CLOUDS: CloudSpec[] = [
+  { kind: "cumulus", p: [-20, 16, -55], k: 1.2, amp: 7, w: 0.011, ph: 0 },
+  { kind: "cumulus", p: [6, 20, -60], k: 1.6, amp: 9, w: 0.008, ph: 1.7 },
+  { kind: "cumulus", p: [26, 14, -50], k: 1.0, amp: 6, w: 0.013, ph: 3.1 },
+  { kind: "cumulus", p: [-36, 22, -62], k: 1.4, amp: 8, w: 0.009, ph: 4.4 },
+  { kind: "stratus", p: [-14, 9.2, -58], k: 1.5, amp: 10, w: 0.007, ph: 0.6 },
+  { kind: "stratus", p: [12, 8.6, -62], k: 1.9, amp: 12, w: 0.006, ph: 2.4 },
+  { kind: "stratus", p: [32, 10.5, -56], k: 1.2, amp: 8, w: 0.009, ph: 5.0 },
+  { kind: "stratus", p: [-34, 11, -52], k: 1.3, amp: 9, w: 0.008, ph: 3.7 },
+  // low clouds sitting on the far horizon: they stay in frame on the final
+  // Works view, which looks down and shows only a strip of sky
+  { kind: "cumulus", p: [-12, 3.2, -66], k: 1.3, amp: 5, w: 0.012, ph: 2.0 },
+  { kind: "cumulus", p: [10, 2.8, -70], k: 1.5, amp: 5, w: 0.01, ph: 4.0 },
+  { kind: "stratus", p: [-1, 2.2, -74], k: 1.6, amp: 6, w: 0.008, ph: 1.0 },
+];
+export function Clouds() {
+  const ref = useRef<THREE.Group>(null);
+  const mats = useMemo(
+    () => ({
+      top: cloudMat("#fffbf0", 0.98),
+      base: cloudMat("#b4b4df", 0.98),
+      streak: cloudMat("#f7f4eb", 0.56),
+    }),
+    [],
+  );
+  useFrame((st) => {
+    const t = st.clock.elapsedTime;
+    ref.current?.children.forEach((c, i) => {
+      const s = CLOUDS[i];
+      c.position.x = s.p[0] + Math.sin(t * s.w * Math.PI * 2 + s.ph) * s.amp;
+    });
+  });
+  return (
+    <group ref={ref} userData={{ dynamic: true }}>
+      {CLOUDS.map((c, i) => (
+        <group key={i} position={c.p} scale={c.k}>
+          {c.kind === "cumulus"
+            ? CUMULUS_PUFFS.map(([cx, cy, cz, r], j) => (
+                <group key={j}>
+                  {/* bottom puffs are cut level (Moebius cumulus sit on a flat
+                      base), with a thin lilac underside */}
+                  <mesh position={[cx, cy, cz]} scale={[1, 0.62, 0.8]} material={mats.top}>
+                    {cy <= 0 ? (
+                      <sphereGeometry args={[r, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
+                    ) : (
+                      <sphereGeometry args={[r, 20, 14]} />
+                    )}
+                  </mesh>
+                  {cy <= 0 && (
+                    <mesh position={[cx, cy - r * 0.1, cz]} scale={[1, 0.09, 0.8]} material={mats.base}>
+                      <sphereGeometry args={[r, 20, 8]} />
+                    </mesh>
+                  )}
+                </group>
+              ))
+            : STRATUS_STREAKS.map(([cx, cy, cz, r], j) => (
+                <mesh key={j} position={[cx, cy, cz]} scale={[5 * r, 0.32 * r, 1.4 * r]} material={mats.streak}>
+                  <sphereGeometry args={[1, 24, 10]} />
+                </mesh>
+              ))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
+// Miami sunset: a big gradient sphere behind everything, with a low sun.
+export function SunsetSky() {
+  const tex = useMemo(
+    () =>
+      canvasTexture(16, 512, (g) => {
+        const grad = g.createLinearGradient(0, 0, 0, 512);
+        grad.addColorStop(0, "#1f5fbf");
+        grad.addColorStop(0.28, "#3f8fe8");
+        grad.addColorStop(0.42, "#7cc6ff");
+        grad.addColorStop(0.5, "#d6e4f8");
+        grad.addColorStop(0.535, "#ffd9c2");
+        grad.addColorStop(0.56, "#ffe8cf");
+        grad.addColorStop(1, "#ffe8cf");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 16, 512);
+        // two soft-edged gouache wash bands above the horizon: cream, then turquoise
+        const band = (y0: number, y1: number, rgb: string, a: number) => {
+          const b = g.createLinearGradient(0, y0, 0, y1);
+          b.addColorStop(0, `rgba(${rgb},0)`);
+          b.addColorStop(0.5, `rgba(${rgb},${a})`);
+          b.addColorStop(1, `rgba(${rgb},0)`);
+          g.fillStyle = b;
+          g.fillRect(0, y0, 16, y1 - y0);
+        };
+        band(218, 244, "255,244,218", 0.32);
+        band(158, 190, "98,210,218", 0.28);
+      }),
+    [],
+  );
+  return (
+    <>
+      <mesh scale={90}>
+        <sphereGeometry args={[1, 32, 16]} />
+        <meshBasicMaterial
+          map={tex}
+          side={THREE.BackSide}
+          fog={false}
+          toneMapped={false}
+        />
+      </mesh>
+      <Clouds />
+    </>
+  );
+}

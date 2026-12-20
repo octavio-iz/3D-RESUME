@@ -1,0 +1,36 @@
+import { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+import { scrollState } from "../scroll";
+import { STOP_COUNT } from "./stops";
+
+// While the camera travels between stops, a warm shaft of sunlight sweeps
+// across the scene and its colour drifts (gold → peach → pink → aqua), so
+// surfaces like Ocee's polo pick up a passing tint, then it fades out once
+// the camera settles.
+const HUES = ["#ffd27a", "#ffb48a", "#ff9ec4", "#9fe7ff", "#ffe39a", "#ffc0a0", "#b8f0ff"];
+const ca = new THREE.Color(), cb = new THREE.Color();
+export function SunSweep() {
+  const light = useRef<THREE.DirectionalLight>(null);
+  const glow = useRef(0);
+  useFrame((st, dt) => {
+    const l = light.current;
+    if (!l) return;
+    const p = scrollState.progress * (STOP_COUNT - 1);
+    const i = Math.min(Math.floor(p), STOP_COUNT - 2);
+    const f = p - i;
+    const between = Math.sin(Math.PI * f);
+    glow.current += (between - glow.current) * Math.min(1, dt * 6);
+    l.intensity = glow.current * 2.4;
+    l.visible = glow.current > 0.01;
+    ca.set(HUES[i % HUES.length]);
+    cb.set(HUES[(i + 1) % HUES.length]);
+    l.color.copy(ca).lerp(cb, f);
+    // the shaft swings across overhead as you travel
+    const cam = st.camera.position;
+    l.position.set(cam.x + Math.cos(f * Math.PI) * 8, cam.y + 10, cam.z - 4 + Math.sin(f * Math.PI) * 3);
+    l.target.position.set(cam.x, 0, cam.z - 8);
+    l.target.updateMatrixWorld();
+  });
+  return <directionalLight ref={light} intensity={0} />;
+}

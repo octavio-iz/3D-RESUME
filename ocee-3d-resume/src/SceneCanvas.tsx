@@ -1,0 +1,79 @@
+import { useEffect, useState } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
+import { PerformanceMonitor } from "@react-three/drei";
+import * as THREE from "three";
+import Scene from "./Scene";
+import { onScrollMove, scrollState } from "./scroll";
+import { carShadow } from "./scene/Citroen2CV";
+
+import { LITE } from "./lite";
+export { LITE };
+
+// Loaded lazily (its own chunk with three.js), so the page text shows right away.
+export default function SceneCanvas({ onReady }: { onReady: () => void }) {
+  const [dpr, setDpr] = useState<number | [number, number]>(LITE ? [1, 1.25] : [1, 1.75]);
+  return (
+    <Canvas
+      eventSource={document.getElementById("root")!}
+      eventPrefix="client"
+      shadows="soft"
+      // phones draw at most 30 frames a second (see PhoneClock), which
+      // leaves the main thread free for touch and scrolling
+      frameloop={LITE ? "demand" : "always"}
+      dpr={dpr}
+      gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.94, antialias: LITE }}
+      // near/far kept tight (sky dome is 90 m) so the depth buffer has the
+      // precision to stop close surfaces and the AO pass from shimmering
+      camera={{ position: [-12.5, 3.3, 12.5], fov: 50, near: 0.2, far: 220 }}
+      onCreated={({ gl }) => {
+        // iOS can drop the GL context when the tab is backgrounded: let it restore
+        gl.domElement.addEventListener("webglcontextlost", (e) => e.preventDefault(), false);
+        // ...and once it's back, redraw (shadows included)
+        gl.domElement.addEventListener("webglcontextrestored", () => {
+          gl.shadowMap.needsUpdate = true;
+        });
+        requestAnimationFrame(onReady);
+      }}
+    >
+      {/* any device that can't hold the frame rate drops to 1x pixels */}
+      <PerformanceMonitor onDecline={() => setDpr(1)} />
+      {LITE && <PhoneClock />}
+      <Scene lite={LITE} />
+    </Canvas>
+  );
+}
+
+// Phones: a frame every ~33 ms instead of every vsync, and the sun's shadow
+// map redrawn on every third frame (only the few moving things change it).
+// Once the page has been still for 2 s, stops without much motion drop to
+// ~15 frames a second (shadows every 6th), which saves battery and heat;
+// the kiosk (shaka) and Works (the 2CV) keep 30.
+function PhoneClock() {
+  const { invalidate, gl } = useThree();
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    let n = 0;
+    let raf = 0;
+    let last = 0;
+    let movedAt = performance.now();
+    const off = onScrollMove(() => {
+      movedAt = performance.now();
+    });
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      const busy = t - movedAt < 2000 || scrollState.activeIndex === 1 || scrollState.activeIndex === 6;
+      if (document.hidden || t - last < (busy ? 32 : 64)) return;
+      last = t;
+      if (++n % (busy ? 3 : 6) === 0 || carShadow.live) gl.shadowMap.needsUpdate = true;
+      invalidate();
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      off();
+      cancelAnimationFrame(raf);
+      gl.shadowMap.autoUpdate = true;
+    };
+  }, [gl, invalidate]);
+  return null;
+}

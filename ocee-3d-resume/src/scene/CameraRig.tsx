@@ -1,0 +1,77 @@
+import { useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import { reducedMotion, scrollState } from "../scroll";
+
+const target = new THREE.Vector3();
+const targetLook = new THREE.Vector3();
+const portraitLook = new THREE.Vector3();
+import { STOPS, smooth, stops } from "./stops";
+
+// Where the camera is looking right now; the depth-of-field pass focuses here.
+export const cameraTarget = new THREE.Vector3(...STOPS[0].look);
+// What the depth-of-field pass keeps sharp.
+export const cameraFocus = new THREE.Vector3(...STOPS[0].look);
+const targetFocus = new THREE.Vector3();
+
+export function CameraRig() {
+  const { camera, pointer, size } = useThree();
+  const framed = useRef("");
+  const still = useMemo(reducedMotion, []);
+
+  useFrame((st, dt) => {
+    const p =
+      THREE.MathUtils.clamp(scrollState.progress, 0, 1) * (stops.length - 1);
+    const i = Math.min(Math.floor(p), stops.length - 2);
+    const t = smooth(p - i);
+    target.lerpVectors(stops[i].pos, stops[i + 1].pos, t);
+    targetLook.lerpVectors(stops[i].look, stops[i + 1].look, t);
+    // Portrait screens: widen the lens, step back a little, and shift the
+    // picture up so the props sit above the cards at the bottom.
+    const f = THREE.MathUtils.clamp((1 - size.width / size.height) / 0.54, 0, 1);
+    const key = `${size.width}x${size.height}`;
+    if (framed.current !== key) {
+      framed.current = key;
+      const cam = camera as THREE.PerspectiveCamera;
+      const o = 0.3 * f;
+      if (o > 0) cam.setViewOffset(size.width, size.height * (1 + o), 0, size.height * o, size.width, size.height);
+      else cam.clearViewOffset();
+      cam.updateProjectionMatrix();
+    }
+    if (f > 0) {
+      portraitLook.lerpVectors(stops[i].mlook, stops[i + 1].mlook, t);
+      targetLook.lerp(portraitLook, f);
+    }
+    if (f > 0) target.sub(targetLook).multiplyScalar(1 + 0.4 * f).add(targetLook);
+    // A little parallax from the mouse.
+    // (none when the visitor asked for reduced motion: the camera just cuts)
+    // Plus a slow, barely-there handheld breathing.
+    if (!still) {
+      const time = st.clock.elapsedTime;
+      target.x += pointer.x * 0.35 + Math.sin(time * 0.6) * 0.04;
+      target.y += pointer.y * 0.2 + Math.cos(time * 0.45) * 0.03;
+    }
+    // clamp the frame time so a slow first frame can't make the camera jump
+    const k = still ? 1 : 1 - Math.exp(-4 * Math.min(dt, 0.05));
+    const raw = p - i; // 0 at a stop, 1 at the next
+    // Lens per stop (wider on portrait screens).
+    const cam = camera as THREE.PerspectiveCamera;
+    // the lens widens up to 3° mid-move and settles back at each stop
+    const fov =
+      THREE.MathUtils.lerp(stops[i].fov, stops[i + 1].fov, t) +
+      20 * f +
+      (still ? 0 : 3 * Math.sin(Math.PI * raw));
+    if (Math.abs(cam.fov - fov) > 0.01) {
+      cam.fov = THREE.MathUtils.lerp(cam.fov, fov, k);
+      cam.updateProjectionMatrix();
+    }
+    camera.position.lerp(target, k);
+    cameraTarget.lerp(targetLook, k);
+    camera.lookAt(cameraTarget);
+    // bank gently into the turn (about 2°), level at each stop
+    if (!still) camera.rotateZ(Math.sin(Math.PI * raw) * 0.035 * (stops[i + 1].pos.x > stops[i].pos.x ? -1 : 1));
+    targetFocus.lerpVectors(stops[i].focus, stops[i + 1].focus, t);
+    cameraFocus.lerp(targetFocus, k);
+  });
+  return null;
+}

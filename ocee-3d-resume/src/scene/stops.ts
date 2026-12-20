@@ -1,0 +1,32 @@
+import * as THREE from "three";
+import { FRONT } from "./palette";
+
+// ── Camera stops: hero → five parts of the house → works ──────────
+// For each stop the subject sits right of centre, leaving room for the text card.
+// `mlook` (optional) is where to look on portrait phones, when the default framing crops the subject.
+// `focus` (optional) is what stays sharp, when it isn't the look point.
+// `fov` (optional) is the lens per stop: wide for establishing views, tighter for close-ups.
+export type Stop = { pos: [number, number, number]; look: [number, number, number]; mlook?: [number, number, number]; fov?: number; focus?: [number, number, number] };
+
+export const STOPS: Stop[] = [
+  { pos: [-12.5, 3.3, 12.5], look: [-4.0, 2.4, -0.4], mlook: [-1.6, 1.4, 0.6], fov: 50 }, // hero: three-quarter view of the mural wall
+  { pos: [-3.4, 1.9, 6.6], look: [-2.6, 1.6, FRONT], mlook: [-1.6, 1.65, FRONT], fov: 40 }, // kiosco
+  { pos: [1.0, 1.45, 4.02], look: [1.125, 1.25, 1.3], mlook: [1.3, 1.32, 1.3], fov: 34 }, // door: it opens onto the studio
+  { pos: [-4.4, 6.5, 6.2], look: [-2.75, 4.1, -0.5], mlook: [-0.9, 4.2, -0.5], fov: 46 }, // solar panels
+  { pos: [-14.6, 3.4, 7.6], look: [-6.9, 1.35, -1.2], mlook: [-4.9, 1.6, -0.8], fov: 52 }, // community garden by the bike rack
+  { pos: [2.3, 2.0, 9.8], look: [3.6, 1.55, 4.0], mlook: [4.5, 1.5, 4.0], fov: 38 }, // mango tree + bench
+  { pos: [0, 7.8, 21.5], look: [0, -2.0, 0], mlook: [0, -0.8, 0], fov: 44, focus: [-0.5, 1.6, FRONT] }, // works: house high on screen, cards below
+];
+
+export const STOP_COUNT = STOPS.length;
+
+export const stops = STOPS.map((s) => ({
+  pos: new THREE.Vector3(...s.pos),
+  look: new THREE.Vector3(...s.look),
+  mlook: new THREE.Vector3(...(s.mlook ?? s.look)),
+  fov: s.fov ?? 42,
+  // what the lens focuses on (defaults to where the camera looks)
+  focus: new THREE.Vector3(...(s.focus ?? s.look)),
+}));
+
+export const smooth = (t: number) => t * t * (3 - 2 * t);
