@@ -386,6 +386,31 @@ const FRAG_NORMAL = /* glsl */ `
 normal = surfBump( - vViewPosition, normal, vec2( dFdx( surfH ), dFdy( surfH ) ) * surfBumpFor( surfK ), faceDirection );
 `;
 
+// B8: stepped pastel distance haze (lilac -> periwinkle -> aqua -> mint), so
+// the swamp, palms, cypress hammocks and far shore read as layered cut-outs.
+const FRAG_FOG = /* glsl */ `
+#ifdef USE_FOG
+{
+  float fd = vFogDepth;
+  float fe = max( fwidth( fd ) * 1.5, 0.9 );
+  float b1 = smoothstep( 23.0 - fe, 23.0 + fe, fd );
+  float b2 = smoothstep( 33.0 - fe, 33.0 + fe, fd );
+  float b3 = smoothstep( 44.0 - fe, 44.0 + fe, fd );
+  float b4 = smoothstep( 56.0 - fe, 56.0 + fe, fd );
+  // linear pastel haze bands: lilac -> powder blue -> aqua -> horizon mint
+  vec3 h1 = vec3( 0.69, 0.62, 0.87 );
+  vec3 h2 = vec3( 0.60, 0.74, 0.91 );
+  vec3 h3 = vec3( 0.59, 0.84, 0.82 );
+  vec3 h4 = vec3( 0.70, 0.87, 0.83 );
+  vec3 hCol = mix( h1, h2, b2 );
+  hCol = mix( hCol, h3, b3 );
+  hCol = mix( hCol, h4, b4 );
+  float hAmt = b1 * 0.22 + b2 * 0.26 + b3 * 0.26 + b4 * 0.22;
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, hCol, hAmt );
+}
+#endif
+`;
+
 const BUMP: Record<Surface, number> = {
   none: 0,
   plaster: 0.25,
@@ -459,7 +484,8 @@ export function applySurface(
         "#include <normal_fragment_maps>\n" + FRAG_NORMAL,
       )
       .replace("#include <lights_fragment_begin>", LIGHTS_BEGIN)
-      .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + FRAG_TOON);
+      .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + FRAG_TOON)
+      .replace("#include <fog_fragment>", FRAG_FOG);
   };
   // One shader program for every surface kind (the kind is a uniform), so
   // the extra detail doesn't multiply shader compiles at load.

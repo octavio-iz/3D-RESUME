@@ -60,7 +60,7 @@ export default function Scene({ lite = false }: { lite?: boolean }) {
     <>
       <SurfacePatcher lite={lite} />
       <SunsetSky />
-      <fog attach="fog" args={["#d6e4f8", 22, 68]} />
+      <fog attach="fog" args={["#d2ece8", 22, 68]} />
       {/* image-based light: sky, horizon, low sun and ground bounce, made in code */}
       <SkyLight size={lite ? 128 : 256} lite={lite} />
       <hemisphereLight args={["#9ed4ff", "#b89ec9", 0.26]} />
