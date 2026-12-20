@@ -3,6 +3,7 @@ import { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { StaticBatch } from "./StaticBatch";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {
   Box,
   Instanced,
@@ -1729,6 +1730,34 @@ const CLOUDS: CloudSpec[] = [
   { kind: "cumulus", p: [10, 2.8, -70], k: 1.5, amp: 5, w: 0.01, ph: 4.0 },
   { kind: "stratus", p: [-1, 2.2, -74], k: 1.6, amp: 6, w: 0.008, ph: 1.0 },
 ];
+// Each cloud's puffs are merged into one shape per colour (built once and
+// shared by every cloud of its kind), so the sky costs about 17 draw calls
+// instead of about 90.
+function puffShape(parts: { r: number; at: V3; scale: V3; cut?: boolean; seg: [number, number] }[]) {
+  const geos = parts.map(({ r, at, scale, cut, seg }) => {
+    const g = cut
+      ? new THREE.SphereGeometry(r, seg[0], seg[1], 0, Math.PI * 2, 0, Math.PI * 0.55)
+      : new THREE.SphereGeometry(r, seg[0], seg[1]);
+    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion(), new THREE.Vector3(...scale)));
+    return g;
+  });
+  const out = mergeGeometries(geos)!;
+  geos.forEach((g) => g.dispose());
+  return out;
+}
+const cloudShapes = () => ({
+  // bottom puffs are cut level (Moebius cumulus sit on a flat base), with a
+  // thin lilac underside
+  top: puffShape(
+    CUMULUS_PUFFS.map(([cx, cy, cz, r]) => ({ r, at: [cx, cy, cz] as V3, scale: [1, 0.62, 0.8] as V3, cut: cy <= 0, seg: (cy <= 0 ? [20, 10] : [20, 14]) as [number, number] })),
+  ),
+  base: puffShape(
+    CUMULUS_PUFFS.filter(([, cy]) => cy <= 0).map(([cx, cy, cz, r]) => ({ r, at: [cx, cy - r * 0.1, cz] as V3, scale: [1, 0.09, 0.8] as V3, seg: [20, 8] as [number, number] })),
+  ),
+  streak: puffShape(
+    STRATUS_STREAKS.map(([cx, cy, cz, r]) => ({ r: 1, at: [cx, cy, cz] as V3, scale: [5 * r, 0.32 * r, 1.4 * r] as V3, seg: [24, 10] as [number, number] })),
+  ),
+});
 export function Clouds() {
   const ref = useRef<THREE.Group>(null);
   const mats = useMemo(
@@ -1739,6 +1768,7 @@ export function Clouds() {
     }),
     [],
   );
+  const shapes = useMemo(cloudShapes, []);
   useFrame((st) => {
     const t = st.clock.elapsedTime;
     ref.current?.children.forEach((c, i) => {
@@ -1750,30 +1780,14 @@ export function Clouds() {
     <group ref={ref} userData={{ dynamic: true }}>
       {CLOUDS.map((c, i) => (
         <group key={i} position={c.p} scale={c.k}>
-          {c.kind === "cumulus"
-            ? CUMULUS_PUFFS.map(([cx, cy, cz, r], j) => (
-                <group key={j}>
-                  {/* bottom puffs are cut level (Moebius cumulus sit on a flat
-                      base), with a thin lilac underside */}
-                  <mesh position={[cx, cy, cz]} scale={[1, 0.62, 0.8]} material={mats.top}>
-                    {cy <= 0 ? (
-                      <sphereGeometry args={[r, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-                    ) : (
-                      <sphereGeometry args={[r, 20, 14]} />
-                    )}
-                  </mesh>
-                  {cy <= 0 && (
-                    <mesh position={[cx, cy - r * 0.1, cz]} scale={[1, 0.09, 0.8]} material={mats.base}>
-                      <sphereGeometry args={[r, 20, 8]} />
-                    </mesh>
-                  )}
-                </group>
-              ))
-            : STRATUS_STREAKS.map(([cx, cy, cz, r], j) => (
-                <mesh key={j} position={[cx, cy, cz]} scale={[5 * r, 0.32 * r, 1.4 * r]} material={mats.streak}>
-                  <sphereGeometry args={[1, 24, 10]} />
-                </mesh>
-              ))}
+          {c.kind === "cumulus" ? (
+            <>
+              <mesh geometry={shapes.top} material={mats.top} />
+              <mesh geometry={shapes.base} material={mats.base} />
+            </>
+          ) : (
+            <mesh geometry={shapes.streak} material={mats.streak} />
+          )}
         </group>
       ))}
     </group>

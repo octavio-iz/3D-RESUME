@@ -21,7 +21,7 @@ export type Surface =
   | "skin"
   | "water";
 
-const KIND: Record<Surface, number> = {
+export const KIND: Record<Surface, number> = {
   none: 0,
   plaster: 1,
   stucco: 2,
@@ -94,6 +94,10 @@ function noise(lite = false) {
 const VERT_DECL = /* glsl */ `
 varying vec3 vSWPos;
 varying vec3 vSWNrm;
+#ifdef SURF_ATTR
+attribute vec3 aSurf;
+varying vec3 vSurfA;
+#endif
 `;
 const VERT_BODY = /* glsl */ `
 {
@@ -106,6 +110,9 @@ const VERT_BODY = /* glsl */ `
   swp = modelMatrix * swp;
   vSWPos = swp.xyz;
   vSWNrm = normalize( mat3( modelMatrix ) * swn );
+  #ifdef SURF_ATTR
+  vSurfA = aSurf;
+  #endif
 }
 `;
 
@@ -116,8 +123,23 @@ uniform int uSurfKind;
 uniform float uSurfBump;
 varying vec3 vSWPos;
 varying vec3 vSWNrm;
+#ifdef SURF_ATTR
+// merged batches: roughness, metalness and surface kind ride on each vertex,
+// so pieces with different finishes still share one draw call
+varying vec3 vSurfA;
+#endif
 float surfH;
 float surfRough;
+int surfK;
+float surfBumpFor( int k ) {
+  #ifdef SURF_ATTR
+  // same strengths as BUMP in surface.ts
+  float b = k == 1 ? 0.25 : k == 2 ? 0.75 : k == 3 ? 0.9 : k == 4 ? 0.7 : k == 5 ? 0.5 : k == 6 ? 0.6 : k == 7 ? 0.5 : k == 8 ? 0.2 : k == 9 ? 0.5 : k == 10 ? 0.5 : k == 11 ? 0.15 : k == 12 ? 0.35 : 0.0;
+  return b * uSurfBump;
+  #else
+  return uSurfBump;
+  #endif
+}
 #ifdef SURF_LITE
 // phones: one lookup on the dominant axis instead of three
 vec4 tri( float s ) {
@@ -152,20 +174,25 @@ vec3 surfBump( vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float faceDirection ) 
 const FRAG_COLOR = /* glsl */ `
 surfH = 0.0;
 surfRough = 1.0;
+#ifdef SURF_ATTR
+surfK = int( vSurfA.z + 0.5 );
+#else
+surfK = uSurfKind;
+#endif
 {
   float tone = 1.0;
-  if ( uSurfKind == 1 ) {
+  if ( surfK == 1 ) {
     vec4 n = tri( 1.6 );
     tone = 1.0 + ( n.r - 0.5 ) * 0.10 + ( n.g - 0.5 ) * 0.08;
     surfH = n.r * 0.6;
     surfRough = 0.95 + n.g * 0.1;
-  } else if ( uSurfKind == 2 ) {
+  } else if ( surfK == 2 ) {
     vec4 n = tri( 2.2 );
     vec4 m = tri( 0.35 );
     tone = 1.0 + ( n.r - 0.5 ) * 0.14 + ( m.g - 0.5 ) * 0.16 - n.b * 0.10;
     surfH = n.r * 1.2 + n.b * 0.6;
     surfRough = 1.0 + ( m.g - 0.5 ) * 0.2;
-  } else if ( uSurfKind == 3 ) {
+  } else if ( surfK == 3 ) {
     vec2 q = vSWPos.xz / 0.5;
     vec2 id = floor( q );
     vec2 f = fract( q );
@@ -177,19 +204,19 @@ surfRough = 1.0;
     tone = ( 1.0 + ( h - 0.5 ) * 0.07 + ( n.g - 0.5 ) * 0.08 ) * mix( 1.0, 0.72, grout );
     surfH = ( 1.0 - grout ) * 0.8 + n.r * 0.15;
     surfRough = mix( 0.45 + n.g * 0.25, 2.0, grout );
-  } else if ( uSurfKind == 4 ) {
+  } else if ( surfK == 4 ) {
     vec4 n = tri( 3.0 );
     vec4 m = tri( 0.2 );
     tone = 0.92 + ( n.r - 0.5 ) * 0.22 + n.b * 0.45 + ( m.g - 0.5 ) * 0.18;
     surfH = n.r * 1.5 + n.b;
     surfRough = 1.0;
-  } else if ( uSurfKind == 5 ) {
+  } else if ( surfK == 5 ) {
     vec4 n = tri( 1.4 );
     vec4 m = tri( 0.25 );
     tone = 1.0 + ( n.r - 0.5 ) * 0.14 + ( m.g - 0.5 ) * 0.14 - n.b * 0.12;
     surfH = n.r + n.b * 0.5;
     surfRough = 1.0;
-  } else if ( uSurfKind == 6 ) {
+  } else if ( surfK == 6 ) {
     // Moebius desert floor: inked wind-ripple crests and clustered pen
     // stipple, on a world-space cell grid (big enough to survive mipmaps)
     vec4 n = tri( 1.8 );
@@ -200,7 +227,7 @@ surfRough = 1.0;
     tone = 1.0 + ( n.r - 0.5 ) * 0.06 - line - dots;
     surfH = n.r * 0.7 + wave * 0.25;
     surfRough = 1.0;
-  } else if ( uSurfKind == 7 ) {
+  } else if ( surfK == 7 ) {
     vec3 w = abs( vSWNrm );
     vec2 uv = w.y > 0.5 ? vSWPos.xz : ( w.x > w.z ? vSWPos.zy : vSWPos.xy );
     // grain runs along the longer horizontal axis of a plank
@@ -211,7 +238,7 @@ surfRough = 1.0;
     tone = 0.9 + n1 * 0.16 + rings * 0.06;
     surfH = n1 * 0.8 + rings * 0.3;
     surfRough = 0.9 + n1 * 0.2;
-  } else if ( uSurfKind == 8 ) {
+  } else if ( surfK == 8 ) {
     vec3 w = abs( vSWNrm );
     vec2 uv = w.y > 0.5 ? vSWPos.xz : ( w.x > w.z ? vSWPos.zy : vSWPos.xy );
     float b = texture2D( uSurfNoise, vec2( uv.x * 0.3, uv.y * 24.0 ) ).r;
@@ -219,22 +246,22 @@ surfRough = 1.0;
     tone = 0.96 + b * 0.08;
     surfH = b * 0.3;
     surfRough = 0.75 + b * 0.35 + ( m.g - 0.5 ) * 0.4;
-  } else if ( uSurfKind == 9 ) {
+  } else if ( surfK == 9 ) {
     vec4 n = tri( 6.0 );
     tone = 0.88 + n.g * 0.24 + ( n.r - 0.5 ) * 0.1;
     surfH = n.r * 0.8;
     surfRough = 0.9;
-  } else if ( uSurfKind == 10 ) {
+  } else if ( surfK == 10 ) {
     vec4 n = tri( 14.0 );
     tone = 0.95 + n.r * 0.1;
     surfH = n.r;
     surfRough = 1.0;
-  } else if ( uSurfKind == 11 ) {
+  } else if ( surfK == 11 ) {
     vec4 n = tri( 18.0 );
     tone = 0.97 + n.r * 0.06 - n.b * 0.05;
     surfH = n.r * 0.4;
     surfRough = 0.95;
-  } else if ( uSurfKind == 12 ) {
+  } else if ( surfK == 12 ) {
     vec2 wp = vSWPos.xz;
     float tt = uSurfTime;
     vec4 a = texture2D( uSurfNoise, wp * 0.09 + vec2( tt * 0.012, tt * 0.007 ) );
@@ -269,7 +296,7 @@ const FRAG_TOON = /* glsl */ `
   float inShade = 1.0 - smoothstep( 0.05, 0.26, lum );
   reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, reflectedLight.indirectDiffuse * vec3( 0.86, 0.84, 1.16 ), inShade * 0.45 );
   #ifndef SURF_LITE
-  if ( uSurfKind != 12 ) {
+  if ( surfK != 12 ) {
     float camD = length( cameraPosition - vSWPos );
     float hp = ( vSWPos.x + vSWPos.y * 0.6 - vSWPos.z ) * 16.0;
     float hw = fwidth( hp );
@@ -283,11 +310,20 @@ const FRAG_TOON = /* glsl */ `
 `;
 
 const FRAG_ROUGH = /* glsl */ `
+#ifdef SURF_ATTR
+roughnessFactor = vSurfA.x;
+#endif
 roughnessFactor = clamp( roughnessFactor * surfRough, 0.04, 1.0 );
 `;
 
+const FRAG_METAL = /* glsl */ `
+#ifdef SURF_ATTR
+metalnessFactor = vSurfA.y;
+#endif
+`;
+
 const FRAG_NORMAL = /* glsl */ `
-normal = surfBump( - vViewPosition, normal, vec2( dFdx( surfH ), dFdy( surfH ) ) * uSurfBump, faceDirection );
+normal = surfBump( - vViewPosition, normal, vec2( dFdx( surfH ), dFdy( surfH ) ) * surfBumpFor( surfK ), faceDirection );
 `;
 
 const BUMP: Record<Surface, number> = {
@@ -319,12 +355,15 @@ export function applySurface(
   // stucco stays matte
   if (kind === "stucco" && m.roughness < 0.92) m.roughness = 0.92;
   const k = KIND[kind];
-  const bump = lite ? BUMP[kind] * 0.6 : BUMP[kind];
+  const attr = !!m.userData.surfAttr;
+  // with per-vertex kinds the uniform is just the phone/desktop scale
+  const bump = attr ? (lite ? 0.6 : 1) : lite ? BUMP[kind] * 0.6 : BUMP[kind];
   m.onBeforeCompile = (s) => {
     s.uniforms.uSurfNoise = { value: noise(lite) };
     s.uniforms.uSurfTime = surfTime;
     s.uniforms.uSurfKind = { value: k };
     if (lite) s.defines = { ...(s.defines || {}), SURF_LITE: "" };
+    if (attr) s.defines = { ...(s.defines || {}), SURF_ATTR: "" };
     s.uniforms.uSurfBump = { value: bump };
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\n" + VERT_DECL)
@@ -343,6 +382,10 @@ export function applySurface(
         "#include <roughnessmap_fragment>\n" + FRAG_ROUGH,
       )
       .replace(
+        "#include <metalnessmap_fragment>",
+        "#include <metalnessmap_fragment>\n" + FRAG_METAL,
+      )
+      .replace(
         "#include <normal_fragment_maps>",
         "#include <normal_fragment_maps>\n" + FRAG_NORMAL,
       )
@@ -350,7 +393,7 @@ export function applySurface(
   };
   // One shader program for every surface kind (the kind is a uniform), so
   // the extra detail doesn't multiply shader compiles at load.
-  m.customProgramCacheKey = () => (lite ? "surf-lite" : "surf");
+  m.customProgramCacheKey = () => (lite ? "surf-lite" : "surf") + (attr ? "-attr" : "");
   m.needsUpdate = true;
 }
 

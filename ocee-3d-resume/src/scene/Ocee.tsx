@@ -7,6 +7,7 @@ import { useFrame } from "@react-three/fiber";
 import { scrollState } from "../scroll";
 import { STOP_COUNT } from "./stops";
 import * as THREE from "three";
+import { LITE } from "../lite";
 import { Instanced, cached, type Inst } from "./Primitives";
 import type { V3 } from "./palette";
 import { laMonaTee, torsoGeometry } from "./body";
@@ -34,7 +35,7 @@ const mat = (c: string, roughness = 0.75, metalness = 0) => {
 const g2 = (a: number, b: number, w: number) => Math.exp(-((a - b) * (a - b)) / (w * w));
 export const headGeometry = () =>
   cached("ocee-head", () => {
-    const g = new THREE.SphereGeometry(1, 72, 54);
+    const g = LITE ? new THREE.SphereGeometry(1, 36, 27) : new THREE.SphereGeometry(1, 56, 42);
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -53,7 +54,12 @@ export const headGeometry = () =>
     return g;
   });
 
-const sphere = (seg = 56) => cached(`ocee-sphere-${seg}`, () => new THREE.SphereGeometry(1, seg, Math.round(seg * 0.75)));
+// Small parts of the code-built people (eyes, lips, knuckles) don't need
+// 4,600 triangles each: 32 segments on desktop, 18 on phones.
+const sphere = (seg = 56) => {
+  const n = Math.min(seg, LITE ? 18 : 32);
+  return cached(`ocee-sphere-${n}`, () => new THREE.SphereGeometry(1, n, Math.round(n * 0.75)));
+};
 
 // A smooth capsule between two points (arms).
 export function Limb({ a, b, r, c }: { a: V3; b: V3; r: number; c: string }) {

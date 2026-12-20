@@ -4,6 +4,7 @@
 // read smooth up close.
 import { useMemo } from "react";
 import * as THREE from "three";
+import { LITE } from "../lite";
 import { cached } from "./Primitives";
 import type { V3 } from "./palette";
 
@@ -76,7 +77,7 @@ export function TaperedLimb({ a, b, k, prof, material }: { a: V3; b: V3; k: stri
 // far the thumb swings out from the palm (0 tucked … 1 fully out).
 const phal = (r: number) =>
   cached(`phalanx-${r}`, () => {
-    const g = new THREE.CapsuleGeometry(r, 1, 8, 20);
+    const g = new THREE.CapsuleGeometry(r, 1, LITE ? 4 : 8, LITE ? 10 : 20);
     g.translate(0, 0.5, 0); // root at the origin, length 1 (+caps)
     return g;
   });
@@ -128,7 +129,7 @@ export function Hand({
   const mx = -sd;
   const palm = cached(`palm-${scale}`, () => {
     // rounded, slightly cupped palm block
-    const g = new THREE.SphereGeometry(1, 40, 28);
+    const g = LITE ? new THREE.SphereGeometry(1, 20, 14) : new THREE.SphereGeometry(1, 40, 28);
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);

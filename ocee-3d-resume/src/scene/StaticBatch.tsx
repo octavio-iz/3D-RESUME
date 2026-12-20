@@ -1,11 +1,18 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { guessSurface, KIND } from "./surface";
 
 // Merges every static mesh under it into one mesh per material, so the
 // hundreds of small procedural pieces cost a handful of draw calls instead of
 // one each. Anything animated is marked `userData={{ dynamic: true }}` and is
 // left alone, as are instanced and transparent meshes.
+// Size of the areas heavy batches are cut into (metres), and how heavy a
+// batch must be before it is cut.
+const CELL = 9;
+const SPLIT_VERTS = 24000;
+const cellOf = (p: THREE.Vector3) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
+
 const isDynamic = (o: THREE.Object3D, root: THREE.Object3D) => {
   for (let p: THREE.Object3D | null = o; p && p !== root; p = p.parent)
     if (p.userData.dynamic) return true;
@@ -36,6 +43,7 @@ export function StaticBatch({ children }: { children: ReactNode }) {
       {
         mat: THREE.Material;
         cast: boolean;
+        verts: number;
         geos: THREE.BufferGeometry[];
         src: THREE.Mesh[];
       }
@@ -75,14 +83,22 @@ export function StaticBatch({ children }: { children: ReactNode }) {
         for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
         geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
         if (!tintable) geo.deleteAttribute("uv");
+        // finish and surface kind ride on the vertices too (see surface.ts,
+        // SURF_ATTR), so plain pieces of any finish share one draw
+        if (mat.type === "MeshStandardMaterial") {
+          const sv = [mat.roughness, mat.metalness, KIND[guessSurface(mat)] ?? 0];
+          const sa = new Float32Array(n * 3);
+          for (let i = 0; i < n; i++) sa.set(sv, i * 3);
+          geo.setAttribute("aSurf", new THREE.BufferAttribute(sa, 3));
+        }
       }
       // Same-looking materials (apart from colour, for plain ones) share a bucket.
       const key = [
         mat.type,
         mat.map?.uuid,
         plain ? "" : mat.color.getHex(),
-        mat.roughness,
-        mat.metalness,
+        plain ? "" : mat.roughness,
+        plain ? "" : mat.metalness,
         mat.flatShading,
         mat.side,
         mat.emissive?.getHex(),
@@ -92,10 +108,9 @@ export function StaticBatch({ children }: { children: ReactNode }) {
         mat.transparent,
         mat.opacity,
         mat.depthWrite,
-        m.castShadow,
         uv ? 1 : 0,
         vc ? 1 : 0,
-        mat.userData.surface ?? "",
+        plain ? "" : mat.userData.surface ?? "",
       ].join("|");
       let b = buckets.get(key);
       if (!b) {
@@ -105,14 +120,42 @@ export function StaticBatch({ children }: { children: ReactNode }) {
         if (plain) {
           shared.color.set("#ffffff");
           shared.vertexColors = true;
+          if (shared.type === "MeshStandardMaterial") {
+            shared.userData.surface = "plaster";
+            shared.userData.surfAttr = true;
+          }
         }
         buckets.set(
           key,
-          (b = { mat: shared, cast: m.castShadow, geos: [], src: [] }),
+          (b = { mat: shared, cast: false, verts: 0, geos: [], src: [] }),
         );
       }
+      // a merged batch casts a shadow if any of its pieces did
+      b.cast ||= m.castShadow;
+      b.verts += geo.getAttribute("position").count;
       b.geos.push(geo);
       if (b.src[b.src.length - 1] !== m) b.src.push(m);
+    };
+
+    const instBuckets = new Map<string, { src: THREE.InstancedMesh; mats: THREE.Matrix4[]; cols: THREE.Color[] | null; srcs: THREE.InstancedMesh[] }>();
+    const ctr = new THREE.Vector3();
+    const addInstanced = (inst: THREE.InstancedMesh, matrix: THREE.Matrix4) => {
+      if (!inst.geometry.boundingSphere) inst.geometry.computeBoundingSphere();
+      const c0 = inst.geometry.boundingSphere!.center;
+      for (let i = 0; i < inst.count; i++) {
+        inst.getMatrixAt(i, im);
+        const mw = im.clone().premultiply(matrix);
+        ctr.copy(c0).applyMatrix4(mw);
+        const key = [inst.geometry.uuid, (inst.material as THREE.Material).uuid, inst.castShadow, !!inst.instanceColor, cellOf(ctr)].join("|");
+        let b = instBuckets.get(key);
+        if (!b) instBuckets.set(key, (b = { src: inst, mats: [], cols: inst.instanceColor ? [] : null, srcs: [] }));
+        b.mats.push(mw);
+        if (b.cols) {
+          inst.getColorAt(i, ic);
+          b.cols.push(ic.clone());
+        }
+        if (b.srcs[b.srcs.length - 1] !== inst) b.srcs.push(inst);
+      }
     };
 
     // phone ink edges (see Primitives): all merged into a single line draw
@@ -138,9 +181,10 @@ export function StaticBatch({ children }: { children: ReactNode }) {
       if (rel.determinant() < 0) return; // mirrored: would flip faces
       const inst = m as THREE.InstancedMesh;
       if (!inst.isInstancedMesh) return add(m, rel);
-      // Big instanced sets (leaf cards, sawgrass, hair) already draw in one
-      // call each; unrolling them would only slow down startup.
-      if (inst.count > 40) return;
+      // Big instanced sets (leaf cards, sawgrass, hair) stay instanced, but
+      // every set that shares a geometry and material is folded into one
+      // (per area of the island), instead of one draw per plant.
+      if (inst.count > 40) return addInstanced(inst, rel);
       const im0 = inst.material as THREE.MeshStandardMaterial;
       if (im0.map && !im0.userData.tintable) return;
       for (let i = 0; i < inst.count; i++) {
@@ -155,18 +199,54 @@ export function StaticBatch({ children }: { children: ReactNode }) {
     buckets.forEach((b) => {
       if (b.geos.length < 2 && !b.mat.vertexColors)
         return b.geos.forEach((x) => x.dispose());
-      const geo = mergeGeometries(b.geos);
+      // Heavy batches are cut into areas of the island, so the camera can
+      // skip the parts behind it or off to the side; light ones stay whole
+      // (one draw call beats culling a few hundred vertices).
+      const groups = new Map<string, THREE.BufferGeometry[]>();
+      for (const x of b.geos) {
+        let k = "";
+        if (b.verts > SPLIT_VERTS) {
+          x.computeBoundingSphere();
+          k = cellOf(x.boundingSphere!.center);
+        }
+        let arr = groups.get(k);
+        if (!arr) groups.set(k, (arr = []));
+        arr.push(x);
+      }
+      let made = false;
+      groups.forEach((geos) => {
+        const geo = mergeGeometries(geos);
+        if (!geo) return;
+        geo.computeBoundingSphere();
+        const mesh = new THREE.Mesh(geo, b.mat);
+        mesh.castShadow = b.cast;
+        mesh.receiveShadow = true;
+        g.add(mesh);
+        merged.push(mesh);
+        made = true;
+      });
       b.geos.forEach((x) => x.dispose());
-      if (!geo) return;
-      const mesh = new THREE.Mesh(geo, b.mat);
-      mesh.castShadow = b.cast;
-      mesh.receiveShadow = true;
-      g.add(mesh);
-      merged.push(mesh);
+      if (!made) return;
       // Layer 31 is never rendered; unlike `visible`, it doesn't hide children.
       b.src.forEach((s) => s.layers.set(31));
       hidden.push(...b.src);
     });
+
+    const instMade: THREE.InstancedMesh[] = [];
+    const instHidden = new Set<THREE.InstancedMesh>();
+    instBuckets.forEach((b) => {
+      const n = b.mats.length;
+      const out = new THREE.InstancedMesh(b.src.geometry, b.src.material, n);
+      b.mats.forEach((mw, i) => out.setMatrixAt(i, mw));
+      if (b.cols) b.cols.forEach((c, i) => out.setColorAt(i, c));
+      out.castShadow = b.src.castShadow;
+      out.receiveShadow = b.src.receiveShadow;
+      out.computeBoundingSphere();
+      g.add(out);
+      instMade.push(out);
+      b.srcs.forEach((s) => instHidden.add(s));
+    });
+    instHidden.forEach((s) => s.layers.set(31));
 
     let inkLines: THREE.LineSegments | null = null;
     if (inkGeos.length && inkMat) {
@@ -180,6 +260,11 @@ export function StaticBatch({ children }: { children: ReactNode }) {
     }
 
     return () => {
+      instMade.forEach((m) => {
+        g.remove(m);
+        m.dispose();
+      });
+      instHidden.forEach((s) => s.layers.set(0));
       if (inkLines) {
         g.remove(inkLines);
         inkLines.geometry.dispose();

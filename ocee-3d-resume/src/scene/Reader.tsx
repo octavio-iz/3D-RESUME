@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { LITE } from "../lite";
 import { Ball, headGeometry } from "./Ocee";
 import type { V3 } from "./palette";
 import { torsoGeometry } from "./body";
@@ -71,7 +72,7 @@ export function Reader({ position }: { position: V3 }) {
       </mesh>
       {/* hips on the seat */}
       <mesh position={[0, 0.56, -0.02]} scale={[0.2, 0.11, 0.18]}>
-        <sphereGeometry args={[1, 64, 40]} />
+        <sphereGeometry args={LITE ? [1, 24, 16] : [1, 48, 30]} />
         <meshStandardMaterial color={SKIRT} roughness={0.85} />
       </mesh>
       {/* thighs forward, shins down, shoes */}
@@ -107,7 +108,7 @@ export function Reader({ position }: { position: V3 }) {
           </mesh>
           {/* hair: cap, curly bun on top, a few loose curls */}
           <mesh position={[0, 0.115, -0.008]} rotation={[-0.3, 0, 0]} scale={[0.1, 0.112, 0.105]}>
-            <sphereGeometry args={[1, 40, 20, 0, Math.PI * 2, 0, 1.75]} />
+            <sphereGeometry args={[1, LITE ? 24 : 40, LITE ? 12 : 20, 0, Math.PI * 2, 0, 1.75]} />
             <meshStandardMaterial color={HAIR} roughness={0.85} />
           </mesh>
           <Ball p={[0, 0.215, -0.05]} s={0.062} c={HAIR} rough={0.9} />

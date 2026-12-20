@@ -53,12 +53,16 @@ function inkEdges(s: V3, rounded: boolean) {
   });
 }
 
+// Corner rounding: 2 segments (1 on phones) instead of 4. At these radii
+// (8 cm at most) the corners read the same, with a third (a sixth) of the
+// vertices: rounded boxes were most of the scene's triangles.
+const ROUND_SEGS = LITE ? 1 : 2;
 export function roundedGeometry(s: V3) {
   const thin = Math.min(...s);
   return cached(
     `rb${s.join(",")}`,
     () =>
-      new RoundedBoxGeometry(s[0], s[1], s[2], 4, Math.min(thin * 0.3, 0.08)),
+      new RoundedBoxGeometry(s[0], s[1], s[2], ROUND_SEGS, Math.min(thin * 0.3, 0.08)),
   );
 }
 
