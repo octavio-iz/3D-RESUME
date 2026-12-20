@@ -140,7 +140,7 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
     const target = ph >= 0 && ph < 2 ? 1 : 0;
     k.current += (target - k.current) * Math.min(1, dt * 7);
     const t = k.current * k.current * (3 - 2 * k.current);
-    const wiggle = Math.sin(st.clock.elapsedTime * 7) * 0.45 * t;
+    const wiggle = Math.sin(st.clock.elapsedTime * 7) * 0.22 * t; // half the old range (Ocee's ask)
     if (target === 0 && k.current < 0.001) {
       if (resting.current) return;
       k.current = 0;
@@ -168,16 +168,21 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
       orient(rig, arm, f0, u0, E.clone().sub(S), V(-sd * 0.4, 0, 1));
       const thumbIn = V(-sd, 0, 0);
       const E2 = modelPos(rig, fore);
-      orient(rig, fore, f0, u0, T.clone().sub(E2), thumbIn);
-      // hand: fingers forward along the counter, or up with the palm to the street
+      // for the shaka the forearm turns over (pronates) half a turn, so the
+      // back of the hand, knuckles out, faces the street (Ocee's ask)
+      const foreDir = T.clone().sub(E2).normalize();
+      const turn = sd < 0 ? -Math.PI * up : 0;
+      const foreUp = thumbIn.clone().addScaledVector(foreDir, -thumbIn.dot(foreDir)).normalize().applyAxisAngle(foreDir, turn);
+      orient(rig, fore, f0, u0, foreDir, foreUp);
+      // hand: fingers forward along the counter, or up for the shaka
       tmp.F.lerpVectors(V(sd * 0.25, -0.06, 1), V(sd * 0.7, 0.75, 0.05), up).normalize();
       // the shaka shake: a pure roll of the hand about its own long axis,
       // rocking thumb and pinky back and forth. The fingers keep pointing
       // the same way, so there's no side-to-side swing at all.
       const handUp = thumbIn.clone();
-      if (sd < 0 && wiggle !== 0) {
+      if (sd < 0 && (wiggle !== 0 || up > 0)) {
         const axis = tmp.F.clone().normalize();
-        handUp.addScaledVector(axis, -handUp.dot(axis)).normalize().applyAxisAngle(axis, wiggle);
+        handUp.addScaledVector(axis, -handUp.dot(axis)).normalize().applyAxisAngle(axis, turn + wiggle);
       }
       orient(rig, hand, f0, u0, tmp.F, handUp);
       // fingers: relaxed on the counter, a touch more curl toward the pinky;
