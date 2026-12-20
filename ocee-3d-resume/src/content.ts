@@ -145,9 +145,7 @@ const en: Copy = {
       title: "El Niño Américas",
       description: "Interactive map of the 2026–27 El Niño's impacts across 17 regions, with an animated Pacific cross-section and data sourced weekly in three languages.",
       tags: ["Climate", "Data viz", "3 languages"],
-      // TO FILL once the dashboard is published: "https://octavio-iz.github.io/el-nino-americas/"
-      // (that address showed GitHub's 404 page on Dec 20, so the card stays unlinked)
-      href: "",
+      href: "https://octavio-iz.github.io/El-nino-americas-/",
     },
     {
       title: "Caudal",
@@ -262,7 +260,7 @@ const es: Copy = {
       title: "El Niño Américas",
       description: "Mapa interactivo de los impactos de El Niño 2026–27 en 17 regiones, con un corte animado del Pacífico y datos actualizados cada semana en tres idiomas.",
       tags: ["Clima", "Visualización de datos", "3 idiomas"],
-      href: "",
+      href: "https://octavio-iz.github.io/El-nino-americas-/",
     },
     {
       title: "Caudal",
