@@ -132,7 +132,7 @@ export function OceeAvatar({ position }: { position: V3 }) {
     const target = ph >= 0 && ph < 2 ? 1 : 0;
     k.current += (target - k.current) * Math.min(1, dt * 7);
     const t = k.current * k.current * (3 - 2 * k.current);
-    const wiggle = Math.sin(st.clock.elapsedTime * 7) * 0.35 * t;
+    const wiggle = Math.sin(st.clock.elapsedTime * 7) * 0.45 * t;
     if (target === 0 && k.current < 0.001) {
       if (resting.current) return;
       k.current = 0;
@@ -163,8 +163,16 @@ export function OceeAvatar({ position }: { position: V3 }) {
       orient(rig, fore, f0, u0, T.clone().sub(E2), thumbIn);
       // hand: fingers forward along the counter, or up with the palm to the street
       tmp.F.lerpVectors(V(sd * 0.25, -0.06, 1), V(sd * 0.7, 0.75, 0.05), up).normalize();
-      if (sd < 0) tmp.F.applyAxisAngle(V(0, 0, 1), wiggle);
-      orient(rig, hand, f0, u0, tmp.F, thumbIn);
+      // the shaka shake: the wrist twists about the forearm's own long axis
+      // (elbow to wrist), rocking thumb and pinky back and forth, instead of
+      // swinging the hand side to side
+      const handUp = thumbIn.clone();
+      if (sd < 0 && wiggle !== 0) {
+        const twist = T.clone().sub(E2).normalize();
+        tmp.F.applyAxisAngle(twist, wiggle);
+        handUp.applyAxisAngle(twist, wiggle);
+      }
+      orient(rig, hand, f0, u0, tmp.F, handUp);
       // fingers: relaxed on the counter, a touch more curl toward the pinky;
       // the shaka curls the middle three
       const curlAxis = V(0, 0, -sd);
