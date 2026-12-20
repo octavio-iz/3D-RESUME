@@ -89,10 +89,11 @@ const en: Copy = {
     {
       spot: "The door",
       period: "2024", // TO FILL: start year
-      role: "Education", // TO FILL: UX/UI training to add here, once Ocee says which
+      role: "Education",
       org: "Arizona State University",
       points: [
         "B.S. in Sustainability, concentration in energy, 2024.",
+        "UX/UI Design Bootcamp, Ironhack.",
         "Tools: system dynamics, Shopify, Adobe Creative Suite, Procreate, Obsidian.",
       ],
     },
@@ -212,6 +213,7 @@ const es: Copy = {
       org: "Arizona State University",
       points: [
         "Licenciatura en Sustentabilidad, orientación en energía, 2024.",
+        "Bootcamp de Diseño UX/UI, Ironhack.",
         "Herramientas: dinámica de sistemas, Shopify, Obsidian.",
         "Diseño: Adobe Creative Suite, Procreate.",
       ],
