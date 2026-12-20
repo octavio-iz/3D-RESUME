@@ -75,7 +75,7 @@ const en: Copy = {
   },
   resume: [
     {
-      spot: "The kiosk",
+      spot: "The kiosco",
       period: "2025 – now",
       role: "Founder, Brand & Creative Direction",
       org: "Kiosco · kiosco.us",
