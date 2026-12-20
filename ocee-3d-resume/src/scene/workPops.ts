@@ -1,6 +1,6 @@
 // Works view: the cards stay hidden until the 2CV reaches them, then each
 // one starts fading in the moment the car passes it, following the car
-// (Ocee's ask). Driven from the car's frame loop. Without the 3D scene (or
+// (Ocee's ask); the "Works" heading fades in with the middle one. Driven from the car's frame loop. Without the 3D scene (or
 // with reduced motion) nothing is hidden, and keyboard focus always shows a
 // card.
 const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -22,6 +22,7 @@ export function updateWorkPops(atWorks: boolean, carX: number | null, _dt: numbe
       // hidden again, ready for the next visit
       section.classList.add("await-car");
       cards.forEach((c) => c.classList.remove("passed"));
+      section.classList.remove("title-in");
       armed = false;
     }
     return;
@@ -34,4 +35,7 @@ export function updateWorkPops(atWorks: boolean, carX: number | null, _dt: numbe
     const r = c.getBoundingClientRect();
     if (late || (carX !== null && carX < r.left + r.width / 2)) c.classList.add("passed");
   });
+  // the "Works" heading fades in with the middle card (Ocee's ask)
+  const mid = cards[Math.floor((cards.length - 1) / 2)];
+  if (mid?.classList.contains("passed")) section.classList.add("title-in");
 }

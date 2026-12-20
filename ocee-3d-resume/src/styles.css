@@ -102,6 +102,8 @@ a.work { transition: transform 0.2s; }
 .works.await-car .work { transition: opacity 1.8s ease-in-out; }
 .works.await-car a.work { transition: transform 0.2s, opacity 1.8s ease-in-out; }
 .works.await-car .work:not(.passed):not(:focus-visible) { opacity: 0; transition: none; }
+.works.await-car > h2 { transition: opacity 1.8s ease-in-out; }
+.works.await-car:not(.title-in) > h2 { opacity: 0; transition: none; }
 .work h3 { margin: 0 0 0.4rem; }
 .work p { margin: 0 0 0.8rem; color: var(--muted); }
 .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
