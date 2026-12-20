@@ -19,7 +19,8 @@ export type Surface =
   | "leaf"
   | "fabric"
   | "skin"
-  | "water";
+  | "water"
+  | "hair";
 
 export const KIND: Record<Surface, number> = {
   none: 0,
@@ -35,6 +36,7 @@ export const KIND: Record<Surface, number> = {
   fabric: 10,
   skin: 11,
   water: 12,
+  hair: 13,
 };
 
 // Shared clock for animated surfaces (water ripples); Scene advances it.
@@ -275,11 +277,14 @@ surfK = uSurfKind;
   diffuseColor.rgb *= tone;
   // Moebius clear line: a whisper of plum-indigo ink where a surface turns
   // away from the camera. Upward-facing ground is left out, so the distant
-  // floor doesn't darken at grazing angles.
+  // floor doesn't darken at grazing angles. People (skin, fabric, hair) get
+  // a slightly bolder rim so they match the architecture's ink weight.
   vec3 vDir = normalize( cameraPosition - vSWPos );
   float fresnel = 1.0 - max( dot( normalize( vSWNrm ), vDir ), 0.0 );
-  float ink = smoothstep( 0.68, 0.92, fresnel ) * 0.34 * ( 1.0 - smoothstep( 0.65, 0.9, abs( vSWNrm.y ) ) );
-  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.16, 0.11, 0.24 ), ink );
+  bool isPerson = surfK == 10 || surfK == 11 || surfK == 13;
+  float rimW = isPerson ? 0.56 : 0.34;
+  float ink = smoothstep( isPerson ? 0.62 : 0.68, 0.90, fresnel ) * rimW * ( 1.0 - smoothstep( 0.65, 0.9, abs( vSWNrm.y ) ) );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.03, 0.02, 0.065 ), ink );
 }
 `;
 
@@ -305,6 +310,17 @@ const FRAG_TOON = /* glsl */ `
     float spe = fwidth( sp ) + 0.01;
     reflectedLight.directSpecular *= smoothstep( 0.35 - spe, 0.35 + spe, sp ) * 0.6;
     reflectedLight.indirectSpecular *= 0.55;
+    // B9: crisp flat white highlight ribbon on avatar hair (thin crescent, not a snow cap)
+    if ( surfK == 13 ) {
+      vec3 sunH = normalize( vec3( 4.5, 19.5, 5.5 ) );
+      vec3 vH = normalize( cameraPosition - vSWPos );
+      vec3 halfV = normalize( sunH + vH );
+      vec3 wn = normalize( vSWNrm );
+      float nh = dot( wn, halfV );
+      float he = fwidth( nh ) * 1.2 + 0.012;
+      float band = smoothstep( 0.87 - he, 0.87 + he, nh ) * ( 1.0 - smoothstep( 0.945 - he, 0.945 + he, nh ) ) * smoothstep( 0.30, 0.50, dot( wn, sunH ) );
+      reflectedLight.directSpecular += vec3( 0.95, 0.93, 0.90 ) * band * 0.44;
+    }
   }
   // shade is cooled toward lavender and lit planes warmed a touch, so the
   // shadow side reads as a different colour, not just a darker one
@@ -342,7 +358,7 @@ const FRAG_TOON = /* glsl */ `
   #endif
   // B6: visible two-direction pen cross-hatching in shade (desktop and phones):
   // fine parallel nib strokes in shade, asymmetric cross-hatch only in deepest shade.
-  if ( surfK != 12 && surfK != 11 ) {
+  if ( surfK != 12 && surfK != 11 && surfK != 13 ) {
     float camD = length( cameraPosition - vSWPos );
     float hFade = 1.0 - smoothstep( 9.0, 20.0, camD );
     if ( hFade > 0.01 ) {
@@ -425,6 +441,7 @@ const BUMP: Record<Surface, number> = {
   fabric: 0.5,
   skin: 0.15,
   water: 0.35,
+  hair: 0,
 };
 
 // Capture the sun's cast-shadow factor from Three.js's existing shadow fetch
@@ -522,8 +539,110 @@ export function surfaceAll(root: THREE.Object3D, lite: boolean) {
   });
 }
 
+// B9: flattens a photographic avatar texture into clean Moebius gouache fills
+// once at load time (preserving GLTF flipY and hair alpha cutout).
+function flattenAvatarTexture(
+  orig: THREE.Texture,
+  mode: "head" | "body" | "clothes" | "hair",
+  lite: boolean,
+): THREE.Texture {
+  const img = orig.image as (CanvasImageSource & { width?: number; height?: number }) | undefined;
+  const sw = img?.width ?? 0;
+  const sh = img?.height ?? 0;
+  if (!img || !sw || !sh) return orig;
+  const maxDim = lite ? 256 : 512;
+  const scale = Math.min(1, maxDim / Math.max(sw, sh));
+  const w = Math.max(8, Math.round(sw * scale));
+  const h = Math.max(8, Math.round(sh * scale));
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+  g.drawImage(img, 0, 0, w, h);
+  const id = g.getImageData(0, 0, w, h);
+  const src = id.data;
+  const tmp = new Uint8ClampedArray(src.length);
+  const out = new Uint8ClampedArray(src.length);
+
+  // light box smooth removes photo noise/pores while keeping seams & features
+  const rad = mode === "head" ? 1 : 2;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let r = 0, gr = 0, b = 0, cnt = 0;
+      const x0 = Math.max(0, x - rad), x1 = Math.min(w - 1, x + rad);
+      for (let k = x0; k <= x1; k++) {
+        const j = (y * w + k) * 4;
+        if (src[j + 3] < 20) continue;
+        r += src[j]; gr += src[j + 1]; b += src[j + 2]; cnt++;
+      }
+      const i = (y * w + x) * 4;
+      if (cnt > 0) { tmp[i] = r / cnt; tmp[i + 1] = gr / cnt; tmp[i + 2] = b / cnt; }
+      else { tmp[i] = src[i]; tmp[i + 1] = src[i + 1]; tmp[i + 2] = src[i + 2]; }
+      tmp[i + 3] = src[i + 3];
+    }
+  }
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let r = 0, gr = 0, b = 0, cnt = 0;
+      const y0 = Math.max(0, y - rad), y1 = Math.min(h - 1, y + rad);
+      for (let k = y0; k <= y1; k++) {
+        const j = (k * w + x) * 4;
+        if (tmp[j + 3] < 20) continue;
+        r += tmp[j]; gr += tmp[j + 1]; b += tmp[j + 2]; cnt++;
+      }
+      const i = (y * w + x) * 4;
+      const a = src[i + 3];
+      let rr = cnt > 0 ? r / cnt : src[i];
+      let gg = cnt > 0 ? gr / cnt : src[i + 1];
+      let bb = cnt > 0 ? b / cnt : src[i + 2];
+
+      // quantize value into crisp flat gouache steps, keeping hue vibrant
+      const lum = (0.299 * rr + 0.587 * gg + 0.114 * bb) / 255;
+      const steps = mode === "head" ? 5 : mode === "hair" ? 2 : 3;
+      const qLum = Math.min(1, (Math.round(lum * steps) / steps) * (mode === "hair" ? 0.92 : 1.04) + (mode === "body" || mode === "head" ? 0.04 : 0));
+      const gain = lum > 0.02 ? qLum / lum : 1;
+      rr = Math.min(255, rr * gain);
+      gg = Math.min(255, gg * gain);
+      bb = Math.min(255, bb * gain);
+
+      // modest saturation lift so flattened fills stay lively like Moebius inks
+      const avg = 0.299 * rr + 0.587 * gg + 0.114 * bb;
+      const sat = mode === "clothes" ? 1.18 : mode === "hair" ? 0.85 : 1.08;
+      rr = Math.max(0, Math.min(255, avg + (rr - avg) * sat));
+      gg = Math.max(0, Math.min(255, avg + (gg - avg) * sat));
+      bb = Math.max(0, Math.min(255, avg + (bb - avg) * sat));
+
+      // hair cards: tint near the alpha cutout edge with plum ink so cards read outlined
+      if (mode === "hair" && a >= 90 && a < 215) {
+        rr = rr * 0.35 + 39 * 0.65;
+        gg = gg * 0.35 + 29 * 0.65;
+        bb = bb * 0.35 + 58 * 0.65;
+      }
+
+      out[i] = rr;
+      out[i + 1] = gg;
+      out[i + 2] = bb;
+      out[i + 3] = a;
+    }
+  }
+  id.data.set(out);
+  g.putImageData(id, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.flipY = orig.flipY;
+  tex.wrapS = orig.wrapS;
+  tex.wrapT = orig.wrapT;
+  tex.repeat.copy(orig.repeat);
+  tex.offset.copy(orig.offset);
+  tex.anisotropy = lite ? 2 : 4;
+  tex.needsUpdate = true;
+  orig.dispose();
+  return tex;
+}
+
 // The avatar models come with their own textures, so nothing would guess a
-// surface for them: skin and clothes are tagged by material name instead.
+// surface for them: skin, clothes and hair are flattened into gouache fills
+// and tagged by material name so they share the world's shading and outlines.
 export function tagAvatarSurfaces(root: THREE.Object3D, lite: boolean) {
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
@@ -531,13 +650,23 @@ export function tagAvatarSurfaces(root: THREE.Object3D, lite: boolean) {
     const m = mesh.material as THREE.MeshStandardMaterial;
     if (!m?.isMeshStandardMaterial) return;
     const n = m.name;
-    const kind: Surface = /^outfit_/.test(n) ? "fabric" : n === "AvatarBody" || n === "AvatarHead" ? "skin" : "none";
+    const isClothes = /^outfit_/.test(n);
+    const isHair = n === "haircut" || /hair/i.test(n);
+    const isHead = n === "AvatarHead";
+    const isBody = n === "AvatarBody";
+    const kind: Surface = isClothes ? "fabric" : isHair ? "hair" : isHead || isBody ? "skin" : "none";
     if (kind === "none") {
-      m.userData.surfDone = "none"; // leave eyes, teeth and hair as they are
+      m.userData.surfDone = "none"; // leave eyes and lashes crisp
       return;
     }
-    // matte, like gouache: no plastic sheen on skin or clothes
-    m.roughness = Math.max(m.roughness, kind === "fabric" ? 0.88 : 0.72);
+    if (m.map && !m.userData.flattened) {
+      m.userData.flattened = true;
+      const mode = isHead ? "head" : isBody ? "body" : isHair ? "hair" : "clothes";
+      m.map = flattenAvatarTexture(m.map, mode, lite);
+    }
+    // matte gouache finish on skin, clothes and hair (hair gets a flat white highlight in FRAG_TOON)
+    m.roughness = Math.max(m.roughness, kind === "fabric" ? 0.9 : 0.78);
+    m.metalness = 0;
     applySurface(m, kind, lite);
   });
 }
