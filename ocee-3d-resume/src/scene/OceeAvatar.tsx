@@ -160,7 +160,7 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
       const S = modelPos(rig, arm, tmp.S);
       // hands flat on the counter ledge, or up by the face for the shaka
       const rest = V(sd * 0.21, REST_Y, 0.25);
-      const shaka = S.clone().add(V(sd * 0.07, 0.15, 0.3));
+      const shaka = S.clone().add(V(sd * 0.14, 0.15, 0.3)); // a little out from the head, so the forearm stands upright
       const T = tmp.T.lerpVectors(rest, shaka, up);
       const pole = tmp.P.lerpVectors(V(sd, -0.25, -0.7), V(sd, -1, 0.1), up);
       const E = midJoint(S, T, geo.upper, geo.fore, pole);
@@ -175,9 +175,8 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
       const foreUp = thumbIn.clone().addScaledVector(foreDir, -thumbIn.dot(foreDir)).normalize().applyAxisAngle(foreDir, turn);
       orient(rig, fore, f0, u0, foreDir, foreUp);
       // hand: fingers forward along the counter, or up for the shaka
-      // shaka hand mostly straight on from the forearm, a touch more upright
-      // (Ocee's ask), so the wrist barely bends
-      const shakaF = foreDir.clone().multiplyScalar(0.9).add(V(0, 0.1, 0)).normalize();
+      // shaka hand straight on from the forearm, no wrist bend (Ocee's ask)
+      const shakaF = foreDir.clone();
       tmp.F.lerpVectors(V(sd * 0.25, -0.06, 1), shakaF, up).normalize();
       // the shaka shake: a pure roll of the hand about its own long axis,
       // rocking thumb and pinky back and forth. The fingers keep pointing
