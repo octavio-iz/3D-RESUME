@@ -137,27 +137,21 @@ const en: Copy = {
   works: [
     {
       title: "This 3D résumé",
-      description: "A scroll-driven 3D portfolio: a solarpunk kiosco house, built with React Three Fiber.",
+      description: "A scroll-driven 3D portfolio: a solarpunk kiosco house.",
       tags: ["React", "Three.js", "TypeScript"],
       href: "",
     },
     {
       title: "El Niño Américas",
-      description: "Interactive map of the 2026–27 El Niño's impacts across 17 regions, with an animated Pacific cross-section and data sourced weekly in three languages.",
+      description: "Interactive map of the 2026–27 El Niño's impacts across 17 regions.",
       tags: ["Climate", "Data viz", "3 languages"],
       href: "https://octavio-iz.github.io/El-nino-americas-/",
     },
     {
       title: "Interstellar Object Tracker",
-      description: "A 3D map of the three known interstellar objects, 1I, 2I and 3I, and how the Rubin Observatory searches for the next.",
+      description: "3D map of the three known interstellar objects: 1I, 2I and 3I.",
       tags: ["Astronomy", "3D map", "Three.js"],
       href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
-    },
-    {
-      title: "Caudal",
-      description: "A system dynamics modeler for planning how Kiosco runs and grows.",
-      tags: ["System dynamics"],
-      href: "", // TO FILL: link, or keep private
     },
   ],
   ui: {
@@ -258,27 +252,21 @@ const es: Copy = {
   works: [
     {
       title: "Este currículum 3D",
-      description: "Un portfolio 3D que se recorre deslizando: una casa-kiosco solarpunk, hecha con React Three Fiber.",
+      description: "Un portfolio 3D: una casa-kiosco solarpunk.",
       tags: ["React", "Three.js", "TypeScript"],
       href: "",
     },
     {
       title: "El Niño Américas",
-      description: "Mapa interactivo de los impactos de El Niño 2026–27 en 17 regiones, con un corte animado del Pacífico y datos actualizados cada semana en tres idiomas.",
+      description: "Mapa de los impactos de El Niño 2026–27 en 17 regiones.",
       tags: ["Clima", "Visualización de datos", "3 idiomas"],
       href: "https://octavio-iz.github.io/El-nino-americas-/",
     },
     {
       title: "Rastreador de objetos interestelares",
-      description: "Un mapa 3D de los tres objetos interestelares conocidos, 1I, 2I y 3I, y de cómo el Observatorio Rubin busca el próximo.",
+      description: "Mapa 3D de los objetos interestelares 1I, 2I y 3I.",
       tags: ["Astronomía", "Mapa 3D", "Three.js"],
       href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
-    },
-    {
-      title: "Caudal",
-      description: "Un modelador de dinámica de sistemas para planificar cómo funciona y crece Kiosco.",
-      tags: ["Dinámica de sistemas"],
-      href: "",
     },
   ],
   ui: {
