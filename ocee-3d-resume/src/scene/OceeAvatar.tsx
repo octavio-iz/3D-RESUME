@@ -175,8 +175,10 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
       const foreUp = thumbIn.clone().addScaledVector(foreDir, -thumbIn.dot(foreDir)).normalize().applyAxisAngle(foreDir, turn);
       orient(rig, fore, f0, u0, foreDir, foreUp);
       // hand: fingers forward along the counter, or up for the shaka
-      // shaka hand nearly upright, only a slight outward lean (Ocee's ask)
-      tmp.F.lerpVectors(V(sd * 0.25, -0.06, 1), V(sd * 0.22, 0.97, 0.05), up).normalize();
+      // shaka hand mostly straight on from the forearm, a touch more upright
+      // (Ocee's ask), so the wrist barely bends
+      const shakaF = foreDir.clone().multiplyScalar(0.9).add(V(0, 0.1, 0)).normalize();
+      tmp.F.lerpVectors(V(sd * 0.25, -0.06, 1), shakaF, up).normalize();
       // the shaka shake: a pure roll of the hand about its own long axis,
       // rocking thumb and pinky back and forth. The fingers keep pointing
       // the same way, so there's no side-to-side swing at all.
