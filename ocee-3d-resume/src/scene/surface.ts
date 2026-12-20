@@ -334,6 +334,10 @@ const FRAG_METAL = /* glsl */ `
 #ifdef SURF_ATTR
 metalnessFactor = vSurfA.y;
 #endif
+#ifdef SURF_LITE
+// phones have no reflections to show, so metal is painted as a satin colour
+metalnessFactor = min( metalnessFactor, 0.2 );
+#endif
 `;
 
 const FRAG_NORMAL = /* glsl */ `

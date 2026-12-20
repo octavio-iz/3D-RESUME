@@ -1,12 +1,17 @@
 import { useEffect } from "react";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { LightProbeGenerator } from "three/examples/jsm/lights/LightProbeGenerator.js";
 
 // Image-based light built in code (no download): a little scene of glowing
 // panels (blue sky dome, horizon, warm low sun, sandy ground bounce) is
 // pre-filtered once into scene.environment, so every surface gets soft sky
 // light and believable reflections.
-export function SkyLight({ size = 256 }: { size?: number }) {
+// Phones (`lite`) skip the reflections: the same panels are boiled down to a
+// light probe (nine numbers of soft sky light), so no surface samples an
+// environment map per pixel. The Moebius look doesn't need reflections, and
+// it is a good share of each pixel's cost on a phone GPU.
+export function SkyLight({ size = 256, lite = false }: { size?: number; lite?: boolean }) {
   const { gl, scene } = useThree();
   useEffect(() => {
     const env = new THREE.Scene();
@@ -31,6 +36,31 @@ export function SkyLight({ size = 256 }: { size?: number }) {
     panel("#fff4e6", 1.8, 8, 5, [14, 9, 10], [0, -2.19, 0]);
     panel("#e0e8ff", 2.4, 1.5, 14, [-14, 7, 6], [0, 1.98, 0]);
     panel("#e6d8f5", 0.9, 12, 6, [0, 4, 18], [0, Math.PI, 0]);
+    if (lite) {
+      const crt = new THREE.WebGLCubeRenderTarget(32, { type: THREE.HalfFloatType });
+      const cam = new THREE.CubeCamera(0.03, 100, crt);
+      cam.update(gl, env);
+      // added now (so the shaders compile with it), filled in once the
+      // cube has been read back
+      const probe = new THREE.LightProbe(undefined, PROBE_INTENSITY);
+      scene.add(probe);
+      let live = true;
+      LightProbeGenerator.fromCubeRenderTarget(gl, crt).then((p) => {
+        if (live) probe.sh.copy(p.sh);
+        crt.dispose();
+      }, () => crt.dispose());
+      env.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh) {
+          m.geometry.dispose();
+          (m.material as THREE.Material).dispose();
+        }
+      });
+      return () => {
+        live = false;
+        scene.remove(probe);
+      };
+    }
     const pmrem = new THREE.PMREMGenerator(gl);
     const rt = pmrem.fromScene(env, 0.03, 0.1, 100, { size });
     scene.environment = rt.texture;
@@ -47,6 +77,9 @@ export function SkyLight({ size = 256 }: { size?: number }) {
       scene.environment = null;
       rt.dispose();
     };
-  }, [gl, scene, size]);
+  }, [gl, scene, size, lite]);
   return null;
 }
+
+// matches scene.environmentIntensity on desktop
+const PROBE_INTENSITY = 0.48;
