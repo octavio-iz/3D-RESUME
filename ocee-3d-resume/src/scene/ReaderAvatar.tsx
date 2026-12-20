@@ -80,8 +80,9 @@ export function ReaderAvatar({ position }: { position: V3 }) {
   };
 
   // Her book hold, and (right hand, sd −1) the page turn: w 0 = holding the
-  // book's side, w 1 = thumb and fingers pinching the turning page's corner.
-  // The wrist always stays below and to her side of the fingertips, the hand
+  // book's side, w 1 = palm down, thumb and fingers pinching the turning
+  // page's corner from above.
+  // The wrist stays to her side of the fingertips, the hand
   // never bends more than ~50° off the forearm, and the reach never asks for
   // more arm than she has, so the hand stays attached and the arm stays out
   // in front of her body.
@@ -101,13 +102,13 @@ export function ReaderAvatar({ position }: { position: V3 }) {
       // out to her side and a touch nearer her, so fingers point at the corner
       const P = rig.scene.worldToLocal(grip.pinch.getWorldPosition(tmp.a));
       const dir = V(-sd * 0.9, 0.1, 0.35).normalize();
-      const Wr = P.clone().addScaledVector(dir, -HAND_REACH).add(V(0, -0.055, 0)); // tips just under the corner
+      const Wr = P.clone().addScaledVector(dir, -HAND_REACH).add(V(0, 0.04, 0)); // wrist a little above the corner
       T.lerp(Wr, w);
-      F.lerp(dir, w).normalize();
-      // palm up under the corner, thumb pointing away from her: the
-      // fingertips lift the page from below
-      U.lerp(V(0, 0.25, 1).normalize(), w).normalize();
-      foreUp.lerp(V(0, 0.6, 1).normalize(), w).normalize();
+      F.lerp(dir.clone().add(V(0, -0.25, 0)).normalize(), w).normalize(); // fingers tip down onto the page
+      // palm down over the corner, thumb toward her: the fingertips come
+      // down onto the page and pinch it with the thumb from above
+      U.lerp(V(0, -0.25, -1).normalize(), w).normalize();
+      foreUp.lerp(V(0, 0.3, -1).normalize(), w).normalize();
     }
     // never past arm's length
     const reach = (len.upper + len.fore) * 0.97;

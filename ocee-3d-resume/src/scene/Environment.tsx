@@ -1383,8 +1383,9 @@ export function Gator({ swimming = false }: { swimming?: boolean }) {
       : gc < 1.1
         ? THREE.MathUtils.smoothstep(gc, 0, 0.6)
         : 1 - THREE.MathUtils.smoothstep(gc, 1.1, 1.7);
-    if (lower.current) lower.current.rotation.z = -open * 0.32;
-    if (upper.current) upper.current.rotation.z = open * 0.14;
+    // half the old gape (Ocee's ask): 0.32/0.14 rad became 0.16/0.07
+    if (lower.current) lower.current.rotation.z = -open * 0.16;
+    if (upper.current) upper.current.rotation.z = open * 0.07;
   });
   const mat = gatorMat();
   return (

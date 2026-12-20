@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal, useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -22,8 +22,12 @@ const FINGERS = ["Index", "Middle", "Ring", "Pinky"] as const;
 
 const tmp = { S: V(0, 0, 0), T: V(0, 0, 0), P: V(0, 0, 0), F: V(0, 0, 0) };
 
-export function OceeAvatar({ position }: { position: V3 }) {
+export function OceeAvatar({ position, standIn }: { position: V3; standIn?: ReactNode }) {
   const { scene } = useGLTF(AVATAR_URL);
+  // Swap the stand-in for this model only while the kiosk isn't being zoomed
+  // into or looked at, so the visitor never sees one figure turn into the
+  // other mid zoom.
+  const [shown, setShown] = useState(() => !standIn || kioscoFocus() < 0.02);
   const k = useRef(0);
   const held = useRef(0);
   // true while the resting pose is already set, so a still shopkeeper costs nothing per frame
@@ -125,6 +129,10 @@ export function OceeAvatar({ position }: { position: V3 }) {
   }, [geo, rig]);
 
   useFrame((st, dt) => {
+    if (!shown) {
+      if (kioscoFocus() < 0.02) setShown(true);
+      return;
+    }
     // Once per visit to the kiosk (Ocee's ask): wait 1 s after the zoom, hold
     // the shaka 2 s, then hands stay on the counter until the next visit.
     held.current = kioscoFocus() > 0.9 ? held.current + dt : 0;
@@ -163,14 +171,13 @@ export function OceeAvatar({ position }: { position: V3 }) {
       orient(rig, fore, f0, u0, T.clone().sub(E2), thumbIn);
       // hand: fingers forward along the counter, or up with the palm to the street
       tmp.F.lerpVectors(V(sd * 0.25, -0.06, 1), V(sd * 0.7, 0.75, 0.05), up).normalize();
-      // the shaka shake: the wrist twists about the forearm's own long axis
-      // (elbow to wrist), rocking thumb and pinky back and forth, instead of
-      // swinging the hand side to side
+      // the shaka shake: a pure roll of the hand about its own long axis,
+      // rocking thumb and pinky back and forth. The fingers keep pointing
+      // the same way, so there's no side-to-side swing at all.
       const handUp = thumbIn.clone();
       if (sd < 0 && wiggle !== 0) {
-        const twist = T.clone().sub(E2).normalize();
-        tmp.F.applyAxisAngle(twist, wiggle);
-        handUp.applyAxisAngle(twist, wiggle);
+        const axis = tmp.F.clone().normalize();
+        handUp.addScaledVector(axis, -handUp.dot(axis)).normalize().applyAxisAngle(axis, wiggle);
       }
       orient(rig, hand, f0, u0, tmp.F, handUp);
       // fingers: relaxed on the counter, a touch more curl toward the pinky;
@@ -184,6 +191,7 @@ export function OceeAvatar({ position }: { position: V3 }) {
     }
   });
 
+  if (!shown) return <>{standIn}</>;
   return (
     <group position={position} userData={{ dynamic: true }}>
       <primitive object={scene} />

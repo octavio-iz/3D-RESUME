@@ -94,9 +94,12 @@ main { position: relative; z-index: 1; pointer-events: none; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 1rem; width: min(960px, 100%); }
 .work { text-align: left; color: inherit; text-decoration: none; max-width: none; }
 /* only cards that link somewhere lift on hover */
-a.work { transition: transform 0.2s; }
 a.work:hover { transform: translateY(-4px); }
 .work:focus-visible, footer a:focus-visible, .stop-nav button:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+/* Works cards wait minimized until the 2CV drives past (scene/workPops.ts) */
+.work { transition: scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s; }
+a.work { transition: transform 0.2s, scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s; }
+.works.await-car .work:not(.popped):not(:focus-visible) { scale: 0.16; opacity: 0.7; }
 .work h3 { margin: 0 0 0.4rem; }
 .work p { margin: 0 0 0.8rem; color: var(--muted); }
 .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }

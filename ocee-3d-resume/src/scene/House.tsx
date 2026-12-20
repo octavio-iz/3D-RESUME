@@ -160,7 +160,7 @@ function KioscoRoom({ lite = false }: { lite?: boolean }) {
         {/* the code-built Ocee stands in until the avatar file is ready */}
         <Suspense fallback={<group userData={{ dynamic: true }}><Ocee position={[-0.15, 0, -0.62]} /></group>}>
           <Deferred fallback={<group userData={{ dynamic: true }}><Ocee position={[-0.15, 0, -0.62]} /></group>}>
-            <OceeAvatar position={[-0.15, -0.13, -0.62]} />
+            <OceeAvatar position={[-0.15, -0.13, -0.62]} standIn={<group userData={{ dynamic: true }}><Ocee position={[-0.15, 0, -0.62]} /></group>} />
           </Deferred>
         </Suspense>
       </AvatarErrorBoundary>

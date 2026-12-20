@@ -54,7 +54,7 @@ export function useNewsstandSign() {
   }, []);
 }
 
-// Dark green awning band with yellow panels, one per kind of product.
+// Awning band of coral and lavender panels, one per kind of product.
 export function useCategoryBand() {
   return useMemo(
     () =>
@@ -62,9 +62,10 @@ export function useCategoryBand() {
         const words = ["TEES", "CAPS", "TOTES", "PRINTS", "ART"];
         const w = 1536 / words.length;
         words.forEach((t, i) => {
-          g.fillStyle = i % 2 ? "#f6d32d" : "#1f3d2b";
+          // alternating coral and lavender panels from the scene's palette
+          g.fillStyle = i % 2 ? "#ff8a5c" : "#8f7ad1";
           g.fillRect(i * w, 0, w, 128);
-          g.fillStyle = i % 2 ? "#1f3d2b" : "#f6d32d";
+          g.fillStyle = i % 2 ? "#3a2448" : "#fff6ec";
           g.font = "800 60px Inter, 'Helvetica Neue', Arial, sans-serif";
           g.textAlign = "center";
           g.textBaseline = "middle";
