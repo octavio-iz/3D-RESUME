@@ -82,7 +82,6 @@ const en: Copy = {
       orgHref: "https://kiosco.us",
       points: [
         "Small-batch lifestyle brand.",
-        "Shaped by a life lived across the Americas: Argentina, the US, Canada.",
         "Each drop rests on a sustainability stack: its material, print and packaging.",
         // TO FILL: a launch, drop or collab you're proud of
       ],
@@ -90,7 +89,7 @@ const en: Copy = {
     {
       spot: "The door",
       period: "2024", // TO FILL: start year
-      role: "B.S. in Sustainability, Energy",
+      role: "Education", // TO FILL: UX/UI training to add here, once Ocee says which
       org: "Arizona State University",
       points: [
         "B.S. in Sustainability, concentration in energy, 2024.",
@@ -202,7 +201,6 @@ const es: Copy = {
       orgHref: "https://kiosco.us",
       points: [
         "Marca lifestyle en pequeños lotes.",
-        "Moldeada por una vida entre las Américas: Argentina, EE. UU., Canadá.",
         "Cada drop se arma sobre un stack de sustentabilidad.",
         "Ese stack: material, estampado y packaging de cada pieza.",
       ],
@@ -210,7 +208,7 @@ const es: Copy = {
     {
       spot: "La puerta",
       period: "2024",
-      role: "Licenciatura en Sustentabilidad, Energía",
+      role: "Educación",
       org: "Arizona State University",
       points: [
         "Licenciatura en Sustentabilidad, orientación en energía, 2024.",
