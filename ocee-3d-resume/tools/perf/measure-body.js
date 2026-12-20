@@ -1,0 +1,20 @@
+const lt=[]; new PerformanceObserver(l=>l.getEntries().forEach(e=>lt.push(Math.round(e.duration)))).observe({type:'longtask', buffered:true});
+const navStart = performance.now();
+while(!window.__r3f) await new Promise(r=>setTimeout(r,50));
+const created = Math.round(performance.now());
+while(!document.querySelector('.canvas-wrap.ready')) await new Promise(r=>setTimeout(r,50));
+const ready = Math.round(performance.now());
+await new Promise(r=>setTimeout(r,7000));
+const loadLT = lt.slice(); const progAtReady = window.__r3f.gl.info.programs.length;
+const gl = window.__r3f.gl;
+const btns=[...document.querySelectorAll('.stop-nav button')];
+const out=[];
+for (let i=0;i<btns.length;i++){ const before=lt.length; btns[i].click(); await new Promise(r=>setTimeout(r,2200));
+ gl.info.autoReset=false; gl.info.reset(); const f0=gl.info.render.frame; let frames=[]; let last=performance.now();
+ await new Promise(res=>{let n=0; const f=()=>{const now=performance.now(); frames.push(now-last); last=now; if(++n<60) requestAnimationFrame(f); else res();}; requestAnimationFrame(f);});
+ const fr = Math.max(1, gl.info.render.frame-f0);
+ frames.sort((a,b)=>a-b);
+ out.push([i, lt.slice(before).join('+')||'-', Math.round(gl.info.render.calls/fr), Math.round(gl.info.render.triangles/fr/1000)+'k', fr, window.__r3f.gl.info.programs.length, +frames[30].toFixed(1), +frames[56].toFixed(1)]);
+ gl.info.autoReset=true;
+}
+return {lite: innerWidth<700||matchMedia('(pointer: coarse)').matches, canvasCreatedMs: created, readyMs: ready, loadLongTasks: loadLT.filter(x=>x>=50).join('+'), loadLTsum: loadLT.reduce((a,b)=>a+b,0), programsAtReady: progAtReady, programs: gl.info.programs.length, geos: gl.info.memory.geometries, tex: gl.info.memory.textures, renderer: (()=>{const g=gl.getContext(); const e=g.getExtension('WEBGL_debug_renderer_info'); return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'})(), cols:'stop,longTasksOnArrive,callsPerRender,trisPerRender,rendersIn60raf,programsSoFar,medianRafMs,p95RafMs', out};
