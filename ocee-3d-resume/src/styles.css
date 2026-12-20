@@ -96,12 +96,12 @@ main { position: relative; z-index: 1; pointer-events: none; }
 /* only cards that link somewhere lift on hover */
 a.work:hover { transform: translateY(-4px); }
 .work:focus-visible, footer a:focus-visible, .stop-nav button:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
-/* Works cards stay hidden until the 2CV has driven past, then fade in
-   slowly (scene/workPops.ts) */
+/* Works cards stay hidden until the 2CV reaches them, then each fades in
+   slowly as the car passes it (scene/workPops.ts) */
 a.work { transition: transform 0.2s; }
 .works.await-car .work { transition: opacity 1.8s ease-in-out; }
 .works.await-car a.work { transition: transform 0.2s, opacity 1.8s ease-in-out; }
-.works.await-car:not(.car-passed) .work:not(:focus-visible) { opacity: 0; transition: none; }
+.works.await-car .work:not(.passed):not(:focus-visible) { opacity: 0; transition: none; }
 .work h3 { margin: 0 0 0.4rem; }
 .work p { margin: 0 0 0.8rem; color: var(--muted); }
 .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }

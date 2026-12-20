@@ -10,7 +10,7 @@ import { StaticBatch } from "./StaticBatch";
 import { updateWorkPops } from "./workPops";
 
 // An electric-converted Citroën 2CV that rolls along the street while the
-// camera sits on the final (Works) view: 3 s after arriving it drives by
+// camera sits on the final (Works) view: 1 s after arriving it drives by
 // once; it comes again only after leaving the view and returning. Sizes are real-world metres (3.86 m
 // long, 1.48 m wide). Body: an extruded, bevelled side profile with the
 // 2CV's sloping tail, upright windscreen and long rounded bonnet; separate
@@ -224,9 +224,9 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
     const p = scrollState.progress * (STOP_COUNT - 1);
     const atWorks = p > STOP_COUNT - 1.1;
     held.current = atWorks ? held.current + dt : 0;
-    // one pass, 3 s after arriving on the view; it only drives by again
+    // one pass, 1 s after arriving on the view; it only drives by again
     // after you leave the view and come back (held resets to 0)
-    const cyc = held.current - 3;
+    const cyc = held.current - 1; // starts 1 s after arriving (Ocee's ask)
     const driving = cyc >= 0 && cyc * SPEED < SPAN;
     g.visible = driving;
     carShadow.live = driving;
