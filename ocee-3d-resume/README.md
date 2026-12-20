@@ -12,7 +12,7 @@ The page has 7 full-height sections (hero, 5 résumé entries, works). Scrolling
 hero view to 5 spots on a Córdoba-style house whose facade is a streetwear kiosco, retrofitted solarpunk style
 (kiosco, door into the studio, solar roof, community garden, mango tree bench), then pulls back for Works.
 The island fades into an Everglades swamp with one gator swimming and one on the bank.
-Everything is built from simple shapes in code (no 3D model files).
+Everything is built from simple shapes in code, apart from the two avatar models (`public/ocee-avatar.glb`, `public/reader.glb`).
 
 ## Where things live
 - `src/Scene.tsx`: composition root (lights, fog, which pieces go where).
@@ -23,9 +23,11 @@ Everything is built from simple shapes in code (no 3D model files).
 - `src/scene/Environment.tsx`: street, bikes, garden, mango tree, palms, swamp, gators, sky, clouds.
 - `src/scene/Primitives.tsx`: shared geometry/material caches, `Box`, `Tube`, `Leaves`, `Instanced`.
 - `src/scene/StaticBatch.tsx`: merges all static meshes into a few draw calls at load (see below).
-- `src/scroll.ts`: one stop per swipe; tall panels scroll natively until their edge; `goToStop`, `onActiveIndex`.
-- `src/App.tsx`, `src/styles.css`: page overlay, right-side dot nav, "Skip to Works" button, safe-area padding.
+- `src/scroll.ts`: one stop per swipe; a link for each stop (`#intro` … `#works`, see `SLUGS`); tall panels scroll natively until their edge; `goToStop`, `onActiveIndex`.
+- `src/App.tsx`, `src/styles.css`: page overlay, right-side dot nav, quick links, Sound and Motion buttons, safe-area padding.
 - `src/SceneCanvas.tsx` (lazy chunk, wrapped in `ErrorBoundary`), `src/Grain.tsx` (film grain).
+- `src/motion.ts`: the Motion button (pause the grain and the scene's ambient motion; starts paused with reduced motion).
+- `index.html`: link previews (`public/og.jpg`, 1200×630) and a plain-HTML copy of the opening screen. Keep its words in step with `src/content.ts`.
 
 ## Performance
 `StaticBatch` bakes every static mesh (and instanced mesh) into one mesh per material look, with the
@@ -33,7 +35,7 @@ colour moved into a vertex attribute. Anything animated is marked `userData={{ d
 (door, turbine blades, battery bars, rain drops, clouds, gator tail and jaw); those are batched inside their own
 moving group. Result at 1440×900: about 240 draw calls per frame including the shadow pass, down from about 4,100.
 When you add an animated object inside the scene, give its moving group `userData={{ dynamic: true }}`.
-Vendor code is split into `react`, `r3f` and `three` chunks so it caches across deploys.
+Vendor code is split into `react`, `r3f` and `three` chunks so it caches across deploys. Vite's preload helper has its own tiny `preload` chunk, so the page text never waits for three.js: after a build, `dist/assets/index-*.js` should import only `react` and `preload`.
 
 ## Kiosco products and sign
 The kiosco shows Ocee's real products from kiosco.us (`src/scene/Newsstand.tsx`), styled after a street-art newsstand:

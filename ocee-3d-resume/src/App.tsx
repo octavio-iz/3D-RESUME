@@ -3,6 +3,7 @@ import { copy, initialLang, saveLang, type Lang, type Work } from "./content";
 import { setSceneLang } from "./lang";
 import { onSoundChange, toggleSound } from "./audio";
 import { goToStop, onActiveIndex, trackScroll } from "./scroll";
+import { motionPaused, onMotionChange, setMotionPaused } from "./motion";
 import Grain from "./Grain";
 import SunRays from "./SunRays";
 import ErrorBoundary from "./ErrorBoundary";
@@ -54,6 +55,9 @@ export default function App() {
   const [sound, setSoundOn] = useState(false);
   // sound is opt-in: it only starts from the Sound button
   useEffect(() => onSoundChange(setSoundOn), []);
+  // motion can be paused by anyone, not only visitors who set reduced motion
+  const [still, setStill] = useState(motionPaused);
+  useEffect(() => onMotionChange(setStill), []);
   const email = profile.links.find((l) => l.href.startsWith("mailto:"));
   const linkedin = profile.links.find((l) => l.href.includes("linkedin"));
 
@@ -81,7 +85,7 @@ export default function App() {
             <p className="eyebrow">{profile.location}</p>
             <h1>{profile.name}</h1>
             <p className="lead">{profile.title}</p>
-            <p className="hint">{profile.tagline} ↓</p>
+            <p className="hint">{profile.hint} ↓</p>
           </section>
 
           {resume.map((r, i) => (
@@ -115,8 +119,9 @@ export default function App() {
             <div className="grid">
               {works.map((w) => (
                 w.href ? (
-                  <a className="card work" href={w.href} key={w.title}>
+                  <a className="card work" href={w.href} key={w.title} target="_blank" rel="noopener noreferrer">
                     <WorkBody w={w} />
+                    <span className="sr-only"> {ui.newTab}</span>
                   </a>
                 ) : (
                   <div className="card work" key={w.title}>
@@ -202,6 +207,21 @@ export default function App() {
           <i />
         </span>
         <span className="label">{sound ? ui.soundOn : ui.soundOff}</span>
+      </button>
+      <button
+        type="button"
+        className={`motion${still ? "" : " on"}`}
+        aria-pressed={still}
+        aria-label={ui.motion}
+        title={still ? ui.motionOff : ui.motionOn}
+        onClick={(e) => {
+          e.stopPropagation();
+          setMotionPaused(!still);
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <span className="icon" aria-hidden="true">{still ? "▶" : "❚❚"}</span>
+        <span className="label">{still ? ui.motionOff : ui.motionOn}</span>
       </button>
       </div>
       {/* tells screen-reader users which stop they're on */}

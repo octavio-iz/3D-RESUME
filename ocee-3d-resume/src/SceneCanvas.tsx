@@ -4,6 +4,7 @@ import { PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
 import Scene from "./Scene";
 import { onScrollMove, scrollState } from "./scroll";
+import { motionPaused, onMotionChange } from "./motion";
 import { carShadow } from "./scene/Citroen2CV";
 import { WarmUp } from "./scene/WarmUp";
 
@@ -77,14 +78,20 @@ function DesktopClock() {
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
       if (document.hidden) return;
-      busy.current = t - movedAt < 2000 || scrollState.activeIndex === 1 || scrollState.activeIndex === 6;
+      const scrolling = t - movedAt < 2000;
+      busy.current = scrolling || (!motionPaused() && (scrollState.activeIndex === 1 || scrollState.activeIndex === 6));
+      // motion paused: draw only while the visitor scrolls or moves the mouse
+      if (motionPaused() && !busy.current) return;
       // at rest, asking from outside the render loop on every display frame
       // lands a render every other frame: half rate
       if (!busy.current) invalidate();
     };
     raf = requestAnimationFrame(tick);
     invalidate();
+    // un-pausing wakes the loop again
+    const offMotion = onMotionChange(() => moved());
     return () => {
+      offMotion();
       offScroll();
       window.removeEventListener("pointermove", moved);
       cancelAnimationFrame(raf);
@@ -112,7 +119,10 @@ function PhoneClock() {
     });
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
-      const busy = t - movedAt < 2000 || scrollState.activeIndex === 1 || scrollState.activeIndex === 6;
+      const scrolling = t - movedAt < 2000;
+      // motion paused: no frames unless the visitor is scrolling
+      if (motionPaused() && !scrolling) return;
+      const busy = scrolling || scrollState.activeIndex === 1 || scrollState.activeIndex === 6;
       if (document.hidden || t - last < (busy ? 32 : 64)) return;
       last = t;
       if (++n % (busy ? 3 : 6) === 0 || carShadow.live) gl.shadowMap.needsUpdate = true;

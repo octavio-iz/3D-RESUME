@@ -25,7 +25,8 @@ export type Copy = {
   profile: {
     name: string;
     title: string;
-    tagline: string;
+    // the small "scroll" prompt under the title
+    hint: string;
     location: string;
     links: { label: string; href: string }[];
     // résumé PDF; "" hides the Résumé button until there is one
@@ -41,6 +42,9 @@ export type Copy = {
     sound: string;
     soundOn: string;
     soundOff: string;
+    motion: string;
+    motionOn: string;
+    motionOff: string;
     newTab: string;
     langLabel: string;
     credit: string;
@@ -61,8 +65,8 @@ const en: Copy = {
   profile: {
     name: "Octavio Izaurralde",
     title: "Sustainability Strategist · Brand Founder · Creative Technologist",
-    tagline: "Scroll to walk through my story in 3D.",
-    location: "Miami, FL",
+    hint: "Scroll to walk through my story in 3D.",
+    location: "Miami, FL · English / Español",
     resumeHref: "",
     links: [
       { label: "Email", href: links.email },
@@ -71,25 +75,26 @@ const en: Copy = {
   },
   resume: [
     {
-      spot: "The kiosk",
+      spot: "The kiosco",
       period: "2025 – now",
       role: "Founder, Brand & Creative Direction",
       org: "Kiosco · kiosco.us",
       orgHref: "https://kiosco.us",
       points: [
-        "Kiosco is a small-batch lifestyle brand shaped by a life lived across the Americas, from Argentina to the US and Canada.",
-        "Each drop is built on a \"sustainability stack\": the material, print and packaging choices behind every piece.",
+        "Small-batch lifestyle brand.",
+        "Each drop rests on a sustainability stack: its material, print and packaging.",
         // TO FILL: a launch, drop or collab you're proud of
       ],
     },
     {
       spot: "The door",
       period: "2024", // TO FILL: start year
-      role: "Studio & Technical Craft",
+      role: "Education",
       org: "Arizona State University",
       points: [
         "B.S. in Sustainability, concentration in energy, 2024.",
-        "Tools: Adobe Creative Suite, Procreate, Shopify, Obsidian, system dynamics modeling.",
+        "UX/UI Design Bootcamp, Ironhack.",
+        "Tools: system dynamics, Shopify, Adobe Creative Suite, Procreate, Obsidian.",
       ],
     },
     {
@@ -98,15 +103,19 @@ const en: Copy = {
       role: "Sustainability & Climate Work",
       org: "Independent projects",
       points: [
-        "Built El Niño Américas, a public dashboard mapping the 2026–27 El Niño across 17 regions of the Americas, sourced weekly from NOAA, UN and national agencies.",
-        "Built Caudal, a system dynamics model for running and scaling Kiosco.",
-        "Learning: EDF Corporate Climate Action Essentials (in progress); Meta Social Media Marketing, Course 1 complete.",
+        "Built El Niño Américas, a map of the 2026–27 El Niño in 17 regions.",
+        "Pulls weekly data from NOAA, the UN and national agencies.",
+        "Built Caudal, a system dynamics model for running and growing Kiosco.",
+        "Studying EDF Corporate Climate Action Essentials.",
+        "Finished Course 1 of Meta Social Media Marketing.",
       ],
     },
     {
       spot: "Community garden",
       period: "Now", // TO FILL: start year
-      role: "Community & Collaborations",
+      // was "Community & Collaborations"; renamed to match the one item shown.
+      // TO DECIDE: add the futbol club proposals and switch back, or keep this.
+      role: "Logo and brand design",
       org: "La Teteria", // TO FILL: community, group or partners
       points: [
         "Designed the logo and a vector logo kit for La Teteria's social media team.",
@@ -119,7 +128,7 @@ const en: Copy = {
       role: "Outside Work & Personal Ethos",
       org: "Photography, sport and the night sky", // TO FILL: what drives you
       points: [
-        "Action and sports photography, mostly polo, on a Sony a6500. Into astrophotography too.",
+        "Action and sports photography, mostly polo; into astrophotography too.",
         "Bilingual in Spanish and English.",
         // TO FILL: something people remember you by
       ],
@@ -136,7 +145,13 @@ const en: Copy = {
       title: "El Niño Américas",
       description: "Interactive map of the 2026–27 El Niño's impacts across 17 regions, with an animated Pacific cross-section and data sourced weekly in three languages.",
       tags: ["Climate", "Data viz", "3 languages"],
-      href: "", // TO FILL: link
+      href: "https://octavio-iz.github.io/El-nino-americas-/",
+    },
+    {
+      title: "Interstellar Object Tracker",
+      description: "A 3D map of the three known interstellar objects, 1I, 2I and 3I, and how the Rubin Observatory searches for the next.",
+      tags: ["Astronomy", "3D map", "Three.js"],
+      href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
     },
     {
       title: "Caudal",
@@ -156,6 +171,9 @@ const en: Copy = {
     sound: "Sound",
     soundOn: "Sound on",
     soundOff: "Sound off",
+    motion: "Motion",
+    motionOn: "Motion on",
+    motionOff: "Motion paused",
     newTab: "(opens in a new tab)",
     langLabel: "Language",
     credit: "© 2027 Kiosco Studios",
@@ -171,8 +189,8 @@ const es: Copy = {
   profile: {
     name: "Octavio Izaurralde",
     title: "Estratega en sustentabilidad · Fundador de marca · Tecnólogo creativo",
-    tagline: "Deslizá para recorrer mi historia en 3D.",
-    location: "Miami, FL",
+    hint: "Deslizá para recorrer mi historia en 3D.",
+    location: "Miami, FL · English / Español",
     resumeHref: "",
     links: [
       { label: "Email", href: links.email },
@@ -187,18 +205,21 @@ const es: Copy = {
       org: "Kiosco · kiosco.us",
       orgHref: "https://kiosco.us",
       points: [
-        "Kiosco es una marca lifestyle de producción en pequeños lotes, moldeada por una vida entre las Américas, de Argentina a Estados Unidos y Canadá.",
-        "Cada drop se arma sobre un \"stack de sustentabilidad\": las decisiones de material, estampado y packaging detrás de cada pieza.",
+        "Marca lifestyle en pequeños lotes.",
+        "Cada drop se arma sobre un stack de sustentabilidad.",
+        "Ese stack: material, estampado y packaging de cada pieza.",
       ],
     },
     {
       spot: "La puerta",
       period: "2024",
-      role: "Estudio y oficio técnico",
+      role: "Educación",
       org: "Arizona State University",
       points: [
-        "Licenciatura (B.S.) en Sustentabilidad, orientación en energía, 2024.",
-        "Herramientas: Adobe Creative Suite, Procreate, Shopify, Obsidian, modelado de dinámica de sistemas.",
+        "Licenciatura en Sustentabilidad, orientación en energía, 2024.",
+        "Bootcamp de Diseño UX/UI, Ironhack.",
+        "Herramientas: dinámica de sistemas, Shopify, Obsidian.",
+        "Diseño: Adobe Creative Suite, Procreate.",
       ],
     },
     {
@@ -207,18 +228,20 @@ const es: Copy = {
       role: "Sustentabilidad y clima",
       org: "Proyectos independientes",
       points: [
-        "Creé El Niño Américas, un tablero público que mapea El Niño 2026–27 en 17 regiones de las Américas, con datos semanales de NOAA, la ONU y agencias nacionales.",
-        "Creé Caudal, un modelo de dinámica de sistemas para gestionar y hacer crecer Kiosco.",
-        "Formación: EDF Corporate Climate Action Essentials (en curso); Meta Social Media Marketing, Curso 1 completo.",
+        "Creé El Niño Américas, un mapa de El Niño 2026–27 en 17 regiones.",
+        "Toma datos semanales de NOAA, la ONU y agencias nacionales.",
+        "Creé Caudal: dinámica de sistemas para gestionar y hacer crecer Kiosco.",
+        "Cursando EDF Corporate Climate Action Essentials.",
+        "Terminé el Curso 1 de Meta Social Media Marketing.",
       ],
     },
     {
       spot: "Huerta comunitaria",
       period: "Hoy",
-      role: "Comunidad y colaboraciones",
+      role: "Diseño de logo y marca",
       org: "La Teteria",
       points: [
-        "Diseñé el logo y un kit vectorial de logos para el equipo de redes sociales de La Teteria.",
+        "Diseñé el logo y un kit vectorial para el equipo de redes de La Teteria.",
       ],
     },
     {
@@ -227,7 +250,7 @@ const es: Copy = {
       role: "Fuera del trabajo y filosofía personal",
       org: "Fotografía, deporte y el cielo nocturno",
       points: [
-        "Fotografía de acción y deportes, sobre todo polo, con una Sony a6500. También me apasiona la astrofotografía.",
+        "Fotografía de acción y deportes, sobre todo polo; también astrofotografía.",
         "Bilingüe en español e inglés.",
       ],
     },
@@ -243,7 +266,13 @@ const es: Copy = {
       title: "El Niño Américas",
       description: "Mapa interactivo de los impactos de El Niño 2026–27 en 17 regiones, con un corte animado del Pacífico y datos actualizados cada semana en tres idiomas.",
       tags: ["Clima", "Visualización de datos", "3 idiomas"],
-      href: "",
+      href: "https://octavio-iz.github.io/El-nino-americas-/",
+    },
+    {
+      title: "Rastreador de objetos interestelares",
+      description: "Un mapa 3D de los tres objetos interestelares conocidos, 1I, 2I y 3I, y de cómo el Observatorio Rubin busca el próximo.",
+      tags: ["Astronomía", "Mapa 3D", "Three.js"],
+      href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
     },
     {
       title: "Caudal",
@@ -263,6 +292,9 @@ const es: Copy = {
     sound: "Sonido",
     soundOn: "Sonido sí",
     soundOff: "Sonido no",
+    motion: "Movimiento",
+    motionOn: "Movimiento sí",
+    motionOff: "Movimiento en pausa",
     newTab: "(se abre en una pestaña nueva)",
     langLabel: "Idioma",
     credit: "© 2027 Kiosco Studios",
