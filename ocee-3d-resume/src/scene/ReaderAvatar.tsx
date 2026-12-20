@@ -7,6 +7,7 @@ import { LITE } from "../lite";
 import { Book, PAGE_EVERY, PAGE_RELEASE, pageClock, type BookGrip } from "./Reader";
 import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
+import { addInkHulls } from "./Primitives";
 import { bend, makeRig, midJoint, modelPos, orient, resetRig, V } from "./avatarRig";
 
 // The reader on the mango-tree bench, from Ocee's avatar file (compressed to
@@ -42,6 +43,8 @@ export function ReaderAvatar({ position }: { position: V3 }) {
     });
     // same surface detail and ink edge as the rest of the world
     tagAvatarSurfaces(scene, LITE);
+    // phones: bold ink outlines (desktop gets them from the ink-line pass)
+    if (LITE) addInkHulls(scene);
     return makeRig(scene);
   }, [scene]);
   // stay on the stand-in until this model's shaders are compiled

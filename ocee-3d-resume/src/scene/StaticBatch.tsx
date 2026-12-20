@@ -2,6 +2,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { guessSurface, KIND } from "./surface";
+import { INK_HULL } from "./Primitives";
+import { LITE } from "../lite";
 
 // Merges every static mesh under it into one mesh per material, so the
 // hundreds of small procedural pieces cost a handful of draw calls instead of
@@ -49,6 +51,8 @@ export function StaticBatch({ children }: { children: ReactNode }) {
       }
     >();
 
+    const hullGeos: THREE.BufferGeometry[] = [];
+    let hullVerts = 0;
     const im = new THREE.Matrix4();
     const ic = new THREE.Color();
     const tc = new THREE.Color();
@@ -132,6 +136,16 @@ export function StaticBatch({ children }: { children: ReactNode }) {
       }
       // a merged batch casts a shadow if any of its pieces did
       b.cast ||= m.castShadow;
+      // phones: the bigger solid pieces (the ones that cast shadows) also
+      // get an ink outline hull, merged per area like everything else
+      if (LITE && m.castShadow && !mat.transparent && mat.side !== THREE.DoubleSide) {
+        const h = new THREE.BufferGeometry();
+        h.setAttribute("position", geo.getAttribute("position"));
+        h.setAttribute("normal", geo.getAttribute("normal"));
+        h.setIndex(geo.getIndex());
+        hullGeos.push(h);
+        hullVerts += h.getAttribute("position").count;
+      }
       b.verts += geo.getAttribute("position").count;
       b.geos.push(geo);
       if (b.src[b.src.length - 1] !== m) b.src.push(m);
@@ -232,6 +246,28 @@ export function StaticBatch({ children }: { children: ReactNode }) {
       hidden.push(...b.src);
     });
 
+    // ink hulls (phones), cut into areas so off-screen ones are skipped
+    const hulls: THREE.Mesh[] = [];
+    if (hullGeos.length) {
+      const byCell = new Map<string, THREE.BufferGeometry[]>();
+      for (const h of hullGeos) {
+        h.computeBoundingSphere();
+        const k = hullVerts > SPLIT_VERTS ? cellOf(h.boundingSphere!.center) : "";
+        let arr = byCell.get(k);
+        if (!arr) byCell.set(k, (arr = []));
+        arr.push(h);
+      }
+      byCell.forEach((geos) => {
+        const geo = mergeGeometries(geos);
+        if (!geo) return;
+        geo.computeBoundingSphere();
+        const mesh = new THREE.Mesh(geo, INK_HULL);
+        mesh.userData.inkHull = true;
+        g.add(mesh);
+        hulls.push(mesh);
+      });
+    }
+
     const instMade: THREE.InstancedMesh[] = [];
     const instHidden = new Set<THREE.InstancedMesh>();
     instBuckets.forEach((b) => {
@@ -260,6 +296,10 @@ export function StaticBatch({ children }: { children: ReactNode }) {
     }
 
     return () => {
+      hulls.forEach((m) => {
+        g.remove(m);
+        m.geometry.dispose();
+      });
       instMade.forEach((m) => {
         g.remove(m);
         m.dispose();

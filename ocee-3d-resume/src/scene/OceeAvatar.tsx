@@ -8,6 +8,7 @@ import { kioscoFocus, Sunglasses } from "./Ocee";
 import { laMonaPrint } from "./body";
 import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
+import { addInkHulls } from "./Primitives";
 import { bend, makeRig, midJoint, modelPos, orient, resetRig, V } from "./avatarRig";
 
 // Ocee's own 3D avatar (from their model.glb, compressed to ocee-avatar.glb),
@@ -53,6 +54,8 @@ export function OceeAvatar({ position }: { position: V3 }) {
     });
     // same surface detail and ink edge as the rest of the world
     tagAvatarSurfaces(scene, LITE);
+    // phones: bold ink outlines (desktop gets them from the ink-line pass)
+    if (LITE) addInkHulls(scene);
     const r = makeRig(scene);
     // Ocee's ask: the pinky on his shaka hand (right) 20% shorter. Scaling
     // the finger from its knuckle keeps the joints and skin in step.

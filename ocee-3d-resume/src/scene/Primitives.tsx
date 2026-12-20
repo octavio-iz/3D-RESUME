@@ -43,6 +43,29 @@ export function cached<T extends THREE.BufferGeometry>(
 // their own thin plum ink edges instead (merged into one draw by StaticBatch).
 // On a rounded box the line runs along the middle of each rounded edge.
 export const INK_LINE = new THREE.LineBasicMaterial({ color: "#271d3a", transparent: true, opacity: 0.42 });
+
+// Phones: bold outer outlines the cheap way (an "inverted hull"). Each
+// outlined object is drawn a second time, inside out, pushed out along its
+// normals and filled with ink, so only a rim shows around its silhouette.
+// The rim is about 1 cm wide up close and thins with distance, like a pen
+// line that gets finer for far objects. Works on skinned avatars too.
+export const INK_HULL = (() => {
+  const m = new THREE.MeshBasicMaterial({ color: "#271d3a", side: THREE.BackSide });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace(
+      "#include <begin_vertex>",
+      `#include <begin_vertex>
+      {
+        vec4 hw = modelMatrix * vec4( transformed, 1.0 );
+        float hd = distance( hw.xyz, cameraPosition );
+        transformed += normalize( normal ) * clamp( hd * 0.0016, 0.004, 0.012 );
+      }`,
+    );
+  };
+  m.customProgramCacheKey = () => "ink-hull";
+  m.userData.surfDone = "none";
+  return m;
+})();
 function inkEdges(s: V3, rounded: boolean) {
   const r = rounded ? Math.min(Math.min(...s) * 0.3, 0.08) * 0.586 : 0;
   return cached(`ink${s.join(",")}|${rounded ? 1 : 0}`, () => {
@@ -355,4 +378,28 @@ export function Tube({
       castShadow={r > 0.02}
     />
   );
+}
+
+// Phones: ink outline hulls for an avatar model (body, head and clothes;
+// not hair cards, lashes or eyes, whose cards and tiny parts would outline
+// as boxes). Each hull shares its mesh's geometry and skeleton.
+export function addInkHulls(root: THREE.Object3D) {
+  const meshes: THREE.SkinnedMesh[] = [];
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (!m.isSkinnedMesh || m.userData.inkHull || m.userData.hasHull) return;
+    if (!/^(AvatarBody|AvatarHead|outfit_)/.test(m.name)) return;
+    meshes.push(m);
+  });
+  for (const m of meshes) {
+    m.userData.hasHull = true; // safe to call again
+    const hull = new THREE.SkinnedMesh(m.geometry, INK_HULL);
+    hull.userData.inkHull = true;
+    hull.frustumCulled = false;
+    hull.position.copy(m.position);
+    hull.quaternion.copy(m.quaternion);
+    hull.scale.copy(m.scale);
+    hull.bind(m.skeleton, m.bindMatrix);
+    m.parent?.add(hull);
+  }
 }
