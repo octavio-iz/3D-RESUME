@@ -23,7 +23,7 @@ import { ReaderAvatar } from "./ReaderAvatar";
 import { Deferred } from "./Deferred";
 import { LITE } from "../lite";
 import { AvatarErrorBoundary } from "./AvatarErrorBoundary";
-import { Sunflower } from "./Sunflower";
+import { Sunflower, sunFacing } from "./Sunflower";
 
 export function Street() {
   // Pastel pink/white checkerboard tiles, Miami-deco style.
@@ -710,7 +710,7 @@ export function CommunityGarden({ position }: { position: V3 }) {
         [-1.75, -0.3, 1.3],
         [-1.55, 0.4, 1.45],
       ] as V3[]).map(([x, z, h], i) => (
-        <Sunflower key={i} p={[x, 0, z]} h={h} ry={0.35 + i * 0.12} seed={i + 1} />
+        <Sunflower key={i} p={[x, 0, z]} h={h} seed={i + 1} faceSun={sunFacing([position[0] + x, h, position[2] + z], i)} />
       ))}
       {/* vine trellis along the back of the beds */}
       <group position={[0, 0, -1.5]}>
@@ -722,13 +722,15 @@ export function CommunityGarden({ position }: { position: V3 }) {
         {[0.55, 0.95, 1.35].map((y) => (
           <Box key={y} p={[0, y, 0]} s={[2.6, 0.03, 0.03]} c={C.wood} />
         ))}
+        {/* vines: kept tight so every leaf sits on the frame, none floating
+            off to the side */}
         {[-0.9, 0, 0.9].map((x) => (
-          <Leaves key={`t${x}`} at={[x, 1.9, 0]} n={5} spread={0.4} size={0.12} />
+          <Leaves key={`t${x}`} at={[x, 1.9, 0]} n={5} spread={0.36} size={0.12} tight />
         ))}
-        <Leaves at={[-1.3, 1.2, 0.05]} n={3} spread={0.1} size={0.1} />
-        <Leaves at={[-0.45, 0.8, 0.05]} n={3} spread={0.12} size={0.1} />
-        <Leaves at={[0.45, 1.5, 0.05]} n={3} spread={0.1} size={0.1} />
-        <Leaves at={[1.3, 1.0, 0.05]} n={3} spread={0.12} size={0.1} />
+        <Leaves at={[-1.3, 1.2, 0.05]} n={3} spread={0.1} size={0.1} tight />
+        <Leaves at={[-0.45, 0.8, 0.05]} n={3} spread={0.12} size={0.1} tight />
+        <Leaves at={[0.45, 1.5, 0.05]} n={3} spread={0.1} size={0.1} tight />
+        <Leaves at={[1.3, 1.0, 0.05]} n={3} spread={0.12} size={0.1} tight />
       </group>
       {/* sign + watering can */}
       <group position={[-1.2, 0, 1.75]} rotation={[0, -0.95, 0]}>

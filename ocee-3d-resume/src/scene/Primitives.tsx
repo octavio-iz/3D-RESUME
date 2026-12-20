@@ -249,8 +249,13 @@ export function Box({
 
 // Where the spheres of a leaf clump go: [x, y, z, radius, dark?]. Deterministic,
 // so other things (like mangoes) can be hung from the same spheres.
-export function leafPoints(at: V3, n = 6, spread = 0.35, size = 0.22) {
+export function leafPoints(at: V3, n = 6, spread = 0.35, size = 0.22, tight = false) {
   let seed = Math.floor(at[0] * 97 + at[1] * 13 + at[2] * 7) + 50;
+  // A seed of 0 or below makes the random numbers negative, which pushes the
+  // whole clump off to one side (up to 1.5x the spread away from `at`).
+  // `tight` clumps fix the seed so their leaves stay around `at`. Others keep
+  // the old behaviour so the trees and bushes keep the shapes they have now.
+  if (tight) seed = (Math.abs(seed) % 2147483646) + 1;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   return Array.from(
     { length: n },
@@ -275,6 +280,7 @@ export function Leaves({
   color = C.leaf,
   smooth = false,
   density = 1,
+  tight = false,
 }: {
   at: V3;
   n?: number;
@@ -283,8 +289,10 @@ export function Leaves({
   color?: string;
   smooth?: boolean;
   density?: number;
+  /** keep every leaf close to `at` (see leafPoints) */
+  tight?: boolean;
 }) {
-  const pts = useMemo(() => leafPoints(at, n, spread, size), [at, n, spread, size]);
+  const pts = useMemo(() => leafPoints(at, n, spread, size, tight), [at, n, spread, size, tight]);
   const dark = useMemo(
     () => "#" + new THREE.Color(color).lerp(new THREE.Color("#0f3b2a"), 0.55).getHexString(),
     [color],

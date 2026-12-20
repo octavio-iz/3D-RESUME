@@ -33,6 +33,7 @@ import {
 } from "./scene/House";
 import { FRONT, H } from "./scene/palette";
 import { StaticBatch } from "./scene/StaticBatch";
+import { SUN_POS } from "./scene/Sunflower";
 
 // Gives every material its real-world surface detail (see scene/surface.ts).
 // Re-checks for a few seconds so lazily loaded pieces get it too.
@@ -62,7 +63,7 @@ export default function Scene({ lite = false }: { lite?: boolean }) {
       <hemisphereLight args={["#9ed4ff", "#b89ec9", 0.26]} />
       <directionalLight
         // midday sun, tilted just off vertical so walls and faces get shape
-        position={[4.5, 19.5, 5.5]}
+        position={SUN_POS}
         intensity={2.85}
         color="#fff2dc"
         castShadow

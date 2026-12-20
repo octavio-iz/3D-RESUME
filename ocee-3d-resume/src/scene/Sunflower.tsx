@@ -3,10 +3,24 @@ import * as THREE from "three";
 import { canvasTexture, cached } from "./Primitives";
 import type { V3 } from "./palette";
 
+// Where the main sun light sits (Scene.tsx, the shadow-casting
+// directionalLight). Keep the two in step.
+export const SUN_POS: V3 = [4.5, 19.5, 5.5];
+
+// Turn and tilt for a flower head at world position `at` so its face looks
+// at the sun. A tiny per-flower variation keeps the row from looking cloned.
+export function sunFacing(at: V3, i = 0): { ry: number; pitch: number } {
+  const dx = SUN_POS[0] - at[0], dy = SUN_POS[1] - at[1], dz = SUN_POS[2] - at[2];
+  const ry = Math.atan2(dx, dz) + (((i * 37) % 7) - 3) * 0.02;
+  const elev = Math.atan2(dy, Math.hypot(dx, dz));
+  return { ry, pitch: -elev };
+}
+
 // A realistic sunflower: a gently curved, tapering stem; big heart-shaped,
 // veined leaves on stalks; and a nodding head with a domed seed disc (golden
 // spiral of seeds), two rings of long pointed ray petals and green bracts
-// behind. The head faces +z before `ry` is applied.
+// behind. The head faces +z before `ry` is applied. With `faceSun` the
+// plant turns toward the sun and the head tilts up to face it.
 
 let _tex: { disc: THREE.Texture; petal: THREE.Texture; leaf: THREE.Texture } | null = null;
 function textures() {
@@ -118,7 +132,22 @@ const discGeo = () =>
     return g;
   });
 
-export function Sunflower({ p, h, ry = 0, seed = 1 }: { p: V3; h: number; ry?: number; seed?: number }) {
+export function Sunflower({
+  p,
+  h,
+  ry: ry0 = 0,
+  seed = 1,
+  faceSun,
+}: {
+  p: V3;
+  h: number;
+  ry?: number;
+  seed?: number;
+  faceSun?: { ry: number; pitch: number };
+}) {
+  const ry = faceSun ? faceSun.ry : ry0;
+  // the default head nods down; a sun-facing head looks up at the sun
+  const headPitch = faceSun ? faceSun.pitch : 0.35;
   const t = textures();
   const mats = useMemo(
     () => ({
@@ -172,7 +201,7 @@ export function Sunflower({ p, h, ry = 0, seed = 1 }: { p: V3; h: number; ry?: n
         </group>
       ))}
       {/* nodding head */}
-      <group position={top} rotation={[0.35, 0, 0]}>
+      <group position={top} rotation={[headPitch, 0, 0]}>
         {/* green back + bracts */}
         <mesh position={[0, 0, -0.03]} rotation={[Math.PI / 2, 0, 0]} material={mats.stem}>
           <cylinderGeometry args={[0.1, 0.05, 0.05, 24]} />
