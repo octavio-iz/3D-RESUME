@@ -81,8 +81,9 @@ const en: Copy = {
       org: "Kiosco · kiosco.us",
       orgHref: "https://kiosco.us",
       points: [
-        "Kiosco is a small-batch lifestyle brand shaped by a life lived across the Americas, from Argentina to the US and Canada.",
-        "Each drop is built on a \"sustainability stack\": the material, print and packaging choices behind every piece.",
+        "Small-batch lifestyle brand.",
+        "Shaped by a life lived across the Americas: Argentina, the US, Canada.",
+        "Each drop rests on a sustainability stack: its material, print and packaging.",
         // TO FILL: a launch, drop or collab you're proud of
       ],
     },
@@ -92,7 +93,8 @@ const en: Copy = {
       role: "B.S. in Sustainability, Energy",
       org: "Arizona State University",
       points: [
-        "Tools: Adobe Creative Suite, Procreate, Shopify, Obsidian, system dynamics modeling.",
+        "B.S. in Sustainability, concentration in energy, 2024.",
+        "Tools: system dynamics, Shopify, Adobe Creative Suite, Procreate, Obsidian.",
       ],
     },
     {
@@ -101,9 +103,11 @@ const en: Copy = {
       role: "Sustainability & Climate Work",
       org: "Independent projects",
       points: [
-        "Built El Niño Américas, a public dashboard mapping the 2026–27 El Niño across 17 regions of the Americas, sourced weekly from NOAA, UN and national agencies.",
-        "Built Caudal, a system dynamics model for running and scaling Kiosco.",
-        "Learning: EDF Corporate Climate Action Essentials (in progress); Meta Social Media Marketing, Course 1 complete.",
+        "Built El Niño Américas, a map of the 2026–27 El Niño in 17 regions.",
+        "Pulls weekly data from NOAA, the UN and national agencies.",
+        "Built Caudal, a system dynamics model for running and growing Kiosco.",
+        "Studying EDF Corporate Climate Action Essentials.",
+        "Finished Course 1 of Meta Social Media Marketing.",
       ],
     },
     {
@@ -124,7 +128,7 @@ const en: Copy = {
       role: "Outside Work & Personal Ethos",
       org: "Photography, sport and the night sky", // TO FILL: what drives you
       points: [
-        "Action and sports photography, mostly polo, on a Sony a6500. Into astrophotography too.",
+        "Action and sports photography, mostly polo; into astrophotography too.",
         "Bilingual in Spanish and English.",
         // TO FILL: something people remember you by
       ],
@@ -197,8 +201,10 @@ const es: Copy = {
       org: "Kiosco · kiosco.us",
       orgHref: "https://kiosco.us",
       points: [
-        "Kiosco es una marca lifestyle de producción en pequeños lotes, moldeada por una vida entre las Américas, de Argentina a Estados Unidos y Canadá.",
-        "Cada drop se arma sobre un \"stack de sustentabilidad\": las decisiones de material, estampado y packaging detrás de cada pieza.",
+        "Marca lifestyle en pequeños lotes.",
+        "Moldeada por una vida entre las Américas: Argentina, EE. UU., Canadá.",
+        "Cada drop se arma sobre un stack de sustentabilidad.",
+        "Ese stack: material, estampado y packaging de cada pieza.",
       ],
     },
     {
@@ -207,7 +213,9 @@ const es: Copy = {
       role: "Licenciatura en Sustentabilidad, Energía",
       org: "Arizona State University",
       points: [
-        "Herramientas: Adobe Creative Suite, Procreate, Shopify, Obsidian, modelado de dinámica de sistemas.",
+        "Licenciatura en Sustentabilidad, orientación en energía, 2024.",
+        "Herramientas: dinámica de sistemas, Shopify, Obsidian.",
+        "Diseño: Adobe Creative Suite, Procreate.",
       ],
     },
     {
@@ -216,9 +224,11 @@ const es: Copy = {
       role: "Sustentabilidad y clima",
       org: "Proyectos independientes",
       points: [
-        "Creé El Niño Américas, un tablero público que mapea El Niño 2026–27 en 17 regiones de las Américas, con datos semanales de NOAA, la ONU y agencias nacionales.",
-        "Creé Caudal, un modelo de dinámica de sistemas para gestionar y hacer crecer Kiosco.",
-        "Formación: EDF Corporate Climate Action Essentials (en curso); Meta Social Media Marketing, Curso 1 completo.",
+        "Creé El Niño Américas, un mapa de El Niño 2026–27 en 17 regiones.",
+        "Toma datos semanales de NOAA, la ONU y agencias nacionales.",
+        "Creé Caudal: dinámica de sistemas para gestionar y hacer crecer Kiosco.",
+        "Cursando EDF Corporate Climate Action Essentials.",
+        "Terminé el Curso 1 de Meta Social Media Marketing.",
       ],
     },
     {
@@ -227,7 +237,7 @@ const es: Copy = {
       role: "Diseño de logo y marca",
       org: "La Teteria",
       points: [
-        "Diseñé el logo y un kit vectorial de logos para el equipo de redes sociales de La Teteria.",
+        "Diseñé el logo y un kit vectorial para el equipo de redes de La Teteria.",
       ],
     },
     {
@@ -236,7 +246,7 @@ const es: Copy = {
       role: "Fuera del trabajo y filosofía personal",
       org: "Fotografía, deporte y el cielo nocturno",
       points: [
-        "Fotografía de acción y deportes, sobre todo polo, con una Sony a6500. También me apasiona la astrofotografía.",
+        "Fotografía de acción y deportes, sobre todo polo; también astrofotografía.",
         "Bilingüe en español e inglés.",
       ],
     },
