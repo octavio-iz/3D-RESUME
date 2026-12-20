@@ -12,6 +12,7 @@ import {
 import { BlendFunction, type DepthOfFieldEffect } from "postprocessing";
 import { cameraFocus } from "./CameraRig";
 import { LigneClaire } from "./LigneClaire";
+import { PaletteLut } from "./PaletteLut";
 
 const CA_OFFSET = new THREE.Vector2(0.0005, 0.0005);
 
@@ -61,6 +62,7 @@ export default function Effects() {
         radialModulation
         modulationOffset={0.45}
       />
+      <PaletteLut strength={0.85} />
       <Vignette offset={0.22} darkness={0.42} />
     </EffectComposer>
   );

@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { guessSurface, KIND } from "./surface";
+import { snapToPalette } from "./palette";
 import { INK_HULL } from "./Primitives";
 import { LITE } from "../lite";
 
@@ -82,6 +83,8 @@ export function StaticBatch({ children }: { children: ReactNode }) {
       if (plain) {
         const c = tc.copy(mat.color);
         if (tint) c.multiply(tint);
+        // B4: lock every non-glowing surface to the 16-swatch pastel palette
+        if (mat.toneMapped !== false) snapToPalette(c);
         const n = geo.getAttribute("position").count;
         const col = new Float32Array(n * 3);
         for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
@@ -166,6 +169,7 @@ export function StaticBatch({ children }: { children: ReactNode }) {
         b.mats.push(mw);
         if (b.cols) {
           inst.getColorAt(i, ic);
+          if ((inst.material as THREE.Material).toneMapped !== false) snapToPalette(ic);
           b.cols.push(ic.clone());
         }
         if (b.srcs[b.srcs.length - 1] !== inst) b.srcs.push(inst);
