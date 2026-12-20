@@ -3,7 +3,6 @@ import { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { StaticBatch } from "./StaticBatch";
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {
   Box,
   Instanced,
@@ -1764,149 +1763,177 @@ export function Swamp() {
   );
 }
 
-// Puffy stylised clouds drifting slowly across the sunset.
-// Two kinds of cloud, drifting gently back and forth so they never pop out
-// of the sky: puffy cumulus (nearly opaque, flat grey-blue bases) high up,
-// and thin see-through stratus streaks low over the sea, which also show
-// above the horizon in the final Works view.
-const cloudMat = (color: string, opacity: number) =>
-  new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, fog: false, toneMapped: false, depthWrite: false });
-const CUMULUS_PUFFS: [number, number, number, number][] = [
-  [0, 0, 0, 2.2],
-  [2.2, -0.4, 0.3, 1.6],
-  [-2.1, -0.5, 0.2, 1.5],
-  [0.9, 0.9, -0.2, 1.5],
-  [-0.9, 0.7, 0.4, 1.3],
-  [3.6, -0.7, 0, 1.1],
-  [-3.4, -0.8, -0.1, 1.0],
-];
-const STRATUS_STREAKS: [number, number, number, number][] = [
-  [0, 0, 0, 1],
-  [3.5, 0.25, 0.4, 0.75],
-  [-3.8, -0.15, -0.3, 0.8],
-  [6.5, 0.05, 0.1, 0.5],
-];
-type CloudSpec = { kind: "cumulus" | "stratus"; p: V3; k: number; amp: number; w: number; ph: number };
-const CLOUDS: CloudSpec[] = [
-  { kind: "cumulus", p: [-20, 16, -55], k: 1.2, amp: 7, w: 0.011, ph: 0 },
-  { kind: "cumulus", p: [6, 20, -60], k: 1.6, amp: 9, w: 0.008, ph: 1.7 },
-  { kind: "cumulus", p: [26, 14, -50], k: 1.0, amp: 6, w: 0.013, ph: 3.1 },
-  { kind: "cumulus", p: [-36, 22, -62], k: 1.4, amp: 8, w: 0.009, ph: 4.4 },
-  { kind: "stratus", p: [-14, 9.2, -58], k: 1.5, amp: 10, w: 0.007, ph: 0.6 },
-  { kind: "stratus", p: [12, 8.6, -62], k: 1.9, amp: 12, w: 0.006, ph: 2.4 },
-  { kind: "stratus", p: [32, 10.5, -56], k: 1.2, amp: 8, w: 0.009, ph: 5.0 },
-  { kind: "stratus", p: [-34, 11, -52], k: 1.3, amp: 9, w: 0.008, ph: 3.7 },
-  // low clouds sitting on the far horizon: they stay in frame on the final
-  // Works view, which looks down and shows only a strip of sky
-  { kind: "cumulus", p: [-12, 3.2, -66], k: 1.3, amp: 5, w: 0.012, ph: 2.0 },
-  { kind: "cumulus", p: [10, 2.8, -70], k: 1.5, amp: 5, w: 0.01, ph: 4.0 },
-  { kind: "stratus", p: [-1, 2.2, -74], k: 1.6, amp: 6, w: 0.008, ph: 1.0 },
-];
-// Each cloud's puffs are merged into one shape per colour (built once and
-// shared by every cloud of its kind), so the sky costs about 17 draw calls
-// instead of about 90.
-function puffShape(parts: { r: number; at: V3; scale: V3; cut?: boolean; seg: [number, number] }[]) {
-  const geos = parts.map(({ r, at, scale, cut, seg }) => {
-    const g = cut
-      ? new THREE.SphereGeometry(r, seg[0], seg[1], 0, Math.PI * 2, 0, Math.PI * 0.55)
-      : new THREE.SphereGeometry(r, seg[0], seg[1]);
-    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion(), new THREE.Vector3(...scale)));
-    return g;
-  });
-  const out = mergeGeometries(geos)!;
-  geos.forEach((g) => g.dispose());
-  return out;
+// B7: Moebius painted sky — one custom shader on the sky dome replaces the
+// gradient canvas and all 17 3D cloud meshes (18 draws → 1 draw, zero sun disc).
+// Hard-edged gouache colour bands, long sweeping cirrus brushstrokes, and flat
+// inked cumulus/stratus cloud shapes with crisp lilac undersides.
+const SKY_VERT = /* glsl */ `
+varying vec3 vDir;
+void main() {
+  vDir = normalize( position );
+  gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
 }
-const cloudShapes = () => ({
-  // bottom puffs are cut level (Moebius cumulus sit on a flat base), with a
-  // thin lilac underside
-  top: puffShape(
-    CUMULUS_PUFFS.map(([cx, cy, cz, r]) => ({ r, at: [cx, cy, cz] as V3, scale: [1, 0.62, 0.8] as V3, cut: cy <= 0, seg: (cy <= 0 ? [20, 10] : [20, 14]) as [number, number] })),
-  ),
-  base: puffShape(
-    CUMULUS_PUFFS.filter(([, cy]) => cy <= 0).map(([cx, cy, cz, r]) => ({ r, at: [cx, cy - r * 0.1, cz] as V3, scale: [1, 0.09, 0.8] as V3, seg: [20, 8] as [number, number] })),
-  ),
-  streak: puffShape(
-    STRATUS_STREAKS.map(([cx, cy, cz, r]) => ({ r: 1, at: [cx, cy, cz] as V3, scale: [5 * r, 0.32 * r, 1.4 * r] as V3, seg: [24, 10] as [number, number] })),
-  ),
-});
-export function Clouds() {
-  const ref = useRef<THREE.Group>(null);
-  const mats = useMemo(
-    () => ({
-      top: cloudMat("#fffbf0", 0.98),
-      base: cloudMat("#b4b4df", 0.98),
-      streak: cloudMat("#f7f4eb", 0.56),
-    }),
-    [],
-  );
-  const shapes = useMemo(cloudShapes, []);
-  useFrame((st) => {
-    const t = st.clock.elapsedTime;
-    ref.current?.children.forEach((c, i) => {
-      const s = CLOUDS[i];
-      c.position.x = s.p[0] + Math.sin(t * s.w * Math.PI * 2 + s.ph) * s.amp;
-    });
-  });
-  return (
-    <group ref={ref} userData={{ dynamic: true }}>
-      {CLOUDS.map((c, i) => (
-        <group key={i} position={c.p} scale={c.k}>
-          {c.kind === "cumulus" ? (
-            <>
-              <mesh geometry={shapes.top} material={mats.top} />
-              <mesh geometry={shapes.base} material={mats.base} />
-            </>
-          ) : (
-            <mesh geometry={shapes.streak} material={mats.streak} />
-          )}
-        </group>
-      ))}
-    </group>
+`;
+
+const SKY_FRAG = /* glsl */ `
+uniform float uTime;
+varying vec3 vDir;
+
+const float PI = 3.14159265;
+const float TAU = 6.28318530;
+
+vec3 toLin( vec3 s ) { return pow( s, vec3( 2.2 ) ); }
+
+float hash1( float p ) { return fract( sin( p * 127.1 ) * 43758.5453 ); }
+float noise1( float x ) {
+  float i = floor( x );
+  float f = fract( x );
+  f = f * f * ( 3.0 - 2.0 * f );
+  return mix( hash1( i ), hash1( i + 1.0 ), f );
+}
+float hash2( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float noise2( vec2 p ) {
+  vec2 i = floor( p );
+  vec2 f = fract( p );
+  f = f * f * ( 3.0 - 2.0 * f );
+  return mix(
+    mix( hash2( i ), hash2( i + vec2( 1.0, 0.0 ) ), f.x ),
+    mix( hash2( i + vec2( 0.0, 1.0 ) ), hash2( i + vec2( 1.0, 1.0 ) ), f.x ),
+    f.y
   );
 }
 
-// Miami sunset: a big gradient sphere behind everything, with a low sun.
+// Signed distance to a flat-bottomed Moebius cumulus cloud in normalized
+// cloud space p = ( (az - cx) / sx, (y - cy) / sy ). Negative = inside.
+float cumulusSdf( vec2 p, float seed ) {
+  float k1 = 0.85 + 0.3 * hash1( seed + 1.0 );
+  float k2 = 0.85 + 0.3 * hash1( seed + 2.0 );
+  // five overlapping rounded puffs on a flat horizontal shelf (y = 0)
+  float d = length( ( p - vec2( 0.0, 0.32 ) ) / vec2( 0.42, 0.52 * k1 ) ) - 1.0;
+  d = min( d, length( ( p - vec2( -0.46, 0.16 ) ) / vec2( 0.34, 0.36 * k2 ) ) - 1.0 );
+  d = min( d, length( ( p - vec2(  0.48, 0.18 ) ) / vec2( 0.36, 0.38 ) ) - 1.0 );
+  d = min( d, length( ( p - vec2( -0.82, 0.04 ) ) / vec2( 0.26, 0.22 ) ) - 1.0 );
+  d = min( d, length( ( p - vec2(  0.84, 0.05 ) ) / vec2( 0.25, 0.21 ) ) - 1.0 );
+  // flat Moebius base cut cleanly at p.y = 0
+  return max( d, -p.y * 2.4 );
+}
+
+// Signed distance to a long flat stratus cloud ribbon.
+float stratusSdf( vec2 p ) {
+  float d = length( ( p - vec2( 0.0, 0.18 ) ) / vec2( 0.95, 0.28 ) ) - 1.0;
+  d = min( d, length( ( p - vec2( 0.55, 0.22 ) ) / vec2( 0.60, 0.22 ) ) - 1.0 );
+  d = min( d, length( ( p - vec2( -0.60, 0.14 ) ) / vec2( 0.55, 0.18 ) ) - 1.0 );
+  return max( d, -p.y * 3.5 );
+}
+
+// Wrap angular difference cleanly around [-PI, PI] (no sky seam).
+float wrapAz( float a ) { return mod( a + PI, TAU ) - PI; }
+
+void main() {
+  vec3 dir = normalize( vDir );
+  float y = dir.y;
+  float az = atan( dir.x, -dir.z );
+
+  // Subtle hand-painted waviness on the sky band edges
+  float w = ( noise1( az * 4.5 + 1.2 ) - 0.5 ) * 0.012 + ( noise1( az * 11.0 + 4.7 ) - 0.5 ) * 0.005;
+  float yb = y + w;
+  float fw = max( fwidth( y ) * 1.5, 0.0025 );
+
+  // Hard-edged gouache colour bands (blue-leaning Miami palette, no sun disc)
+  vec3 cGround = toLin( vec3( 1.00, 0.91, 0.80 ) ); // warm cream-apricot below horizon
+  vec3 cHoriz  = toLin( vec3( 0.85, 0.94, 0.92 ) ); // mint-mist horizon wash
+  vec3 cLow    = toLin( vec3( 0.74, 0.90, 0.96 ) ); // airy pastel aqua-blue
+  vec3 cMid    = toLin( vec3( 0.53, 0.80, 0.96 ) ); // Miami sky blue
+  vec3 cHigh   = toLin( vec3( 0.34, 0.66, 0.92 ) ); // bright cerulean
+  vec3 cZenith = toLin( vec3( 0.22, 0.51, 0.84 ) ); // deep cobalt zenith
+
+  vec3 col = cGround;
+  col = mix( col, cHoriz,  smoothstep( -0.015 - fw, -0.015 + fw, yb ) );
+  col = mix( col, cLow,    smoothstep(  0.045 - fw,  0.045 + fw, yb ) );
+  col = mix( col, cMid,    smoothstep(  0.140 - fw,  0.140 + fw, yb ) );
+  col = mix( col, cHigh,   smoothstep(  0.270 - fw,  0.270 + fw, yb ) );
+  col = mix( col, cZenith, smoothstep(  0.440 - fw,  0.440 + fw, yb ) );
+
+  // Long sweeping cirrus brushstrokes across the mid-upper sky
+  float drift = uTime * 0.0045;
+  vec2 cUv = vec2( az * 1.1 - drift, y * 30.0 );
+  float warp = ( noise2( vec2( az * 2.2 - drift * 0.7, y * 10.0 ) ) - 0.5 ) * 1.3;
+  float nA = noise2( vec2( cUv.x + warp * 0.4, cUv.y + warp ) );
+  float nB = noise2( vec2( az * 2.6 - drift * 1.3, y * 46.0 + 3.1 ) );
+  float cirrusBand = smoothstep( 0.07, 0.15, y ) * ( 1.0 - smoothstep( 0.36, 0.50, y ) );
+  float cirrus = smoothstep( 0.63, 0.69, nA * 0.65 + nB * 0.35 ) * cirrusBand;
+  col = mix( col, toLin( vec3( 0.97, 0.97, 0.94 ) ), cirrus * 0.44 );
+
+  // Flat inked Moebius clouds (cumulus + low stratus ribbons)
+  vec3 cTop  = toLin( vec3( 1.00, 0.98, 0.93 ) ); // warm gouache cream
+  vec3 cBase = toLin( vec3( 0.74, 0.73, 0.89 ) ); // cool lilac underside
+  vec3 cInk  = toLin( vec3( 0.24, 0.19, 0.36 ) ); // plum ink outline
+
+  // Low stratus ribbons first (behind cumulus, also visible on the Works stop)
+  // Avoid fwidth() inside branches so mobile GPU quads never show a box seam.
+  for ( int i = 0; i < 4; i++ ) {
+    float cx = ( i == 0 ? 0.02 : i == 1 ? 0.58 : i == 2 ? -0.45 : 1.15 ) + sin( uTime * 0.025 + float( i ) * 1.7 ) * 0.08;
+    float cy = ( i == 0 ? 0.042 : i == 1 ? 0.095 : i == 2 ? 0.115 : 0.078 );
+    vec2 sc = ( i == 0 ? vec2( 0.28, 0.032 ) : i == 1 ? vec2( 0.25, 0.030 ) : i == 2 ? vec2( 0.24, 0.028 ) : vec2( 0.26, 0.030 ) );
+    vec2 p = vec2( wrapAz( az - cx ) / sc.x, ( y - cy ) / sc.y );
+    if ( abs( p.x ) < 1.8 && p.y > -0.2 && p.y < 1.0 ) {
+      float d = stratusSdf( p );
+      float e = 0.032;
+      float fill = 1.0 - smoothstep( -e, e, d );
+      float edge = smoothstep( -e * 2.2, -e * 0.3, d ) * ( 1.0 - smoothstep( 0.0, e * 1.4, d ) );
+      vec3 scCol = mix( cBase, cTop, smoothstep( 0.09, 0.13, p.y ) );
+      col = mix( col, scCol, fill * 0.72 );
+      col = mix( col, cInk, edge * 0.30 );
+    }
+  }
+
+  // Iconic flat-bottomed Moebius cumulus clouds with crisp plum outlines
+  for ( int i = 0; i < 7; i++ ) {
+    float cx = ( i == 0 ? 0.18 : i == 1 ? 0.66 : i == 2 ? 1.10 : i == 3 ? -0.34 : i == 4 ? 0.36 : i == 5 ? -0.88 : 1.78 )
+             + sin( uTime * ( 0.02 + float( i ) * 0.003 ) + float( i ) * 1.3 ) * 0.07;
+    float cy = ( i == 0 ? 0.205 : i == 1 ? 0.145 : i == 2 ? 0.245 : i == 3 ? 0.175 : i == 4 ? 0.062 : i == 5 ? 0.21 : 0.18 );
+    vec2 sc = ( i == 0 ? vec2( 0.20, 0.072 ) : i == 1 ? vec2( 0.16, 0.056 ) : i == 2 ? vec2( 0.22, 0.076 )
+              : i == 3 ? vec2( 0.19, 0.066 ) : i == 4 ? vec2( 0.14, 0.044 ) : i == 5 ? vec2( 0.21, 0.068 ) : vec2( 0.18, 0.062 ) );
+    vec2 p = vec2( wrapAz( az - cx ) / sc.x, ( y - cy ) / sc.y );
+    if ( abs( p.x ) < 1.35 && p.y > -0.15 && p.y < 1.25 ) {
+      float d = cumulusSdf( p, float( i ) * 3.7 );
+      float e = 0.024;
+      float fill = 1.0 - smoothstep( -e, e, d );
+      // crisp two-tone gouache: lilac belly along the flat bottom, cream domes above
+      float bellyCut = 0.15 + 0.04 * sin( p.x * 5.0 + float( i ) );
+      float isTop = smoothstep( bellyCut - 0.025, bellyCut + 0.025, p.y );
+      vec3 clCol = mix( cBase, cTop, isTop );
+      // delicate plum ink contour around the silhouette and along the belly seam
+      float outline = smoothstep( -e * 2.4, -e * 0.4, d ) * ( 1.0 - smoothstep( 0.0, e * 1.2, d ) );
+      float seam = ( 1.0 - smoothstep( 0.0, 0.028, abs( p.y - bellyCut ) ) ) * fill * 0.35;
+      col = mix( col, clCol, fill );
+      col = mix( col, cInk, clamp( outline * 0.62 + seam * 0.45, 0.0, 0.65 ) );
+    }
+  }
+
+  gl_FragColor = vec4( col, 1.0 );
+  #include <colorspace_fragment>
+}
+`;
+
 export function SunsetSky() {
-  const tex = useMemo(
+  const mat = useMemo(
     () =>
-      canvasTexture(16, 512, (g) => {
-        const grad = g.createLinearGradient(0, 0, 0, 512);
-        grad.addColorStop(0, "#1f5fbf");
-        grad.addColorStop(0.28, "#3f8fe8");
-        grad.addColorStop(0.42, "#7cc6ff");
-        grad.addColorStop(0.5, "#d6e4f8");
-        grad.addColorStop(0.535, "#ffd9c2");
-        grad.addColorStop(0.56, "#ffe8cf");
-        grad.addColorStop(1, "#ffe8cf");
-        g.fillStyle = grad;
-        g.fillRect(0, 0, 16, 512);
-        // two soft-edged gouache wash bands above the horizon: cream, then turquoise
-        const band = (y0: number, y1: number, rgb: string, a: number) => {
-          const b = g.createLinearGradient(0, y0, 0, y1);
-          b.addColorStop(0, `rgba(${rgb},0)`);
-          b.addColorStop(0.5, `rgba(${rgb},${a})`);
-          b.addColorStop(1, `rgba(${rgb},0)`);
-          g.fillStyle = b;
-          g.fillRect(0, y0, 16, y1 - y0);
-        };
-        band(218, 244, "255,244,218", 0.32);
-        band(158, 190, "98,210,218", 0.28);
+      new THREE.ShaderMaterial({
+        vertexShader: SKY_VERT,
+        fragmentShader: SKY_FRAG,
+        uniforms: { uTime: { value: 0 } },
+        side: THREE.BackSide,
+        fog: false,
       }),
     [],
   );
+  useFrame((st) => {
+    mat.uniforms.uTime.value = st.clock.elapsedTime;
+  });
   return (
-    <>
-      <mesh scale={90}>
-        <sphereGeometry args={[1, 32, 16]} />
-        <meshBasicMaterial
-          map={tex}
-          side={THREE.BackSide}
-          fog={false}
-          toneMapped={false}
-        />
-      </mesh>
-      <Clouds />
-    </>
+    <mesh scale={90} material={mat}>
+      <sphereGeometry args={[1, 32, 16]} />
+    </mesh>
   );
 }
