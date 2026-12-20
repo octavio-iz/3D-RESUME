@@ -160,7 +160,9 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
       const S = modelPos(rig, arm, tmp.S);
       // hands flat on the counter ledge, or up by the face for the shaka
       const rest = V(sd * 0.21, REST_Y, 0.25);
-      const shaka = S.clone().add(V(sd * 0.14, 0.15, 0.3)); // a little out from the head, so the forearm stands upright
+      // wrist at shoulder height in front of him: the forearm slopes up from an
+      // outward, lower elbow, which puts the thumb above the pinky (Ocee's ask)
+      const shaka = S.clone().add(V(sd * 0.02, 0.02, 0.32));
       const T = tmp.T.lerpVectors(rest, shaka, up);
       const pole = tmp.P.lerpVectors(V(sd, -0.25, -0.7), V(sd, -1, 0.1), up);
       const E = midJoint(S, T, geo.upper, geo.fore, pole);
