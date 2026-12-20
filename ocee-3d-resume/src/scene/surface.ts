@@ -340,17 +340,28 @@ const FRAG_TOON = /* glsl */ `
     }
   }
   #endif
-  #ifndef SURF_LITE
-  if ( surfK != 12 ) {
+  // B6: visible two-direction pen cross-hatching in shade (desktop and phones):
+  // fine parallel nib strokes in shade, asymmetric cross-hatch only in deepest shade.
+  if ( surfK != 12 && surfK != 11 ) {
     float camD = length( cameraPosition - vSWPos );
-    float hp = ( vSWPos.x + vSWPos.y * 0.6 - vSWPos.z ) * 16.0;
-    float hw = fwidth( hp );
-    float hv = abs( fract( hp ) - 0.5 ) * 2.0; // 1 on a hatch line, 0 between
-    float hl = smoothstep( 0.8 - hw, 0.8 + hw, hv );
-    float hatch = ( 1.0 - smoothstep( 0.03, 0.14, lum ) ) * ( 1.0 - smoothstep( 6.0, 14.0, camD ) ) * ( 1.0 - smoothstep( 0.3, 0.6, hw ) );
-    reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, reflectedLight.indirectDiffuse * vec3( 0.55, 0.5, 0.7 ), hl * hatch * 0.18 );
+    float hFade = 1.0 - smoothstep( 9.0, 20.0, camD );
+    if ( hFade > 0.01 ) {
+      float hp1 = ( vSWPos.x * 0.9 + vSWPos.y * 0.65 - vSWPos.z * 0.8 ) * 22.0;
+      float hw1 = fwidth( hp1 );
+      float hl1 = smoothstep( 0.84 - hw1, 0.84 + hw1, abs( fract( hp1 ) - 0.5 ) * 2.0 ) * ( 1.0 - smoothstep( 0.35, 0.72, hw1 ) );
+      float hp2 = ( vSWPos.x * 0.55 - vSWPos.y * 1.05 + vSWPos.z * 0.75 ) * 22.0;
+      float hw2 = fwidth( hp2 );
+      float hl2 = smoothstep( 0.86 - hw2, 0.86 + hw2, abs( fract( hp2 ) - 0.5 ) * 2.0 ) * ( 1.0 - smoothstep( 0.35, 0.72, hw2 ) );
+      // subtle hand-inked pressure variation so lines don't feel machine-ruled
+      float press = 0.75 + 0.25 * sin( vSWPos.x * 7.0 + vSWPos.y * 5.0 + vSWPos.z * 6.0 );
+      float indLum = dot( reflectedLight.indirectDiffuse, lw );
+      float shade1 = 1.0 - smoothstep( 0.04, 0.16, lum );
+      float shade2 = ( 1.0 - smoothstep( 0.0, 0.045, lum ) ) * ( 1.0 - smoothstep( 0.06, 0.24, indLum ) );
+      float darkBoost = 1.0 + ( 1.0 - smoothstep( 0.03, 0.22, indLum ) ) * 0.5;
+      float inkMask = clamp( max( hl1 * shade1 * 0.26, hl2 * shade2 * 0.38 ) * darkBoost * press * hFade, 0.0, 0.48 );
+      reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, vec3( 0.03, 0.02, 0.065 ), inkMask );
+    }
   }
-  #endif
 }
 `;
 
