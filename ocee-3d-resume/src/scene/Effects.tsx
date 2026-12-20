@@ -41,6 +41,9 @@ export default function Effects() {
         intensity={2.4}
         luminanceInfluence={0.65}
         depthAwareUpsampling
+        // computed at half resolution and upsampled along depth edges: about
+        // a quarter of the cost, and the soft contact shading looks the same
+        resolutionScale={0.5}
         bias={0.04}
         worldDistanceThreshold={30}
         worldDistanceFalloff={8}

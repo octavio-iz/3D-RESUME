@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
+import { useEffect, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
 import Scene from "./Scene";
@@ -19,8 +19,9 @@ export default function SceneCanvas({ onReady }: { onReady: () => void }) {
       eventPrefix="client"
       shadows="soft"
       // phones draw at most 30 frames a second (see PhoneClock), which
-      // leaves the main thread free for touch and scrolling
-      frameloop={LITE ? "demand" : "always"}
+      // leaves the main thread free for touch and scrolling; desktop runs at
+      // full rate while things move and rests at half rate (DesktopClock)
+      frameloop="demand"
       dpr={dpr}
       gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.94, antialias: LITE }}
       // near/far kept tight (sky dome is 90 m) so the depth buffer has the
@@ -40,12 +41,56 @@ export default function SceneCanvas({ onReady }: { onReady: () => void }) {
     >
       {/* any device that can't hold the frame rate drops to 1x pixels */}
       <PerformanceMonitor onDecline={() => setDpr(1)} />
-      {LITE && <PhoneClock />}
+      {LITE ? <PhoneClock /> : <DesktopClock />}
       <Scene lite={LITE} />
       {/* shows the scene once every shader is compiled (or after 4 s) */}
       <WarmUp onDone={onReady} lite={LITE} />
     </Canvas>
   );
+}
+
+// Desktop: every display frame while the visitor scrolls or moves the mouse (and on the kiosk
+// and Works stops, where the shaka and the 2CV play), but once the page has
+// been still for 2 s elsewhere, every other frame. The ambient motion (palms,
+// water, clouds) still reads smoothly at that rate, and the GPU does half
+// the work, so the fans and battery get a rest.
+function DesktopClock() {
+  const { invalidate } = useThree();
+  const busy = useRef(true);
+  // while busy, each frame asks for the next one: full display rate
+  useFrame(() => {
+    if (busy.current) invalidate();
+  });
+  useEffect(() => {
+    let raf = 0;
+    let movedAt = performance.now();
+    const moved = () => {
+      movedAt = performance.now();
+      if (!busy.current) {
+        busy.current = true;
+        invalidate();
+      }
+    };
+    const offScroll = onScrollMove(moved);
+    // the camera follows the mouse a little, so pointer moves count as motion
+    window.addEventListener("pointermove", moved, { passive: true });
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      if (document.hidden) return;
+      busy.current = t - movedAt < 2000 || scrollState.activeIndex === 1 || scrollState.activeIndex === 6;
+      // at rest, asking from outside the render loop on every display frame
+      // lands a render every other frame: half rate
+      if (!busy.current) invalidate();
+    };
+    raf = requestAnimationFrame(tick);
+    invalidate();
+    return () => {
+      offScroll();
+      window.removeEventListener("pointermove", moved);
+      cancelAnimationFrame(raf);
+    };
+  }, [invalidate]);
+  return null;
 }
 
 // Phones: a frame every ~33 ms instead of every vsync, and the sun's shadow
