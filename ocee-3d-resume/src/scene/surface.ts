@@ -137,7 +137,7 @@ float surfCastSh;
 float surfBumpFor( int k ) {
   #ifdef SURF_ATTR
   // same strengths as BUMP in surface.ts
-  float b = k == 1 ? 0.25 : k == 2 ? 0.75 : k == 3 ? 0.9 : k == 4 ? 0.7 : k == 5 ? 0.5 : k == 6 ? 0.6 : k == 7 ? 0.5 : k == 8 ? 0.2 : k == 9 ? 0.5 : k == 10 ? 0.5 : k == 11 ? 0.15 : k == 12 ? 0.35 : 0.0;
+  float b = k == 1 ? 0.25 : k == 2 ? 0.75 : k == 3 ? 0.9 : k == 4 ? 0.7 : k == 5 ? 0.5 : k == 6 ? 0.6 : k == 7 ? 0.5 : k == 8 ? 0.2 : k == 9 ? 0.1 : k == 10 ? 0.5 : k == 11 ? 0.15 : k == 12 ? 0.35 : 0.0;
   return b * uSurfBump;
   #else
   return uSurfBump;
@@ -250,10 +250,11 @@ surfK = uSurfKind;
     surfH = b * 0.3;
     surfRough = 0.75 + b * 0.35 + ( m.g - 0.5 ) * 0.4;
   } else if ( surfK == 9 ) {
-    vec4 n = tri( 6.0 );
-    tone = 0.88 + n.g * 0.24 + ( n.r - 0.5 ) * 0.1;
-    surfH = n.r * 0.8;
-    surfRough = 0.9;
+    // B10: clean flat gouache foliage masses without blotchy per-leaf noise
+    vec4 n = tri( 4.0 );
+    tone = 0.96 + n.g * 0.08;
+    surfH = n.r * 0.15;
+    surfRough = 0.95;
   } else if ( surfK == 10 ) {
     vec4 n = tri( 14.0 );
     tone = 0.95 + n.r * 0.1;
@@ -282,8 +283,9 @@ surfK = uSurfKind;
   vec3 vDir = normalize( cameraPosition - vSWPos );
   float fresnel = 1.0 - max( dot( normalize( vSWNrm ), vDir ), 0.0 );
   bool isPerson = surfK == 10 || surfK == 11 || surfK == 13;
-  float rimW = isPerson ? 0.56 : 0.34;
-  float ink = smoothstep( isPerson ? 0.62 : 0.68, 0.90, fresnel ) * rimW * ( 1.0 - smoothstep( 0.65, 0.9, abs( vSWNrm.y ) ) );
+  bool isLeaf = surfK == 9;
+  float rimW = isPerson ? 0.56 : isLeaf ? 0.54 : 0.34;
+  float ink = smoothstep( isPerson || isLeaf ? 0.62 : 0.68, 0.90, fresnel ) * rimW * ( 1.0 - smoothstep( 0.65, 0.9, abs( vSWNrm.y ) ) );
   diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.03, 0.02, 0.065 ), ink );
 }
 `;
@@ -437,7 +439,7 @@ const BUMP: Record<Surface, number> = {
   sand: 0.6,
   wood: 0.5,
   metal: 0.2,
-  leaf: 0.5,
+  leaf: 0.1,
   fabric: 0.5,
   skin: 0.15,
   water: 0.35,

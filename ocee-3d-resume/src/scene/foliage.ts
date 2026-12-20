@@ -13,7 +13,8 @@ function makeCanvas(w: number, h: number, draw: (g: CanvasRenderingContext2D) =>
   return t;
 }
 
-// One pointed leaf from (0,0) to (len,0), with a midrib and a soft gradient.
+// One pointed leaf from (0,0) to (len,0), painted as a flat gouache shape
+// with a crisp plum-inked outer edge and a clean midrib (B10).
 function leaf(
   g: CanvasRenderingContext2D,
   x: number,
@@ -26,23 +27,25 @@ function leaf(
   g.save();
   g.translate(x, y);
   g.rotate(ang);
-  const grad = g.createLinearGradient(0, -wid, 0, wid);
-  const a = Math.round(255 * shade);
-  const b = Math.round(205 * shade);
-  grad.addColorStop(0, `rgb(${b},${b},${b})`);
-  grad.addColorStop(0.5, `rgb(${a},${a},${a})`);
-  grad.addColorStop(1, `rgb(${Math.round(b * 0.85)},${Math.round(b * 0.85)},${Math.round(b * 0.85)})`);
-  g.fillStyle = grad;
+  const v = Math.round(248 * shade);
+  g.fillStyle = `rgb(${v},${v},${v})`;
   g.beginPath();
   g.moveTo(0, 0);
   g.bezierCurveTo(len * 0.25, -wid, len * 0.7, -wid * 0.9, len, 0);
   g.bezierCurveTo(len * 0.7, wid * 0.9, len * 0.25, wid, 0, 0);
+  g.closePath();
   g.fill();
-  g.strokeStyle = `rgba(90,90,90,0.55)`;
-  g.lineWidth = Math.max(1, wid * 0.08);
+  // plum ink outer contour so foliage clusters read as inked graphic shapes
+  g.strokeStyle = "rgba(42, 29, 64, 0.85)";
+  g.lineWidth = Math.max(1.8, wid * 0.16);
+  g.lineJoin = "round";
+  g.stroke();
+  // delicate midrib
+  g.strokeStyle = "rgba(42, 29, 64, 0.35)";
+  g.lineWidth = Math.max(1, wid * 0.07);
   g.beginPath();
   g.moveTo(0, 0);
-  g.lineTo(len * 0.95, 0);
+  g.lineTo(len * 0.88, 0);
   g.stroke();
   g.restore();
 }
@@ -118,15 +121,24 @@ export const sharedLeafCardMaterial = () => (cardMat ??= leafCardMaterial());
 
 export const leafCardGeometry = (() => {
   const g = new THREE.PlaneGeometry(1, 1);
-  // bend the card a little so it doesn't read as a flat sticker
+  // slight curve for silhouette volume, but keep vertex normals pointing
+  // uniformly outward (+z) so each card inherits its crown-shell normal
+  // cleanly instead of creating speckled per-card shading (B10).
   const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setZ(i, -0.12 * p.getX(i) * p.getX(i) * 4);
-  g.computeVertexNormals();
+  const n = g.attributes.normal;
+  for (let i = 0; i < p.count; i++) {
+    p.setZ(i, -0.09 * p.getX(i) * p.getX(i) * 4);
+    n.setXYZ(i, 0, 0, 1);
+  }
   return g;
 })();
 
 // Leaf cards scattered over the shell of each canopy sphere.
+// Cards align smoothly with the overall crown's outward normal (B10) and step
+// into 2-3 clean value masses (sunlit top, mid band, deep underside) so trees
+// and shrubs shade like Moebius gouache shapes rather than noisy leaves.
 const tmpN = new THREE.Vector3();
+const tmpCrown = new THREE.Vector3();
 const tmpQ = new THREE.Quaternion();
 const tmpQ2 = new THREE.Quaternion();
 const up = new THREE.Vector3(0, 0, 1);
@@ -141,8 +153,15 @@ export function cardsForSpheres(
   const out: { p: [number, number, number]; q: THREE.Quaternion; s: number; c: string }[] = [];
   const base = new THREE.Color(color);
   const dk = new THREE.Color(dark);
+  const hi = base.clone().lerp(new THREE.Color("#e8f4b4"), 0.18);
   const c = new THREE.Color();
-  for (const [x, y, z, r, isDark] of spheres) {
+  // crown centroid so normals wrap the whole canopy as one cohesive mass
+  let cx = 0, cy = 0, cz = 0;
+  for (const [x, y, z] of spheres) { cx += x; cy += y; cz += z; }
+  const invLen = spheres.length ? 1 / spheres.length : 1;
+  cx *= invLen; cy *= invLen; cz *= invLen;
+
+  for (const [x, y, z, r] of spheres) {
     const n = Math.round(Math.min(110, Math.max(16, r * r * 200)) * density);
     const size = Math.min(0.75, Math.max(0.15, r * 1.05));
     for (let i = 0; i < n; i++) {
@@ -151,18 +170,31 @@ export function cardsForSpheres(
       const th = rnd() * Math.PI * 2;
       const s = Math.sqrt(Math.max(0, 1 - Math.min(1, u * u)));
       tmpN.set(s * Math.cos(th), Math.min(1, u), s * Math.sin(th)).normalize();
-      tmpN.x += (rnd() - 0.5) * 1.2; tmpN.y += (rnd() - 0.5) * 1.2; tmpN.z += (rnd() - 0.5) * 1.2;
+      const d = r * (0.58 + rnd() * 0.44);
+      const px = x + tmpN.x * d;
+      const py = y + tmpN.y * d;
+      const pz = z + tmpN.z * d;
+      // blend sphere normal with whole-crown outward normal so the canopy
+      // shades in 2-3 clean coherent masses rather than choppy per-card facets
+      tmpCrown.set(px - cx, py - cy + r * 0.25, pz - cz);
+      if (tmpCrown.lengthSq() > 1e-4) tmpCrown.normalize();
+      else tmpCrown.copy(tmpN);
+      tmpN.lerp(tmpCrown, 0.72);
+      tmpN.x += (rnd() - 0.5) * 0.18;
+      tmpN.y += (rnd() - 0.5) * 0.18;
+      tmpN.z += (rnd() - 0.5) * 0.18;
       tmpN.normalize();
-      const d = r * (0.55 + rnd() * 0.5);
       tmpQ.setFromUnitVectors(up, tmpN);
       tmpQ2.setFromAxisAngle(up, rnd() * Math.PI * 2);
       const q = tmpQ.clone().multiply(tmpQ2);
-      c.copy(isDark ? dk : base).lerp(dk, rnd() * 0.45);
-      c.offsetHSL((rnd() - 0.5) * 0.03, 0, (rnd() - 0.5) * 0.08);
+      // 3 crisp tone masses by crown elevation: sunlit crown top, mid foliage, shaded belly
+      if (tmpCrown.y > 0.32) c.copy(hi);
+      else if (tmpCrown.y > -0.18) c.copy(base);
+      else c.copy(dk);
       out.push({
-        p: [x + tmpN.x * d, y + tmpN.y * d, z + tmpN.z * d],
+        p: [px, py, pz],
         q,
-        s: size * (0.8 + rnd() * 0.4),
+        s: size * (0.82 + rnd() * 0.36),
         c: "#" + c.getHexString(),
       });
     }

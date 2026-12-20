@@ -825,6 +825,15 @@ export const frondGeometry = (() => {
     pos.setXYZ(i, x, y, z);
   }
   g.computeVertexNormals();
+  // B10: soften the V-fold normals upward so each palm frond shades as 2 clean
+  // flat tone masses (lit upper arch, shaded drooping tip) instead of sharp creases.
+  const nrm = g.attributes.normal;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < nrm.count; i++) {
+    const t = pos.getX(i) / 2.4;
+    v.set(t * 0.45, 1.0 - t * 0.35, nrm.getZ(i) * 0.25).normalize();
+    nrm.setXYZ(i, v.x, v.y, v.z);
+  }
   return g;
 })();
 

@@ -46,39 +46,40 @@ function textures() {
     }
   });
   const petal = canvasTexture(64, 256, (g) => {
-    const grd = g.createLinearGradient(0, 256, 0, 0);
-    grd.addColorStop(0, "#e89a0c");
-    grd.addColorStop(0.35, "#ffc51a");
-    grd.addColorStop(1, "#ffd84a");
-    g.fillStyle = grd;
+    // flat Moebius gold fill with a crisp plum-ink border (B10)
+    g.fillStyle = "#ffd04a";
     g.fillRect(0, 0, 64, 256);
-    g.strokeStyle = "rgba(190,120,0,0.35)";
-    for (let x = 8; x < 64; x += 8) {
-      g.beginPath();
-      g.moveTo(32, 256);
-      g.quadraticCurveTo(x, 128, x, 0);
-      g.stroke();
-    }
+    g.fillStyle = "#f2a422";
+    g.fillRect(0, 175, 64, 81);
+    g.strokeStyle = "rgba(42, 29, 64, 0.72)";
+    g.lineWidth = 4;
+    g.strokeRect(2, 2, 60, 252);
   });
   const leaf = canvasTexture(128, 128, (g) => {
-    g.fillStyle = "#3f7d2c";
+    // flat gouache green with clean plum-inked veins and border (B10)
+    g.fillStyle = "#3f9c54";
     g.fillRect(0, 0, 128, 128);
-    g.strokeStyle = "rgba(170,210,120,0.55)";
-    g.lineWidth = 2;
+    g.strokeStyle = "rgba(42, 29, 64, 0.75)";
+    g.lineWidth = 6;
+    g.strokeRect(3, 3, 122, 122);
+    g.strokeStyle = "rgba(42, 29, 64, 0.45)";
+    g.lineWidth = 2.5;
     g.beginPath();
     g.moveTo(64, 128);
     g.lineTo(64, 0);
     g.stroke();
-    g.lineWidth = 1;
-    for (let y = 110; y > 10; y -= 14) {
+    g.lineWidth = 1.5;
+    for (let y = 108; y > 14; y -= 18) {
       g.beginPath();
       g.moveTo(64, y);
-      g.quadraticCurveTo(40, y - 10, 10, y - 24);
+      g.quadraticCurveTo(40, y - 10, 12, y - 22);
       g.moveTo(64, y);
-      g.quadraticCurveTo(88, y - 10, 118, y - 24);
+      g.quadraticCurveTo(88, y - 10, 116, y - 22);
       g.stroke();
     }
   });
+  leaf.userData.surface = "leaf";
+  petal.userData.surface = "leaf";
   _tex = { disc, petal, leaf };
   return _tex;
 }
