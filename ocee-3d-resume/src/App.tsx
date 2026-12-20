@@ -85,7 +85,6 @@ export default function App() {
             <p className="eyebrow">{profile.location}</p>
             <h1>{profile.name}</h1>
             <p className="lead">{profile.title}</p>
-            <p className="tagline">{profile.tagline}</p>
             <p className="hint">{profile.hint} ↓</p>
           </section>
 

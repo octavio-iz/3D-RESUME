@@ -25,9 +25,7 @@ export type Copy = {
   profile: {
     name: string;
     title: string;
-    // one line on what you do, under your title (fix 1 of the Dec 20 critique)
-    tagline: string;
-    // the small "scroll" prompt under the tagline
+    // the small "scroll" prompt under the title
     hint: string;
     location: string;
     links: { label: string; href: string }[];
@@ -67,10 +65,7 @@ const en: Copy = {
   profile: {
     name: "Octavio Izaurralde",
     title: "Sustainability Strategist · Brand Founder · Creative Technologist",
-    // DRAFT for Ocee to approve or rewrite: built only from facts already on this site
-    tagline:
-      "I turn climate data, materials and design into things people use: an El Niño climate dashboard, a small-batch lifestyle brand and a system dynamics model.",
-    hint: "Scroll to walk through it in 3D.",
+    hint: "Scroll to walk through my story in 3D.",
     location: "Miami, FL · English / Español",
     resumeHref: "",
     links: [
@@ -186,10 +181,7 @@ const es: Copy = {
   profile: {
     name: "Octavio Izaurralde",
     title: "Estratega en sustentabilidad · Fundador de marca · Tecnólogo creativo",
-    // BORRADOR para que Ocee lo apruebe o reescriba
-    tagline:
-      "Convierto datos climáticos, materiales y diseño en cosas que la gente usa: un tablero climático sobre El Niño, una marca lifestyle de pequeños lotes y un modelo de dinámica de sistemas.",
-    hint: "Deslizá para recorrerlo en 3D.",
+    hint: "Deslizá para recorrer mi historia en 3D.",
     location: "Miami, FL · English / Español",
     resumeHref: "",
     links: [
