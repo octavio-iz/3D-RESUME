@@ -217,7 +217,9 @@ footer a { color: var(--ink); font-weight: 700; }
   .grid .work { padding: 0.7rem 0.95rem; border-radius: 16px; }
   .grid .work h3 { font-size: 1rem; margin-bottom: 0.15rem; }
   .grid .work p { font-size: 0.85rem; line-height: 1.35; margin-bottom: 0.4rem; }
-  .tags span { font-size: 0.75rem; padding: 0.1rem 0.5rem; }
+  /* phones: Works cards are title + two lines only, so they don't cover the scene */
+  .grid .tags { display: none; }
+  .grid .work p { margin-bottom: 0; }
   footer { margin-top: 0.6rem; padding: 0.55rem 1rem; }
   footer p { font-size: 0.75rem; margin: 0.2rem 0 0; }
   .work:hover { transform: none; }
