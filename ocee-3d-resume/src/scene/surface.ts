@@ -131,6 +131,7 @@ varying vec3 vSurfA;
 float surfH;
 float surfRough;
 int surfK;
+float surfCastSh;
 float surfBumpFor( int k ) {
   #ifdef SURF_ATTR
   // same strengths as BUMP in surface.ts
@@ -309,6 +310,36 @@ const FRAG_TOON = /* glsl */ `
   // shadow side reads as a different colour, not just a darker one
   float inShade = 1.0 - smoothstep( 0.05, 0.26, lum );
   reflectedLight.indirectDiffuse *= mix( vec3( 1.03, 1.0, 0.95 ), vec3( 0.8, 0.78, 1.2 ), inShade );
+  // B5: cast shadows become flat pastel lavender with a thin plum ink contour
+  // along their edge (ground, walls, awnings, pergola)
+  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+  if ( receiveShadow && surfK != 12 ) {
+    vec3 sunDirW = normalize( vec3( 4.5, 19.5, 5.5 ) );
+    float sunFace = smoothstep( 0.12, 0.32, dot( normalize( vSWNrm ), sunDirW ) );
+    vec3 sc = vDirectionalShadowCoord[ 0 ].xyz / vDirectionalShadowCoord[ 0 ].w;
+    float inBox = step( 0.01, sc.x ) * step( sc.x, 0.99 ) * step( 0.01, sc.y ) * step( sc.y, 0.99 ) * step( sc.z, 0.999 );
+    if ( sunFace * inBox > 0.01 ) {
+      // reuse the sun shadow already sampled in lights_fragment_begin (zero extra fetches)
+      float castSh = surfCastSh;
+      float shW = fwidth( castSh ) * 1.2 + 0.04;
+      // leave surfaces lit by indoor point lights (kiosco room, studio lamp) warm
+      float unlit = 1.0 - smoothstep( 0.14, 0.32, lum );
+      float inCast = ( 1.0 - smoothstep( 0.46 - shW, 0.46 + shW, castSh ) ) * sunFace * inBox * unlit;
+      // flatten cast shadows into a cool lavender gouache wash instead of dark grey
+      reflectedLight.directDiffuse *= ( 1.0 - inCast * 0.85 );
+      float baseLum = dot( diffuseColor.rgb, lw );
+      vec3 lavShadow = vec3( 0.30, 0.25, 0.56 ) * ( 0.22 + 0.78 * baseLum );
+      reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, lavShadow, inCast * 0.72 );
+      // thin plum ink line along the cast-shadow boundary, fading in the distance
+      float camDSh = length( cameraPosition - vSWPos );
+      float shFade = 1.0 - smoothstep( 15.0, 32.0, camDSh );
+      float shEdge = smoothstep( 0.22, 0.48, castSh ) * ( 1.0 - smoothstep( 0.48, 0.74, castSh ) ) * sunFace * inBox * shFade;
+      float inkMix = shEdge * 0.72;
+      reflectedLight.directDiffuse *= ( 1.0 - inkMix );
+      reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, vec3( 0.025, 0.015, 0.052 ), inkMix );
+    }
+  }
+  #endif
   #ifndef SURF_LITE
   if ( surfK != 12 ) {
     float camD = length( cameraPosition - vSWPos );
@@ -360,6 +391,15 @@ const BUMP: Record<Surface, number> = {
   water: 0.35,
 };
 
+// Capture the sun's cast-shadow factor from Three.js's existing shadow fetch
+// so B5 never calls getShadow() twice (keeps compile time and phone cost low).
+const LIGHTS_BEGIN =
+  "surfCastSh = 1.0;\n" +
+  THREE.ShaderChunk.lights_fragment_begin.replace(
+    "directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadows[ i ].shadowMapSize, directionalLightShadows[ i ].shadowIntensity, directionalLightShadows[ i ].shadowBias, directionalLightShadows[ i ].shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;",
+    "float _dSh = ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadows[ i ].shadowMapSize, directionalLightShadows[ i ].shadowIntensity, directionalLightShadows[ i ].shadowBias, directionalLightShadows[ i ].shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;\n\t\tdirectLight.color *= _dSh;\n\t\tif ( UNROLLED_LOOP_INDEX == 0 ) surfCastSh = _dSh;",
+  );
+
 // Patches a material in place. Safe to call more than once.
 export function applySurface(
   mat: THREE.Material,
@@ -407,6 +447,7 @@ export function applySurface(
         "#include <normal_fragment_maps>",
         "#include <normal_fragment_maps>\n" + FRAG_NORMAL,
       )
+      .replace("#include <lights_fragment_begin>", LIGHTS_BEGIN)
       .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + FRAG_TOON);
   };
   // One shader program for every surface kind (the kind is a uniform), so
