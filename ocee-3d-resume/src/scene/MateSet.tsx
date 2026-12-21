@@ -132,8 +132,8 @@ export function MateSet({ position, ry = 0 }: { position: V3; ry?: number }) {
 
   return (
     <group position={position} rotation={[0, ry, 0]}>
-      {/* mate */}
-      <group position={[-0.07, 0, 0]}>
+      {/* mate (20% smaller than it was, Ocee Dec 21; the termo is unchanged) */}
+      <group position={[-0.07, 0, 0]} scale={0.8}>
         <mesh geometry={geo.gourd} castShadow>
           <meshStandardMaterial map={gourdTex} roughness={0.55} />
         </mesh>

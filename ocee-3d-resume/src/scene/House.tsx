@@ -9,7 +9,7 @@ import { Deferred } from "./Deferred";
 import { AvatarErrorBoundary } from "./AvatarErrorBoundary";
 import { AmericasMap } from "./MapFlags";
 import { MateSet } from "./MateSet";
-import { Turntable } from "./Turntable";
+import { LeaningSleeve, Turntable } from "./Turntable";
 import { SolarpunkDetails } from "./Solarpunk";
 import { Pigeon, ProductDisplay, RaisedLetters, useCategoryBand, useNewsstandSign } from "./Newsstand";
 import { musicLevel } from "../audio";
@@ -347,12 +347,14 @@ export function Facade({ lite = false }: { lite?: boolean }) {
         {/* counter */}
         <Box p={[0, 0.85, 0.2]} s={[2.5, 0.12, 0.5]} c={C.wood} />
         <Box p={[0, 0.42, 0.1]} s={[2.4, 0.78, 0.2]} c="#2ec4b6" />
-        {/* mate and termo where the kraft bag used to sit */}
-        <group position={[0.3, 0.91, 0.28]} scale={1.45}>
+        {/* mate and termo, just in front of the shopkeeper */}
+        <group position={[-0.1, 0.91, 0.28]} scale={1.45}>
           <MateSet position={[0, 0, 0]} ry={-0.25} />
         </group>
         {/* record player spinning an LP at the right end of the counter */}
         <Turntable position={[0.94, 0.918, 0.22]} ry={-0.12} />
+        {/* its "Lo-Fi" sleeve, leaning against the front of the counter */}
+        <LeaningSleeve position={[0.78, 0.12, 0.27]} ry={-0.08} />
         {/* neon frame around the sign */}
         {[
           [0, 3.25, 2.56, 0.04],
