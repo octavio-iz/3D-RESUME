@@ -1685,9 +1685,10 @@ export function Swamp() {
           speed={0.035}
         />
       </group>
-      {/* basking gator on the right-hand shoreline, head turned toward the
-          kiosco (its head is local +x: atan2 toward [-1.6, FRONT]) */}
-      <group position={[15.1, -0.02, -8.2]} rotation={[0, -2.57, 0]} scale={1.3}>
+      {/* basking gator on the shoreline behind the house's right side, where
+          the mango-tree view now looks; head turned toward the kiosco (its
+          head is local +x: atan2 toward [-1.6, FRONT]) */}
+      <group position={[6.3, -0.02, -16.0]} rotation={[0, -1.97, 0]} scale={1.3}>
         <Gator />
       </group>
     </group>

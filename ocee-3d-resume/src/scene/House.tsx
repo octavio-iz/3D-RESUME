@@ -1382,10 +1382,12 @@ export function Studio() {
           />
         </mesh>
       </group>
+      {/* desk lamp glow: held a metre off the back wall, softer and with a
+          long reach, so it washes the wall instead of painting a hard disc */}
       <pointLight
-        position={[x0 - 0.3, 1.15, zb + 0.38]}
-        intensity={0.85}
-        distance={3.5}
+        position={[x0 - 0.3, 1.5, zb + 1.0]}
+        intensity={0.45}
+        distance={7}
         decay={2}
         color="#ffcf8c"
       />
