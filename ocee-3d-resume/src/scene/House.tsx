@@ -169,11 +169,13 @@ function KioscoRoom({ lite = false }: { lite?: boolean }) {
           </Deferred>
         </Suspense>
       </AvatarErrorBoundary>
-      {/* warm light inside the room */}
-      <pointLight position={[0, 2.15, -0.7]} intensity={2.5} distance={4} decay={2} color="#ffcb8e" />
-      {/* cool kicker from behind and above: separates the shopkeeper's hair
-          and shoulders from the dark back wall (desktop only) */}
-      {!lite && <pointLight position={[0.1, 2.3, -1.35]} intensity={1.1} distance={2.5} decay={2} color="#e6f4ff" />}
+      {/* warm fill from the front, at chest height just inside the window, so
+          the shopkeeper is lit face-on. (The room light used to hang straight
+          above him, and that top-down light shaded his chest like a bust.) */}
+      <pointLight position={[-0.15, 1.45, -0.05]} intensity={lite ? 1.6 : 1.2} distance={lite ? 4 : 2.6} decay={2} color="#ffcb8e" />
+      {/* warm light over the back shelves, behind him: lights the tees and
+          rims his hair and shoulders off the dark back wall (desktop only) */}
+      {!lite && <pointLight position={[0, 2.1, -1.3]} intensity={1.6} distance={3} decay={2} color="#ffd6a4" />}
     </group>
   );
 }
