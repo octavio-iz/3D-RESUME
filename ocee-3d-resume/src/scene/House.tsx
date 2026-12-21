@@ -352,9 +352,10 @@ export function Facade({ lite = false }: { lite?: boolean }) {
           <MateSet position={[0, 0, 0]} ry={-0.25} />
         </group>
         {/* record player spinning an LP at the right end of the counter */}
-        <Turntable position={[0.94, 0.918, 0.22]} ry={-0.12} />
-        {/* its "Lo-Fi" sleeve, leaning against the front of the counter */}
-        <LeaningSleeve position={[0.78, 0.12, 0.27]} ry={-0.08} />
+        <Turntable position={[0.72, 0.918, 0.22]} ry={-0.12} />
+        {/* its "Lo-Fi" sleeve, standing on the counter at the right end, by the
+            column, leaning back against the wall */}
+        <LeaningSleeve position={[1.11, 0.91, 0.08]} />
         {/* neon frame around the sign */}
         {[
           [0, 3.25, 2.56, 0.04],

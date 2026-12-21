@@ -74,10 +74,12 @@ export default function Scene({ lite = false }: { lite?: boolean }) {
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
         shadow-radius={3}
-        shadow-camera-left={-11}
-        shadow-camera-right={11}
-        shadow-camera-top={11}
-        shadow-camera-bottom={-11}
+        // wide enough to take in the outer palms and their shadows (the far
+        // left palm in the opening shot used to sit outside it)
+        shadow-camera-left={-18}
+        shadow-camera-right={18}
+        shadow-camera-top={18}
+        shadow-camera-bottom={-18}
       />
       <directionalLight
         position={[-6, 8, -12]}
