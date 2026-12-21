@@ -982,14 +982,8 @@ export function Mural({ lite = false }: { lite?: boolean }) {
         receiveShadow
       >
         <planeGeometry args={[D - 0.1, H - 0.05]} />
-        {/* a soft self-glow so the colours read even in shade */}
-        <meshStandardMaterial
-          map={tex}
-          roughness={0.85}
-          emissive="#ffffff"
-          emissiveMap={tex}
-          emissiveIntensity={0.3}
-        />
+        {/* lit only by the scene (Ocee, Dec 21: the soft self-glow is off) */}
+        <meshStandardMaterial map={tex} roughness={0.85} />
       </mesh>
       {/* light washing the mural from above (the fixture itself was taken off
           the wall, Dec 21; the light stays so the mural is lit as before) */}
