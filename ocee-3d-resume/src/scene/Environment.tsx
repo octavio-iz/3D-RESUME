@@ -474,14 +474,16 @@ function taperedLimb(points: V3[], r0: number, r1: number, seg = 40, radial = 28
   for (let i = 0; i < seg; i++)
     for (let j = 0; j < radial; j++) {
       const a = i * (radial + 1) + j, b = a + radial + 1;
-      idx.push(a, b, a + 1, b, b + 1, a + 1);
+      // counter-clockwise seen from outside, so the faces (and normals)
+      // point outward; the reverse showed the trunk's inside as a dark shell
+      idx.push(a, a + 1, b, b, a + 1, b + 1);
     }
   // round the tip shut
   const tip = pos.length / 3;
   curve.getPointAt(1, p);
   pos.push(p.x, p.y, p.z);
   const last = seg * (radial + 1);
-  for (let j = 0; j < radial; j++) idx.push(last + j, last + j + 1, tip);
+  for (let j = 0; j < radial; j++) idx.push(last + j + 1, last + j, tip);
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);
@@ -538,16 +540,22 @@ export function MangoTree() {
       <group position={[5.5, 0, FRONT + 1.6]}>
         {/* raised round planter the trunk rises out of (Dec 21, Ocee:
             replaces the flared roots) */}
-        <mesh position={[0, 0.098, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.42, 0.46, 0.196, 56]} />
+        {/* a raised ring: outer wall, inner wall, cream rim, and dark soil
+            filled up near the rim, with the trunk rising out of it */}
+        <mesh position={[0, 0.13, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.42, 0.46, 0.26, 56, 1, true]} />
           <meshStandardMaterial color="#f2b49b" roughness={0.9} />
         </mesh>
-        <mesh position={[0, 0.196, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-          <torusGeometry args={[0.42, 0.025, 10, 56]} />
+        <mesh position={[0, 0.13, 0]} receiveShadow>
+          <cylinderGeometry args={[0.38, 0.38, 0.26, 56, 1, true]} />
+          <meshStandardMaterial color="#d9997f" roughness={0.9} side={THREE.BackSide} />
+        </mesh>
+        <mesh position={[0, 0.26, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <torusGeometry args={[0.4, 0.03, 10, 56]} />
           <meshStandardMaterial color="#fff6ec" roughness={0.8} />
         </mesh>
-        <mesh position={[0, 0.186, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <circleGeometry args={[0.406, 48]} />
+        <mesh position={[0, 0.22, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <circleGeometry args={[0.385, 48]} />
           <meshStandardMaterial color="#5b3a29" roughness={1} />
         </mesh>
         {/* trunk + main limbs: one smooth, tapering mesh */}
