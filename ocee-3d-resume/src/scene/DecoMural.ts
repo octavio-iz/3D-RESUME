@@ -381,4 +381,76 @@ export function drawDecoMural(g: CanvasRenderingContext2D) {
   g.lineWidth = 3;
   g.stroke();
   g.restore();
+  weather(g, W, H);
+}
+
+// Uneven sun-wear (Ocee, Dec 21): patches bleached by the sun (more toward
+// the top, where it hits longest) next to areas that kept their colour,
+// chipped flecks where the plaster shows through, a few hairline cracks and
+// faint rain streaks. The wall's stucco grain is added on top in the shader.
+function weather(g: CanvasRenderingContext2D, W: number, H: number) {
+  let seed = 23;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  g.save();
+  // bleached patches
+  for (let i = 0; i < 26; i++) {
+    const x = rnd() * W;
+    const y = Math.pow(rnd(), 1.6) * H; // biased toward the top
+    const r = 60 + rnd() * 220;
+    const a = 0.08 + rnd() * 0.22 * (1 - y / H);
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    grd.addColorStop(0, `rgba(255,244,226,${a.toFixed(3)})`);
+    grd.addColorStop(1, "rgba(255,244,226,0)");
+    g.fillStyle = grd;
+    g.beginPath();
+    g.ellipse(x, y, r, r * (0.5 + rnd() * 0.6), rnd() * Math.PI, 0, Math.PI * 2);
+    g.fill();
+  }
+  // a few spots that stayed rich: a light warm glaze
+  for (let i = 0; i < 6; i++) {
+    const x = rnd() * W, y = H * (0.3 + rnd() * 0.6), r = 80 + rnd() * 140;
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    grd.addColorStop(0, "rgba(120,60,40,0.07)");
+    grd.addColorStop(1, "rgba(120,60,40,0)");
+    g.fillStyle = grd;
+    g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  // chipped flecks showing pale plaster
+  g.fillStyle = "rgba(250,238,220,0.85)";
+  for (let i = 0; i < 90; i++) {
+    const x = rnd() * W, y = rnd() * H, r = 1.5 + rnd() * 5;
+    g.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2, rr = r * (0.6 + rnd() * 0.8);
+      const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+      if (k) g.lineTo(px, py);
+      else g.moveTo(px, py);
+    }
+    g.closePath();
+    g.fill();
+  }
+  // hairline cracks
+  g.strokeStyle = "rgba(42,27,61,0.28)";
+  g.lineWidth = 1.5;
+  for (let i = 0; i < 7; i++) {
+    let x = rnd() * W, y = rnd() * H;
+    g.beginPath();
+    g.moveTo(x, y);
+    for (let k = 0; k < 7; k++) {
+      x += (rnd() - 0.5) * 40;
+      y += 8 + rnd() * 22;
+      g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  // faint rain streaks running down from the top
+  for (let i = 0; i < 40; i++) {
+    const x = rnd() * W, len = 60 + rnd() * 260;
+    const grd = g.createLinearGradient(0, 0, 0, len);
+    grd.addColorStop(0, "rgba(60,45,50,0.07)");
+    grd.addColorStop(1, "rgba(60,45,50,0)");
+    g.fillStyle = grd;
+    g.fillRect(x, 0, 2 + rnd() * 5, len);
+  }
+  g.restore();
 }
