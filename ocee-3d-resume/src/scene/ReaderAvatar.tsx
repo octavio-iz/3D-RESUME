@@ -7,6 +7,7 @@ import { LITE } from "../lite";
 import { Book, PAGE_EVERY, PAGE_RELEASE, pageClock, type BookGrip } from "./Reader";
 import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
+import { slimSleeves } from "./sleeves";
 import { addInkHulls } from "./Primitives";
 import { bend, makeRig, midJoint, modelPos, orient, resetRig, V } from "./avatarRig";
 
@@ -41,6 +42,8 @@ export function ReaderAvatar({ position }: { position: V3 }) {
         mat.depthWrite = true;
       }
     });
+    // top sleeves follow the arm instead of puffing out
+    slimSleeves(scene);
     // same surface detail and ink edge as the rest of the world
     tagAvatarSurfaces(scene, LITE);
     // phones: bold ink outlines (desktop gets them from the ink-line pass)
@@ -71,7 +74,7 @@ export function ReaderAvatar({ position }: { position: V3 }) {
       hat.add(m);
     }
     const head = rig.restPos.get(b.Head)!;
-    hat.position.set(0, head.y + 0.15, head.z - 0.012);
+    hat.position.set(0, head.y + 0.128, head.z - 0.012); // a touch lower on the head (Ocee, Dec 21)
     hat.rotation.x = -0.22; // front of the brim lifted
     scene.add(hat);
     scene.updateMatrixWorld(true);

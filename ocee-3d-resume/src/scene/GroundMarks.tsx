@@ -62,7 +62,9 @@ export function GroundMarks() {
   // positions on the bare ground, off the sidewalk and paths
   return (
     <group>
-      <Hoodoo at={[-6.0, 0, 1.9]} turn={0.5} />
+      {/* by the garden and bike rack: left of the sunflower row by about the
+          width of the three flowerbeds (Ocee, Dec 21) */}
+      <Hoodoo at={[-11.5, 0, -1.3]} turn={0.5} />
       <Mushroom at={[4.6, 0, -0.7]} turn={1.1} />
       <RingStone at={[5.9, 0, 1.5]} turn={-0.6} />
       <Hoodoo at={[-1.8, 0, -3.4]} turn={2.0} k={0.6} />

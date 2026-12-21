@@ -89,18 +89,22 @@ export function Street() {
       {/* planters on the sidewalk */}
       {[-3.2, 0.1].map((x) => (
         <group key={x}>
-          <Box p={[x, 0.35, FRONT + 0.5]} s={[0.5, 0.5, 0.5]} c="#ff9f68" />
-          <Box p={[x, 0.61, FRONT + 0.5]} s={[0.44, 0.02, 0.44]} c="#5a3b2a" sharp />
-          <Leaves at={[x, 0.82, FRONT + 0.5]} n={7} spread={0.14} size={0.14} smooth />
+          {/* open-topped box: four walls round the soil, so the soil sits
+              just inside the rim instead of on top of it */}
+          {[
+            [0, -0.23, 0.5, 0.04],
+            [0, 0.23, 0.5, 0.04],
+            [-0.23, 0, 0.04, 0.42],
+            [0.23, 0, 0.04, 0.42],
+          ].map(([dx, dz, w, d], i) => (
+            <Box key={i} p={[x + dx, 0.35, FRONT + 0.5 + dz]} s={[w, 0.5, d]} c="#ff9f68" />
+          ))}
+          <Box p={[x, 0.32, FRONT + 0.5]} s={[0.42, 0.44, 0.42]} c="#5a3b2a" sharp />
+          {/* the plant grows from the middle of the soil */}
+          <Tube a={[x, 0.54, FRONT + 0.5]} b={[x, 0.74, FRONT + 0.5]} r={0.014} c="#3f6b3a" metal={0} />
+          <Leaves at={[x, 0.82, FRONT + 0.5]} n={7} spread={0.12} size={0.14} smooth />
         </group>
       ))}
-      {/* pink bike parked to the right of the mango tree */}
-      <Bike
-        position={[6.2, 0.12, FRONT + 2.1]}
-        rotation={-0.35}
-        color="#ff4f8b"
-        accent="#2ec4b6"
-      />
     </group>
   );
 }
