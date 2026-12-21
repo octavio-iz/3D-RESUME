@@ -1,3 +1,4 @@
+import { STOP_COUNT } from "./scene/stops";
 import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
@@ -79,7 +80,7 @@ function DesktopClock() {
       raf = requestAnimationFrame(tick);
       if (document.hidden) return;
       const scrolling = t - movedAt < 2000;
-      busy.current = scrolling || (!motionPaused() && (scrollState.activeIndex === 1 || scrollState.activeIndex === 6));
+      busy.current = scrolling || (!motionPaused() && (scrollState.activeIndex === 1 || scrollState.activeIndex === STOP_COUNT - 1));
       // motion paused: draw only while the visitor scrolls or moves the mouse
       if (motionPaused() && !busy.current) return;
       // at rest, asking from outside the render loop on every display frame
@@ -122,7 +123,7 @@ function PhoneClock() {
       const scrolling = t - movedAt < 2000;
       // motion paused: no frames unless the visitor is scrolling
       if (motionPaused() && !scrolling) return;
-      const busy = scrolling || scrollState.activeIndex === 1 || scrollState.activeIndex === 6;
+      const busy = scrolling || scrollState.activeIndex === 1 || scrollState.activeIndex === STOP_COUNT - 1;
       if (document.hidden || t - last < (busy ? 32 : 64)) return;
       last = t;
       if (++n % (busy ? 3 : 6) === 0 || carShadow.live) gl.shadowMap.needsUpdate = true;
