@@ -41,11 +41,20 @@ function sideProfile() {
   l(0.18, 1.52); // windscreen
   q(0.12, 1.58, 0.0, 1.58);
   l(-0.95, 1.57); // roof
-  q(-1.6, 1.5, -1.82, 1.02); // sloping tail
-  q(-1.93, 0.75, -1.9, 0.5);
-  q(-1.9, 0.36, -1.84, 0.34);
+  // the 2CV's back (Ocee's photo): the roof runs on flat, rolls over a
+  // rounded shoulder, drops steeply to the boot-lid line, then the boot lid
+  // falls almost upright to the bumper
+  l(...SHOULDER[0]);
+  q(...SHOULDER[1], ...SHOULDER[2]);
+  l(...BREAK);
+  q(-1.78, 0.9, -1.86, 0.62); // boot lid
+  q(-1.92, 0.42, -1.84, 0.34);
   return s;
 }
+
+// key points of the back, in the old coordinates
+const SHOULDER: [number, number][] = [[-1.08, 1.57], [-1.43, 1.57], [-1.5, 1.38]];
+const BREAK: [number, number] = [-1.66, 0.98]; // where the soft top meets the boot lid
 
 // Side windows (Ocee's reference, Dec 21), drawn in the old coordinates and
 // pulled in by T like the body. Each corner is [x, y, rounding]: a front door
@@ -80,25 +89,26 @@ const WINDOWS: [number, number][][] = [
   // rear door: top edge curving down toward the back
   [[-0.66, 1.12, 0.05], [-0.66, 1.49, 0.07], [-0.86, 1.485, 0.14], [-1.06, 1.4, 0.07], [-1.06, 1.12, 0.05]],
   // quarter window: straight front edge, curved rear edge along the roofline
-  [[-1.17, 1.12, 0.03], [-1.17, 1.46, 0.05], [-1.3, 1.43, 0], [-1.42, 1.355, 0], [-1.52, 1.255, 0], [-1.58, 1.16, 0], [-1.6, 1.12, 0.03]],
+  [[-1.17, 1.12, 0.03], [-1.17, 1.47, 0.05], [-1.3, 1.45, 0], [-1.38, 1.4, 0], [-1.43, 1.33, 0], [-1.47, 1.22, 0], [-1.49, 1.12, 0.03]],
 ].map((c) => rounded(c as Corner[]).map(([x, y]) => T(x, y)));
 
-// The dark soft top (Ocee's reference): a fabric skin over the roof and down
-// the sloping back to just below the rear window. The path runs along the
-// top of the profile in the old coordinates (roof line, then the tail curve
-// up to TOP_END); the skin follows the body's rounded edge across the car.
-const TOP_END = 0.62;
-function tailAt(t: number): [number, number] {
-  const u = 1 - t;
-  return [u * u * -0.95 + 2 * u * t * -1.6 + t * t * -1.82, u * u * 1.57 + 2 * u * t * 1.5 + t * t * 1.02];
-}
+// The dark soft top (Ocee's reference): a fabric skin over the roof, round
+// the shoulder and down the steep back to the boot-lid line. The path runs
+// along the top of the profile in the old coordinates; the skin follows the
+// body's rounded edge across the car.
 function topPath() {
-  const pts: [number, number][] = [];
-  for (let i = 0; i <= 14; i++) {
-    const t = i / 14;
-    pts.push(T(0.04 + (-0.95 - 0.04) * t, 1.58 + (1.57 - 1.58) * t));
+  const old: [number, number][] = [];
+  for (let i = 0; i <= 16; i++) old.push([0.04 + (SHOULDER[0][0] - 0.04) * (i / 16), 1.58 - 0.01 * (i / 16)]);
+  const [p0, c, p1] = SHOULDER;
+  for (let i = 1; i <= 20; i++) {
+    const t = i / 20, u = 1 - t;
+    old.push([u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0], u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1]]);
   }
-  for (let i = 1; i <= 26; i++) pts.push(T(...tailAt((i / 26) * TOP_END)));
+  for (let i = 1; i <= 10; i++) {
+    const t = i / 10;
+    old.push([p1[0] + (BREAK[0] - p1[0]) * t, p1[1] + (BREAK[1] - p1[1]) * t]);
+  }
+  const pts = old.map(([x, y]) => T(x, y));
   // outward normals (the path runs front to back, so (dy, -dx) points out)
   return pts.map((p, i) => {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
@@ -136,10 +146,12 @@ function softTop() {
   g.computeVertexNormals();
   return g;
 }
-// where the rear window sits on the tail: centre and outward normal
-function rearWindowAt(t: number, lift: number) {
-  const p = T(...tailAt(t));
-  const a = T(...tailAt(t - 0.01)), b = T(...tailAt(t + 0.01));
+// a spot on the steep back (f = 0 at the shoulder's foot, 1 at the
+// boot-lid line): centre lifted off the surface, and the turn about z
+function onBack(f: number, lift: number) {
+  const p1 = SHOULDER[2];
+  const p = T(p1[0] + (BREAK[0] - p1[0]) * f, p1[1] + (BREAK[1] - p1[1]) * f);
+  const a = T(...p1), b = T(...BREAK);
   const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
   const n: [number, number] = [dy / l, -dx / l];
   const o = BEVEL + lift;
@@ -284,7 +296,7 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
     bucket.rotateZ(-Math.PI / 2); // point the open end forward (+x)
     const top = softTop();
     // chrome trim where the fabric meets the boot lid
-    const trimAt = rearWindowAt(TOP_END, 0.004);
+    const trimAt = onBack(1, 0.004);
     return { body, fender, win, top, trimAt, screen, tyre, rim, hub, rib, swage, bucket };
   }, []);
   const mats = useMemo(
@@ -396,17 +408,18 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
       {/* rear window (Ocee's reference): a wide rounded pane set in the
           dark soft top, sloping with the back */}
       {(() => {
-        const w = rearWindowAt(0.34, 0.014);
+        // low on the steep back, with fabric above and a strip below
+        const w = onBack(0.55, 0.014);
         return (
           <group position={w.pos} rotation={[0, 0, w.rz]}>
             <mesh material={mats.chrome} rotation={[0, -Math.PI / 2, 0]} position={[0.004, 0, 0]}>
-              <shapeGeometry args={[roundRect(0.94, 0.4, 0.09)]} />
+              <shapeGeometry args={[roundRect(0.94, 0.26, 0.07)]} />
             </mesh>
             <mesh material={mats.seal} rotation={[0, -Math.PI / 2, 0]}>
-              <shapeGeometry args={[roundRect(0.91, 0.37, 0.08)]} />
+              <shapeGeometry args={[roundRect(0.91, 0.23, 0.06)]} />
             </mesh>
             <mesh material={mats.glass} rotation={[0, -Math.PI / 2, 0]} position={[-0.004, 0, 0]}>
-              <shapeGeometry args={[roundRect(0.86, 0.32, 0.07)]} />
+              <shapeGeometry args={[roundRect(0.86, 0.19, 0.05)]} />
             </mesh>
           </group>
         );
