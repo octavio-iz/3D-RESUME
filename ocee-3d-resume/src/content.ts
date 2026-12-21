@@ -165,7 +165,7 @@ const en: Copy = {
     },
     {
       title: "Polo photography",
-      description: "Polo action photography, shot on a Sony a6500.",
+      description: "Polo action photography.",
       detail: "A gallery of 10 finished photos from the polo field.",
       thumb: "./thumbs/polo.webp",
       tags: ["Photography", "Sports photography"],
@@ -298,7 +298,7 @@ const es: Copy = {
     },
     {
       title: "Fotografía de polo",
-      description: "Fotografía de acción de polo, con una Sony a6500.",
+      description: "Fotografía de acción de polo.",
       detail: "Una galería de 10 fotos terminadas desde la cancha de polo.",
       thumb: "./thumbs/polo.webp",
       tags: ["Fotografía", "Fotografía deportiva"],
