@@ -35,6 +35,8 @@ export default function App() {
   // once the 3D has faded in over it, the still isn't needed (frees a
   // full-screen image layer on phones)
   const [posterGone, setPosterGone] = useState(false);
+  // no 3D on this device: stop the loading animation
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!ready) return;
     const id = window.setTimeout(() => setPosterGone(true), 900);
@@ -89,8 +91,18 @@ export default function App() {
           <img src="./hero-land.webp" alt="" decoding="async" fetchPriority="high" />
         </picture>
       )}
+      {/* loading: an infinity sign drawn over and over until the 3D is in
+          (Ocee, Dec 21) */}
+      {!posterGone && !failed && (
+        <div className={`loader${ready ? " done" : ""}`} role="status" aria-label={ui.loading}>
+          <svg viewBox="0 0 120 60" aria-hidden="true">
+            <path className="inf-track" d="M60 30C75 10 105 10 105 30S75 50 60 30 15 10 15 30 45 50 60 30Z" />
+            <path className="inf-run" pathLength={100} d="M60 30C75 10 105 10 105 30S75 50 60 30 15 10 15 30 45 50 60 30Z" />
+          </svg>
+        </div>
+      )}
       <div className={`canvas-wrap${ready ? " ready" : ""}`} aria-hidden="true">
-        <ErrorBoundary>
+        <ErrorBoundary onFail={() => setFailed(true)}>
           <Suspense fallback={null}>
             <SceneCanvas onReady={() => setReady(true)} />
           </Suspense>

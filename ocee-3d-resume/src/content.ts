@@ -55,6 +55,8 @@ export type Copy = {
     keepScrolling: string;
     // the link label on the right of each project row
     open: string;
+    // read out while the 3D loads
+    loading: string;
     quick: string;
     resume: string;
     contact: string;
@@ -178,6 +180,7 @@ const en: Copy = {
     credit: "© 2026 Kiosco Studios",
     keepScrolling: "Keep scrolling",
     open: "Visit",
+    loading: "Loading the 3D scene",
   },
   meta: {
     title: "Octavio Izaurralde · Sustainability and climate data",
@@ -293,6 +296,7 @@ const es: Copy = {
     credit: "© 2026 Kiosco Studios",
     keepScrolling: "Seguí deslizando",
     open: "Visitar",
+    loading: "Cargando la escena 3D",
   },
   meta: {
     title: "Octavio Izaurralde · Sustentabilidad y datos climáticos",
