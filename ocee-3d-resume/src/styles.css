@@ -903,3 +903,8 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
    point of its own, so a swipe down at the very end stays there instead of
    snapping back up to the top of the section (Ocee, Dec 21) */
 .scroller.snap .works .sheet { scroll-snap-align: end; }
+
+/* skill pills under each project's two lines */
+.row .tags { margin-top: 0.7rem; }
+.row .tags span { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.78); border: 1px solid rgba(255, 255, 255, 0.1); }
+@media (max-width: 640px) { .row .tags { margin-top: 0.5rem; gap: 0.3rem; } .row .tags span { font-size: 0.7rem; padding: 0.15rem 0.5rem; } }

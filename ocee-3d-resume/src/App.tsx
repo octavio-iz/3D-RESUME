@@ -17,6 +17,12 @@ function RowBody({ w, open }: { w: Work; open?: string }) {
         <h3>{w.title}</h3>
         <p className="row-line">{w.description}</p>
         <p className="row-line">{w.detail}</p>
+        {/* skill pills (Ocee, Dec 21: back under the two lines) */}
+        <div className="tags">
+          {w.tags.map((t) => (
+            <span key={t}>{t}</span>
+          ))}
+        </div>
       </div>
       {open && (
         <span className="row-link">
