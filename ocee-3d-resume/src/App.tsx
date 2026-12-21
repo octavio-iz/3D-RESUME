@@ -12,7 +12,12 @@ import ErrorBoundary from "./ErrorBoundary";
 function RowBody({ w, open }: { w: Work; open?: string }) {
   return (
     <>
-      <img className="row-thumb" src={w.thumb} alt="" loading="lazy" decoding="async" width={480} height={300} />
+      {w.thumb ? (
+        <img className="row-thumb" src={w.thumb} alt="" loading="lazy" decoding="async" width={480} height={300} />
+      ) : (
+        // no picture yet: a plain tile with the project's name
+        <span className="row-thumb row-thumb-empty" aria-hidden="true">{w.title}</span>
+      )}
       <div className="row-text">
         <h3>{w.title}</h3>
         <p className="row-line">{w.description}</p>
@@ -129,9 +134,6 @@ export default function App() {
           {resume.map((r, i) => (
             <section className="panel" key={i} aria-label={STOP_NAMES[i + 1]}>
               <article className="card">
-                <p className="eyebrow">
-                  {r.spot} · {r.period}
-                </p>
                 <h2>{r.role}</h2>
                 <p className="org">
                   {r.orgHref ? (
