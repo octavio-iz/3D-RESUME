@@ -77,7 +77,8 @@ const en: Copy = {
   profile: {
     name: "Octavio Izaurralde",
     heading: "about Octavio",
-    title: "Sustainability · Climate data · Brand storytelling",
+    // the short bio under the title (Ocee, Dec 21)
+    title: "I'm Octavio, a sustainability founder and designer working where climate meets storytelling. I'm interested in making invisible systems visible, and turning sustainability into something people can see and act upon.",
     hint: "Scroll to walk through my story in 3D.",
     location: "Miami, FL",
     resumeHref: "",
@@ -196,7 +197,7 @@ const es: Copy = {
   profile: {
     name: "Octavio Izaurralde",
     heading: "sobre Octavio",
-    title: "Sustentabilidad · Datos climáticos · Narrativa de marca",
+    title: "Soy Octavio, fundador y diseñador en sustentabilidad, y trabajo donde el clima se encuentra con la narrativa. Me interesa hacer visibles los sistemas invisibles y convertir la sustentabilidad en algo que la gente pueda ver y sobre lo que pueda actuar.",
     hint: "Deslizá para recorrer mi historia en 3D.",
     location: "Miami, FL",
     resumeHref: "",
