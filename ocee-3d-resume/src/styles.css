@@ -55,6 +55,7 @@ main { position: relative; z-index: 1; pointer-events: none; }
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  opacity: calc(1 - var(--hero-out, 0));
   background: radial-gradient(ellipse 60% 55% at 0% 100%, rgba(244, 249, 255, 0.84), rgba(244, 249, 255, 0) 100%);
   -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
