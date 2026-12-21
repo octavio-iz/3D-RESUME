@@ -15,12 +15,11 @@ import { updateWorkPops } from "./workPops";
 // long, 1.48 m wide). Body: an extruded, bevelled side profile with the
 // 2CV's sloping tail, upright windscreen and long rounded bonnet, with deep
 // rounded edges; bulging fenders over all four wheels, a rear window on the
-// tail, round lamps on a bar, a rolled canvas roof and tall thin tyres.
+// tail in a dark fabric soft top, round lamps on a bar and tall thin tyres.
 
 const BODY = "#1f3a6d"; // dark blue
 const WING = "#1f3a6d"; // wings in the body colour
 const ACCENT = "#f6f4ee"; // white accents
-const CANVAS = "#f6f4ee"; // white canvas roof
 const CHROME = { color: "#dfe4ea", metalness: 1, roughness: 0.18 };
 
 // Dec 21 (Ocee: "more round overall, like the Citroën"): the body's edges
@@ -48,23 +47,104 @@ function sideProfile() {
   return s;
 }
 
-// side window outlines (x, y) — a front door window and a rear door window
-// (drawn in the old coordinates, pulled in by T like the body)
-const WINDOWS: [number, number][][] = ([
-  [
-    [0.12, 1.12],
-    [0.12, 1.5],
-    [-0.55, 1.5],
-    [-0.55, 1.12],
-  ],
-  [
-    [-0.65, 1.12],
-    [-0.65, 1.5],
-    [-1.05, 1.49],
-    [-1.4, 1.3],
-    [-1.4, 1.12],
-  ],
-] as [number, number][][]).map((w) => w.map(([x, y]) => T(x, y)));
+// Side windows (Ocee's reference, Dec 21), drawn in the old coordinates and
+// pulled in by T like the body. Each corner is [x, y, rounding]: a front door
+// window with rounded corners, a rear door window whose top falls toward the
+// back, and a D-shaped quarter window behind the rear door whose curved edge
+// follows the sloping roofline.
+type Corner = [number, number, number];
+function rounded(c: Corner[]): [number, number][] {
+  const out: [number, number][] = [];
+  const n = c.length;
+  for (let i = 0; i < n; i++) {
+    const [x, y, r] = c[i];
+    if (r <= 0) {
+      out.push([x, y]);
+      continue;
+    }
+    const [px, py] = c[(i + n - 1) % n], [nx, ny] = c[(i + 1) % n];
+    const la = Math.hypot(px - x, py - y), lb = Math.hypot(nx - x, ny - y);
+    const ra = Math.min(r, la / 2), rb = Math.min(r, lb / 2);
+    const ax = x + ((px - x) / la) * ra, ay = y + ((py - y) / la) * ra;
+    const bx = x + ((nx - x) / lb) * rb, by = y + ((ny - y) / lb) * rb;
+    for (let k = 0; k <= 6; k++) {
+      const t = k / 6, u = 1 - t;
+      out.push([u * u * ax + 2 * u * t * x + t * t * bx, u * u * ay + 2 * u * t * y + t * t * by]);
+    }
+  }
+  return out;
+}
+const WINDOWS: [number, number][][] = [
+  // front door
+  [[0.08, 1.12, 0.05], [0.08, 1.47, 0.07], [-0.53, 1.49, 0.07], [-0.53, 1.12, 0.05]],
+  // rear door: top edge curving down toward the back
+  [[-0.66, 1.12, 0.05], [-0.66, 1.49, 0.07], [-0.86, 1.485, 0.14], [-1.06, 1.4, 0.07], [-1.06, 1.12, 0.05]],
+  // quarter window: straight front edge, curved rear edge along the roofline
+  [[-1.17, 1.12, 0.03], [-1.17, 1.46, 0.05], [-1.3, 1.43, 0], [-1.42, 1.355, 0], [-1.52, 1.255, 0], [-1.58, 1.16, 0], [-1.6, 1.12, 0.03]],
+].map((c) => rounded(c as Corner[]).map(([x, y]) => T(x, y)));
+
+// The dark soft top (Ocee's reference): a fabric skin over the roof and down
+// the sloping back to just below the rear window. The path runs along the
+// top of the profile in the old coordinates (roof line, then the tail curve
+// up to TOP_END); the skin follows the body's rounded edge across the car.
+const TOP_END = 0.62;
+function tailAt(t: number): [number, number] {
+  const u = 1 - t;
+  return [u * u * -0.95 + 2 * u * t * -1.6 + t * t * -1.82, u * u * 1.57 + 2 * u * t * 1.5 + t * t * 1.02];
+}
+function topPath() {
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14;
+    pts.push(T(0.04 + (-0.95 - 0.04) * t, 1.58 + (1.57 - 1.58) * t));
+  }
+  for (let i = 1; i <= 26; i++) pts.push(T(...tailAt((i / 26) * TOP_END)));
+  // outward normals (the path runs front to back, so (dy, -dx) points out)
+  return pts.map((p, i) => {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+    return { p, n: [dy / l, -dx / l] as [number, number] };
+  });
+}
+// how far the body's outer surface sits off the outline at a given z: the full
+// bevel across the flat middle, rounding to nothing at the side (see BEVEL)
+const HALF = 0.5, BT = 0.24;
+const offAt = (z: number) => {
+  const e = Math.abs(z) - HALF;
+  if (e <= 0) return BEVEL;
+  return BEVEL * Math.sin(Math.acos(Math.min(1, e / BT)));
+};
+function softTop() {
+  const path = topPath();
+  const cols = 28;
+  const pos: number[] = [];
+  const idx: number[] = [];
+  for (const { p, n } of path)
+    for (let j = 0; j <= cols; j++) {
+      const z = (-1 + (2 * j) / cols) * (HALF + BT * 0.985);
+      const o = offAt(z) + 0.007;
+      pos.push(p[0] + n[0] * o, p[1] + n[1] * o, z);
+    }
+  for (let i = 0; i < path.length - 1; i++)
+    for (let j = 0; j < cols; j++) {
+      const a = i * (cols + 1) + j, b = a + cols + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+// where the rear window sits on the tail: centre and outward normal
+function rearWindowAt(t: number, lift: number) {
+  const p = T(...tailAt(t));
+  const a = T(...tailAt(t - 0.01)), b = T(...tailAt(t + 0.01));
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+  const n: [number, number] = [dy / l, -dx / l];
+  const o = BEVEL + lift;
+  return { pos: [p[0] + n[0] * o, p[1] + n[1] * o, 0] as V3, rz: Math.atan2(-n[1], -n[0]) };
+}
 
 // a rounded rectangle, centred
 function roundRect(w: number, h: number, r: number) {
@@ -185,9 +265,6 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
     };
     const ribCurve = onProfile([1.55, 0.94], [0.95, 1.08], [0.5, 1.1], 0.02, 0.97);
     const rib = new THREE.TubeGeometry(ribCurve, 28, 0.02, 8, false);
-    // boot lid ribs following the sloping tail
-    const tailCurve = onProfile([-0.95, 1.57], [-1.6, 1.5], [-1.82, 1.02], 0.1, 0.9);
-    const tailRib = new THREE.TubeGeometry(tailCurve, 24, 0.016, 8, false);
     // swage lines pressed along the lower body sides
     const swage = new THREE.CapsuleGeometry(0.018, 3.1, 4, 10);
     swage.rotateZ(Math.PI / 2);
@@ -205,7 +282,10 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
       40,
     );
     bucket.rotateZ(-Math.PI / 2); // point the open end forward (+x)
-    return { body, fender, win, screen, tyre, rim, hub, rib, tailRib, swage, bucket };
+    const top = softTop();
+    // chrome trim where the fabric meets the boot lid
+    const trimAt = rearWindowAt(TOP_END, 0.004);
+    return { body, fender, win, top, trimAt, screen, tyre, rim, hub, rib, swage, bucket };
   }, []);
   const mats = useMemo(
     () => ({
@@ -213,7 +293,7 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
       // double-sided: the fender shells are open underneath
       wing: new THREE.MeshPhysicalMaterial({ color: WING, roughness: 0.3, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.1, side: THREE.DoubleSide }),
       glass: new THREE.MeshPhysicalMaterial({ color: "#1c2733", roughness: 0.03, metalness: 0.6, clearcoat: 1, envMapIntensity: 1.6, side: THREE.DoubleSide }),
-      canvas: new THREE.MeshStandardMaterial({ color: CANVAS, roughness: 0.95 }),
+      soft: new THREE.MeshStandardMaterial({ color: "#1d1e26", roughness: 0.95, side: THREE.DoubleSide }),
       chrome: new THREE.MeshStandardMaterial(CHROME),
       tyre: new THREE.MeshStandardMaterial({ color: "#1d1d20", roughness: 0.9 }),
       rim: new THREE.MeshStandardMaterial({ color: ACCENT, roughness: 0.35 }),
@@ -284,12 +364,10 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
       {/* the body moves as one piece: merge its static parts (wheels spin, so they stay out) */}
       <StaticBatch>
       <mesh geometry={parts.body} material={mats.body} castShadow />
-      {/* rolled-back canvas roof */}
-      <mesh position={[-0.42, 1.6, 0]} scale={[1, 0.6, 1]} material={mats.canvas}>
-        <boxGeometry args={[1.05, 0.1, 1.28]} />
-      </mesh>
-      <mesh position={[-0.95, 1.63, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.canvas}>
-        <cylinderGeometry args={[0.07, 0.07, 1.22, 16]} />
+      {/* dark fabric soft top over the roof and down the back */}
+      <mesh geometry={parts.top} material={mats.soft} castShadow />
+      <mesh position={parts.trimAt.pos} rotation={[Math.PI / 2, 0, 0]} material={mats.chrome}>
+        <cylinderGeometry args={[0.012, 0.012, 1.0, 10]} />
       </mesh>
       {/* door roundels */}
       {[1, -1].map((s) => (
@@ -315,16 +393,30 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
       <group position={[0.462, 1.368, 0]} rotation={[0, 0, 0.65]}>
         <mesh geometry={parts.screen} material={mats.glass} rotation={[0, Math.PI / 2, 0]} />
       </group>
-      {/* rear window (Ocee, Dec 21): a wide rounded pane on the sloping
-          tail, in a dark rubber surround, no longer hidden by a travel roll */}
-      <group position={[-1.364, 1.556, 0]} rotation={[0, 0, -1.17]}>
-        <mesh material={mats.seal} rotation={[0, -Math.PI / 2, 0]} position={[-0.004, 0, 0]}>
-          <shapeGeometry args={[roundRect(0.9, 0.36, 0.08)]} />
+      {/* rear window (Ocee's reference): a wide rounded pane set in the
+          dark soft top, sloping with the back */}
+      {(() => {
+        const w = rearWindowAt(0.34, 0.014);
+        return (
+          <group position={w.pos} rotation={[0, 0, w.rz]}>
+            <mesh material={mats.chrome} rotation={[0, -Math.PI / 2, 0]} position={[0.004, 0, 0]}>
+              <shapeGeometry args={[roundRect(0.94, 0.4, 0.09)]} />
+            </mesh>
+            <mesh material={mats.seal} rotation={[0, -Math.PI / 2, 0]}>
+              <shapeGeometry args={[roundRect(0.91, 0.37, 0.08)]} />
+            </mesh>
+            <mesh material={mats.glass} rotation={[0, -Math.PI / 2, 0]} position={[-0.004, 0, 0]}>
+              <shapeGeometry args={[roundRect(0.86, 0.32, 0.07)]} />
+            </mesh>
+          </group>
+        );
+      })()}
+      {/* rear door's back edge */}
+      {[1, -1].map((s) => (
+        <mesh key={s} position={[T(-1.12, 0)[0], 0.75, s * 0.745]} material={mats.wing}>
+          <boxGeometry args={[0.012, 0.75, 0.005]} />
         </mesh>
-        <mesh material={mats.glass} rotation={[0, -Math.PI / 2, 0]} position={[-0.01, 0, 0]}>
-          <shapeGeometry args={[roundRect(0.8, 0.28, 0.06)]} />
-        </mesh>
-      </group>
+      ))}
       {/* door seams + handles */}
       {[1, -1].map((s) =>
         [0.15, -0.6].map((x) => (
@@ -399,10 +491,6 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
       {/* the 2CV's corrugated bonnet: raised ribs following the bonnet curve */}
       {[-0.48, -0.36, -0.24, -0.12, 0, 0.12, 0.24, 0.36, 0.48].map((z) => (
         <mesh key={z} geometry={parts.rib} material={mats.body} position={[0, 0.005, z]} />
-      ))}
-      {/* ribbed boot lid */}
-      {[-0.4, -0.24, -0.08, 0.08, 0.24, 0.4].map((z) => (
-        <mesh key={z} geometry={parts.tailRib} material={mats.body} position={[0, 0.0, z]} />
       ))}
       {/* pressed swage ridges along each side */}
       {[1, -1].flatMap((s) =>
