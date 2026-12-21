@@ -636,6 +636,10 @@ export function Roof() {
   );
 }
 
+// Hub height over the roof (Ocee, Dec 21: raised 1 m, from 2.2, so the rotor
+// clears the solar panels).
+const HUB = 3.2;
+
 export function WindTurbine({ position }: { position: V3 }) {
   const blades = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
@@ -643,8 +647,8 @@ export function WindTurbine({ position }: { position: V3 }) {
   });
   return (
     <group position={position}>
-      <mesh position={[0, 1.1, 0]}>
-        <cylinderGeometry args={[0.03, 0.05, 2.2, 16]} />
+      <mesh position={[0, HUB / 2, 0]}>
+        <cylinderGeometry args={[0.03, 0.05, HUB, 16]} />
         <meshStandardMaterial color="#e9e9e9" />
       </mesh>
       {/* bolted base plate */}
@@ -653,37 +657,37 @@ export function WindTurbine({ position }: { position: V3 }) {
         <meshStandardMaterial color="#7a7a7a" metalness={0.6} roughness={0.5} />
       </mesh>
       {/* nacelle, tail vane */}
-      <mesh position={[0, 2.2, -0.04]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+      <mesh position={[0, HUB, -0.04]} rotation={[Math.PI / 2, 0, 0]} castShadow>
         <capsuleGeometry args={[0.055, 0.22, 8, 20]} />
         <meshStandardMaterial color="#f2f4f8" roughness={0.35} metalness={0.3} />
       </mesh>
       {/* stepped two-tone tail fin */}
-      <Box p={[0, 2.25, -0.34]} s={[0.014, 0.2, 0.24]} c="#2ec4b6" sharp />
-      <Box p={[0, 2.25, -0.35]} s={[0.02, 0.04, 0.25]} c="#fff6ec" sharp />
+      <Box p={[0, HUB + 0.05, -0.34]} s={[0.014, 0.2, 0.24]} c="#2ec4b6" sharp />
+      <Box p={[0, HUB + 0.05, -0.35]} s={[0.02, 0.04, 0.25]} c="#fff6ec" sharp />
       {/* aerodynamic shroud round the blades: a cream rim in the blade plane,
           a copper rim behind it held by three spokes from the nacelle, and
           short ties between the rims (all outside the 0.8 m blade tips) */}
-      <mesh position={[0, 2.2, 0.12]}>
+      <mesh position={[0, HUB, 0.12]}>
         <torusGeometry args={[0.86, 0.022, 10, 48]} />
         <meshStandardMaterial color="#f6efe2" roughness={0.65} />
       </mesh>
-      <mesh position={[0, 2.2, -0.02]}>
+      <mesh position={[0, HUB, -0.02]}>
         <torusGeometry args={[0.86, 0.01, 8, 48]} />
         <meshStandardMaterial color="#c8794a" metalness={0.65} roughness={0.35} />
       </mesh>
       {[0, 1, 2].map((i) => {
         const an = (i * Math.PI * 2) / 3 + Math.PI / 6;
-        const x = Math.cos(an) * 0.86, y = 2.2 + Math.sin(an) * 0.86;
+        const x = Math.cos(an) * 0.86, y = HUB + Math.sin(an) * 0.86;
         return (
           <group key={i}>
-            <Tube a={[0, 2.2, -0.02]} b={[x, y, -0.02]} r={0.009} c="#c8794a" metal={0.6} />
+            <Tube a={[0, HUB, -0.02]} b={[x, y, -0.02]} r={0.009} c="#c8794a" metal={0.6} />
             <Tube a={[x, y, -0.02]} b={[x, y, 0.12]} r={0.009} c="#c8794a" metal={0.6} />
           </group>
         );
       })}
       <group
         ref={blades}
-        position={[0, 2.2, 0.12]}
+        position={[0, HUB, 0.12]}
         userData={{ dynamic: true }}
       >
         <mesh>
