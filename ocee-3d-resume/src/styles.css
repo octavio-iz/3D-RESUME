@@ -563,3 +563,36 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
   .actions a, .actions button { font-size: 0.75rem; }
   .lang button { font-size: 0.75rem; }
 }
+
+/* Get-in-touch pill, pinned bottom right (Dec 21) */
+.contact-fab {
+  position: fixed;
+  right: calc(1rem + var(--safe-r));
+  bottom: calc(1rem + var(--safe-b));
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--tint);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--lift);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.contact-fab:hover { transform: translateY(-1px); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04), 0 14px 36px rgba(0, 0, 0, 0.16); }
+.contact-fab:focus-visible { outline: 3px solid var(--tint); outline-offset: 3px; }
+/* Works sits at the bottom: lift it clear of the pill */
+@media (min-width: 641px) { .works { padding-bottom: calc(4vh + var(--safe-b) + 60px); } }
+@media (max-width: 640px) {
+  .contact-fab { right: calc(0.75rem + var(--safe-r)); bottom: calc(0.75rem + var(--safe-b)); min-height: 40px; padding: 0 0.85rem; font-size: 0.8125rem; }
+  /* leave room under the cards so the pill never sits on them */
+  .panel:not(.hero) { padding-bottom: calc(4vh + var(--safe-b) + 52px); }
+  .works { padding-bottom: calc(2.5vh + var(--safe-b) + 52px); }
+}
+@media print { .contact-fab { display: none !important; } }
