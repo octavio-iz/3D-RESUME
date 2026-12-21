@@ -40,6 +40,7 @@ import {
   W,
 } from "./palette";
 import { STOP_COUNT } from "./stops";
+import { drawDecoMural } from "./DecoMural";
 import { DecoFanlight, StainedGlass, WindowNook } from "./StainedGlass";
 
 // Folded tees on one kiosco shelf: one instanced draw call per shelf.
@@ -951,166 +952,10 @@ export function NeonOpen({ position }: { position: V3 }) {
 export function Mural({ lite = false }: { lite?: boolean }) {
   const tex = useMemo(
     () =>
-      // Power-of-two texture; the drawing below is in 1500×1020 units, scaled down.
-      canvasTexture(1024, 512, (g) => {
-        g.scale(1024 / 1500, 512 / 1020);
-        const Wc = 1500,
-          Hc = 1020;
-        // sky bands
-        const sky = g.createLinearGradient(0, 0, 0, Hc);
-        sky.addColorStop(0, "#2f6fd6");
-        sky.addColorStop(0.35, "#6fc3ff");
-        sky.addColorStop(0.62, "#ffb36b");
-        sky.addColorStop(1, "#ffe08a");
-        g.fillStyle = sky;
-        g.fillRect(0, 0, Wc, Hc);
-        // striped sun
-        const sx = Wc * 0.55,
-          sy = Hc * 0.55,
-          sr = 260;
-        g.save();
-        g.beginPath();
-        g.arc(sx, sy, sr, 0, Math.PI * 2);
-        g.clip();
-        const sun = g.createLinearGradient(0, sy - sr, 0, sy + sr);
-        sun.addColorStop(0, "#fff36b");
-        sun.addColorStop(1, "#ff7a59");
-        g.fillStyle = sun;
-        g.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
-        g.fillStyle = "#ff8fb1";
-        for (let i = 0; i < 6; i++)
-          g.fillRect(sx - sr, sy + 40 + i * 36, sr * 2, 6 + i * 3);
-        g.restore();
-        // plum ink round the sun disc
-        g.strokeStyle = "rgba(42,27,61,0.55)";
-        g.lineWidth = 6;
-        g.beginPath();
-        g.arc(sx, sy, sr, 0, Math.PI * 2);
-        g.stroke();
-        // sun rays
-        g.strokeStyle = "rgba(255,246,200,0.7)";
-        g.lineWidth = 14;
-        g.lineCap = "round";
-        for (let i = 0; i < 14; i++) {
-          const a = Math.PI + (i / 13) * Math.PI;
-          g.beginPath();
-          g.moveTo(sx + Math.cos(a) * (sr + 30), sy + Math.sin(a) * (sr + 30));
-          g.lineTo(sx + Math.cos(a) * (sr + 90), sy + Math.sin(a) * (sr + 90));
-          g.stroke();
-        }
-        // sierras
-        const hills = (base: number, amp: number, col: string, ph: number) => {
-          g.fillStyle = col;
-          g.beginPath();
-          g.moveTo(0, Hc);
-          for (let x = 0; x <= Wc; x += 20)
-            g.lineTo(
-              x,
-              base -
-                Math.abs(Math.sin(x / 210 + ph)) * amp -
-                Math.sin(x / 90 + ph) * amp * 0.15,
-            );
-          g.lineTo(Wc, Hc);
-          g.fill();
-          // fine plum ink along the ridge
-          g.strokeStyle = "rgba(42,27,61,0.78)";
-          g.lineWidth = 8;
-          g.stroke();
-        };
-        hills(Hc * 0.74, 150, "#a45fc9", 0.4);
-        hills(Hc * 0.84, 110, "#6f3fa8", 2.0);
-        // water / city line
-        g.fillStyle = "#2ec4b6";
-        g.fillRect(0, Hc * 0.86, Wc, Hc * 0.14);
-        g.strokeStyle = "#b8f2e6";
-        g.lineWidth = 6;
-        for (let i = 0; i < 3; i++) {
-          g.beginPath();
-          for (let x = 0; x <= Wc; x += 10)
-            g.lineTo(x, Hc * 0.89 + i * 32 + Math.sin(x / 40 + i) * 6);
-          g.stroke();
-        }
-        // sprout rising out of the sun
-        g.strokeStyle = "#1fab89";
-        g.lineWidth = 18;
-        g.beginPath();
-        g.moveTo(sx, sy + 120);
-        g.quadraticCurveTo(sx + 10, sy - 60, sx, sy - 170);
-        g.stroke();
-        // ...and a thin ink edge along the stem
-        g.strokeStyle = "rgba(42,27,61,0.6)";
-        g.lineWidth = 3;
-        g.stroke();
-        const leaf = (
-          x: number,
-          y: number,
-          len: number,
-          ang: number,
-          col: string,
-        ) => {
-          g.save();
-          g.translate(x, y);
-          g.rotate(ang);
-          g.fillStyle = col;
-          g.beginPath();
-          g.moveTo(0, 0);
-          g.bezierCurveTo(
-            len * 0.3,
-            -len * 0.4,
-            len * 0.8,
-            -len * 0.35,
-            len,
-            0,
-          );
-          g.bezierCurveTo(len * 0.8, len * 0.35, len * 0.3, len * 0.4, 0, 0);
-          g.fill();
-          g.strokeStyle = "rgba(42,27,61,0.92)";
-          g.lineWidth = 7;
-          g.stroke();
-          g.strokeStyle = "rgba(255,255,255,0.45)";
-          g.lineWidth = 5;
-          g.beginPath();
-          g.moveTo(0, 0);
-          g.lineTo(len * 0.95, 0);
-          g.stroke();
-          g.restore();
-        };
-        leaf(sx, sy - 150, 170, -0.6, "#3ddc97");
-        leaf(sx, sy - 100, 150, Math.PI + 0.5, "#1fab89");
-        // big tropical leaves framing the corners
-        const fronds: [number, number, number, number, string][] = [
-          [-40, Hc + 40, 520, -0.9, "#1fab89"],
-          [-60, Hc - 120, 460, -0.45, "#3ddc97"],
-          [Wc + 40, Hc + 30, 520, Math.PI + 0.9, "#1fab89"],
-          [Wc + 60, Hc - 140, 440, Math.PI + 0.45, "#3ddc97"],
-          [-30, -30, 380, 0.6, "#2bc48a"],
-          [Wc + 30, -30, 360, Math.PI - 0.6, "#2bc48a"],
-        ];
-        fronds.forEach(([x, y, len, a, c]) => {
-          leaf(x, y, len, a, c);
-          // monstera-style slits
-          g.save();
-          g.translate(x, y);
-          g.rotate(a);
-          g.strokeStyle = "rgba(0,0,0,0)";
-          g.fillStyle = "rgba(255,111,168,0.0)";
-          g.restore();
-        });
-        // flamingo-pink birds
-        g.strokeStyle = "#fff0f6";
-        g.lineWidth = 7;
-        [
-          [300, 220],
-          [380, 180],
-          [1150, 260],
-          [1230, 210],
-        ].forEach(([x, y]) => {
-          g.beginPath();
-          g.moveTo(x - 30, y);
-          g.quadraticCurveTo(x - 15, y - 18, x, y);
-          g.quadraticCurveTo(x + 15, y - 18, x + 30, y);
-          g.stroke();
-        });
+      // Power-of-two texture; the drawing is in 1500×1020 units, scaled down.
+      canvasTexture(2048, 1024, (g) => {
+        g.scale(2048 / 1500, 1024 / 1020);
+        drawDecoMural(g);
       }),
     [],
   );
