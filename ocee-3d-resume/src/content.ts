@@ -159,9 +159,9 @@ const en: Copy = {
       title: "La Teteria logo",
       description: "Logo design for La Teteria, first drawn in Procreate for its Instagram profile.",
       detail: "Followed by a vector logo kit for its social media team.",
-      thumb: "",
+      thumb: "./thumbs/la-teteria.webp",
       tags: ["Logo design", "Procreate", "Vector"],
-      href: "",
+      href: "./la-teteria/?lang=en",
     },
     {
       title: "Polo photography",
@@ -292,9 +292,9 @@ const es: Copy = {
       title: "Logo de La Teteria",
       description: "Diseño de logo para La Teteria, dibujado primero en Procreate para su perfil de Instagram.",
       detail: "Después, un kit vectorial del logo para su equipo de redes.",
-      thumb: "",
+      thumb: "./thumbs/la-teteria.webp",
       tags: ["Diseño de logo", "Procreate", "Vector"],
-      href: "",
+      href: "./la-teteria/?lang=es",
     },
     {
       title: "Fotografía de polo",
