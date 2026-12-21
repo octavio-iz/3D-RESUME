@@ -40,6 +40,7 @@ import {
   W,
 } from "./palette";
 import { STOP_COUNT } from "./stops";
+import { DecoFanlight, StainedGlass, WindowNook } from "./StainedGlass";
 
 // Folded tees on one kiosco shelf: one instanced draw call per shelf.
 const TEE_COLORS = [
@@ -117,6 +118,9 @@ export function useStucco() {
     return tex;
   }, []);
 }
+
+// Stained-glass window right of the door (a hole through the front wall)
+const WIN_L = 2.3, WIN_R = 3.2, WIN_B = 1.0, WIN_T = 2.4;
 
 // The kiosco window: a hole in the front wall, so the kiosco is a little room.
 // The studio behind the door: deeper than the rest of the hollow front strip,
@@ -225,13 +229,23 @@ export function Facade({ lite = false }: { lite?: boolean }) {
           sharp
         />
       ))}
-      <Box
-        p={[(DOOR_R + W / 2) / 2, H / 2, z - 0.075]}
-        s={[W / 2 - DOOR_R, H, 0.15]}
-        c="#ffffff"
-        map={stucco}
-        sharp
-      />
+      {/* right of the door, with a hole for the stained-glass window so the
+          studio shows through it: left of it, right of it, below, above */}
+      {[
+        [DOOR_R, WIN_L, 0, H],
+        [WIN_R, W / 2, 0, H],
+        [WIN_L, WIN_R, 0, WIN_B],
+        [WIN_L, WIN_R, WIN_T, H],
+      ].map(([x0, x1, y0, y1], i) => (
+        <Box
+          key={`w${i}`}
+          p={[(x0 + x1) / 2, (y0 + y1) / 2, z - 0.075]}
+          s={[x1 - x0, y1 - y0, 0.15]}
+          c="#ffffff"
+          map={stucco}
+          sharp
+        />
+      ))}
       <Box
         p={[dx, (DOOR_H + H) / 2, z - 0.075]}
         s={[DOOR_R - DOOR_L, H - DOOR_H, 0.15]}
@@ -390,14 +404,15 @@ export function Facade({ lite = false }: { lite?: boolean }) {
       <group position={[dx, 0, z]}>
         {/* the door swings open (inward) when the camera reaches it */}
         <SwingDoor />
-        <mesh position={[0, 2.5, 0.04]} rotation={[0, 0, 0]}>
-          <circleGeometry args={[0.55, 32, 0, Math.PI]} />
-          <meshStandardMaterial
-            color="#b8f2e6"
-            emissive="#ff9ecf"
-            emissiveIntensity={0.15}
-          />
-        </mesh>
+        {/* Art Deco solar sunburst fanlight, sized to sit fully below the
+            solar pergola (it used to run up under the louvers) */}
+        <group position={[0, 2.5, 0.04]}>
+          <DecoFanlight r={0.36} />
+          <mesh position={[0, 0, -0.005]}>
+            <torusGeometry args={[0.385, 0.028, 6, 32, Math.PI]} />
+            <meshStandardMaterial color={C.cornice} roughness={0.7} />
+          </mesh>
+        </group>
         {/* door frame */}
         {/* frame overlaps the opening's edge, so its faces never sit flush
             with the wall's cut faces (that z-fight showed as flicker) */}
@@ -409,27 +424,22 @@ export function Facade({ lite = false }: { lite?: boolean }) {
         <Doormat p={[0, 0.203, 0.36]} size={[0.8, 0.46]} />
       </group>
 
-      {/* ── Window with iron reja and flower pots ── */}
+      {/* ── Stained-glass window with a sill of flower pots ── */}
       <group position={[wx, 0, z]}>
         <Awning position={[0, 2.62, 0.25]} width={1.15} />
-        <Box
-          p={[0, 1.7, 0.01]}
-          s={[0.9, 1.4, 0.08]}
-          c="#5fa8d3"
-          emissive="#ff9ecf"
-          emissiveIntensity={0.1}
-          roughness={0.3}
-        />
-        {[-0.3, -0.1, 0.1, 0.3].map((x) => (
-          <mesh key={x} position={[x, 1.7, 0.18]}>
-            <cylinderGeometry args={[0.015, 0.015, 1.45, 6]} />
-            <meshStandardMaterial
-              color={C.iron}
-              metalness={0.6}
-              roughness={0.5}
-            />
-          </mesh>
+        {/* stained glass in a slim iron frame; the room shows through it */}
+        <group position={[0, 1.7, -0.06]}>
+          <StainedGlass w={WIN_R - WIN_L} h={WIN_T - WIN_B} />
+        </group>
+        {[
+          [0, 0.71, 0.96, 0.04],
+          [0, -0.71, 0.96, 0.04],
+          [-0.47, 0, 0.04, 1.46],
+          [0.47, 0, 0.04, 1.46],
+        ].map(([x, y, w, h], i) => (
+          <Box key={i} p={[x, 1.7 + y, 0.02]} s={[w, h, 0.06]} c={C.iron} metalness={0.5} />
         ))}
+        <WindowNook lite={lite} />
         <Box
           p={[0, 1.0, 0.16]}
           s={[1.0, 0.06, 0.3]}
@@ -1194,6 +1204,17 @@ function SignSolarAwning() {
 }
 
 // Door leaf hinged on its left edge; opens while the camera is at the door stop.
+const DOOR_PAINT = "#b8694c";
+const DOOR_PANEL = "#a95c40";
+// A raised door panel: a flat square field with bevelled sides, built as a
+// four-sided frustum (scaled to the panel's size where it is used).
+const bevelPanel = (() => {
+  const g = new THREE.CylinderGeometry(0.43 * Math.SQRT2, 0.5 * Math.SQRT2, 0.03, 4, 1);
+  g.rotateY(Math.PI / 4);
+  g.rotateX(Math.PI / 2);
+  return g;
+})();
+
 export function SwingDoor() {
   const ref = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
@@ -1214,30 +1235,31 @@ export function SwingDoor() {
     <group ref={ref} position={[-0.55, 0, -0.06]} userData={{ dynamic: true }}>
       <StaticBatch>
         <group position={[0.55, 0, 0]}>
+          {/* sun-faded terracotta, as on old Córdoba and Miami doors, flat
+              shaded so the ink pass reads it Moebius-style */}
           <Box
             p={[0, 1.25, 0]}
             s={[1.08, 2.48, 0.08]}
-            c={C.wood}
-            roughness={0.7}
+            c={DOOR_PAINT}
+            roughness={0.85}
           />
+          {/* four raised panels with slight bevelled edges */}
           {[-0.25, 0.25].map((x) =>
             [0.7, 1.7].map((y) => (
-              <Box
-                key={`${x}${y}`}
-                p={[x, y, 0.05]}
-                s={[0.4, 0.75, 0.04]}
-                c="#5fd0c3"
-              />
+              <mesh key={`${x}${y}`} geometry={bevelPanel} position={[x, y, 0.04]} scale={[0.4, 0.75, 1]}>
+                <meshStandardMaterial color={DOOR_PANEL} roughness={0.85} flatShading />
+              </mesh>
             )),
           )}
-          <mesh position={[0.36, 1.25, 0.09]}>
-            <torusGeometry args={[0.06, 0.015, 8, 16]} />
-            <meshStandardMaterial
-              color="#c9a227"
-              metalness={0.8}
-              roughness={0.3}
-            />
+          {/* old-school brass lever handle on a backplate, with a keyhole */}
+          <Box p={[0.38, 1.12, 0.05]} s={[0.06, 0.26, 0.014]} c="#b8892e" metalness={0.8} roughness={0.35} />
+          <Tube a={[0.38, 1.18, 0.055]} b={[0.38, 1.18, 0.1]} r={0.011} c="#c9a043" metal={0.8} />
+          <Tube a={[0.38, 1.18, 0.1]} b={[0.24, 1.165, 0.1]} r={0.011} c="#c9a043" metal={0.8} />
+          <mesh position={[0.235, 1.165, 0.1]}>
+            <sphereGeometry args={[0.016, 10, 8]} />
+            <meshStandardMaterial color="#c9a043" metalness={0.8} roughness={0.3} />
           </mesh>
+          <Box p={[0.38, 1.05, 0.058]} s={[0.012, 0.03, 0.004]} c="#2a1b3d" sharp />
         </group>
       </StaticBatch>
     </group>
