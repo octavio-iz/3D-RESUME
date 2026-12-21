@@ -133,14 +133,16 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
       if (kioscoFocus() < 0.02) setShown(true);
       return;
     }
-    // Once per visit to the kiosk (Ocee's ask): wait 1 s after the zoom, hold
-    // the shaka 2 s, then hands stay on the counter until the next visit.
+    // Once per visit to the kiosk: wait 1 s after the zoom, then a small
+    // hello wave for 2 s (Ocee, Dec 21: in place of the shaka), then hands
+    // stay on the counter until the next visit.
     held.current = kioscoFocus() > 0.9 ? held.current + dt : 0;
     const ph = held.current - 1;
     const target = ph >= 0 && ph < 2 ? 1 : 0;
     k.current += (target - k.current) * Math.min(1, dt * 7);
     const t = k.current * k.current * (3 - 2 * k.current);
-    const wiggle = Math.sin(st.clock.elapsedTime * 7) * 0.22 * t; // half the old range (Ocee's ask)
+    // the wave: the open hand sways side to side from the wrist
+    const wave = Math.sin(st.clock.elapsedTime * 6) * 0.3 * t;
     if (target === 0 && k.current < 0.001) {
       if (resting.current) return;
       k.current = 0;
@@ -155,46 +157,42 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
 
     for (const sd of [1, -1]) {
       const side = sd > 0 ? "Left" : "Right";
-      const up = sd < 0 ? t : 0; // his right arm (−x) does the shaka
+      const up = sd < 0 ? t : 0; // his right arm (−x) waves
       const arm = b[side + "Arm"], fore = b[side + "ForeArm"], hand = b[side + "Hand"];
       const S = modelPos(rig, arm, tmp.S);
-      // hands flat on the counter ledge, or up by the face for the shaka
+      // hands flat on the counter ledge, or raised a little for the wave:
+      // the wrist a bit below the shoulder, out to the side and forward
       const rest = V(sd * 0.21, REST_Y, 0.25);
-      // wrist at shoulder height in front of him: the forearm slopes up from an
-      // outward, lower elbow, which puts the thumb above the pinky (Ocee's ask)
-      const shaka = S.clone().add(V(sd * 0.02, 0.02, 0.32));
-      const T = tmp.T.lerpVectors(rest, shaka, up);
+      const hello = S.clone().add(V(sd * 0.12, -0.08, 0.2));
+      const T = tmp.T.lerpVectors(rest, hello, up);
       const pole = tmp.P.lerpVectors(V(sd, -0.25, -0.7), V(sd, -1, 0.1), up);
       const E = midJoint(S, T, geo.upper, geo.fore, pole);
       const f0 = V(sd, 0, 0), u0 = V(0, 0, 1);
       orient(rig, arm, f0, u0, E.clone().sub(S), V(-sd * 0.4, 0, 1));
       const thumbIn = V(-sd, 0, 0);
       const E2 = modelPos(rig, fore);
-      // for the shaka the forearm turns over (pronates) half a turn, so the
-      // back of the hand, knuckles out, faces the street (Ocee's ask)
       const foreDir = T.clone().sub(E2).normalize();
-      const turn = sd < 0 ? -Math.PI * up : 0;
-      const foreUp = thumbIn.clone().addScaledVector(foreDir, -thumbIn.dot(foreDir)).normalize().applyAxisAngle(foreDir, turn);
+      const foreUp = thumbIn.clone().addScaledVector(foreDir, -thumbIn.dot(foreDir)).normalize();
       orient(rig, fore, f0, u0, foreDir, foreUp);
-      // hand: fingers forward along the counter, or up for the shaka
-      // shaka hand straight on from the forearm, no wrist bend (Ocee's ask)
-      const shakaF = foreDir.clone();
-      tmp.F.lerpVectors(V(sd * 0.25, -0.06, 1), shakaF, up).normalize();
-      // the shaka shake: a pure roll of the hand about its own long axis,
-      // rocking thumb and pinky back and forth. The fingers keep pointing
-      // the same way, so there's no side-to-side swing at all.
+      // hand: fingers forward along the counter, or up with the palm to the
+      // street for the wave (thumb toward the middle of his body), swaying
+      // side to side about the palm's facing direction
+      const helloF = V(0, 1, 0.12).normalize();
+      tmp.F.lerpVectors(V(sd * 0.25, -0.06, 1), helloF, up).normalize();
       const handUp = thumbIn.clone();
-      if (sd < 0 && (wiggle !== 0 || up > 0)) {
-        const axis = tmp.F.clone().normalize();
-        handUp.addScaledVector(axis, -handUp.dot(axis)).normalize().applyAxisAngle(axis, turn + wiggle);
+      if (sd < 0 && up > 0) {
+        const palm = V(0, 0, 1);
+        tmp.F.applyAxisAngle(palm, wave);
+        handUp.applyAxisAngle(palm, wave);
+        handUp.addScaledVector(tmp.F, -handUp.dot(tmp.F)).normalize();
       }
       orient(rig, hand, f0, u0, tmp.F, handUp);
       // fingers: relaxed on the counter, a touch more curl toward the pinky;
-      // the shaka curls the middle three
+      // nearly straight and open for the wave
       const curlAxis = V(0, 0, -sd);
       FINGERS.forEach((f, fi) => {
         const base = 0.16 + fi * 0.05;
-        const c = fi < 3 ? base + up * (1.57 - base) : base * (1 - up);
+        const c = base + up * (0.06 - base);
         for (let j = 1; j <= 3; j++) bend(rig, b[`${side}Hand${f}${j}`], curlAxis, c * (j === 1 ? 0.9 : 1.1));
       });
     }

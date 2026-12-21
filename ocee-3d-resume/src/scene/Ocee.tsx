@@ -118,8 +118,9 @@ function Arm({ sd, shaka = false }: { sd: number; shaka?: boolean }) {
   // rest pose: both hands flat on the counter; shaka pose: hand up by the face
   const restE = useMemo(() => new THREE.Vector3(sd * 0.25, 1.09, 0.1), [sd]);
   const restH = useMemo(() => new THREE.Vector3(sd * 0.17, 0.94, 0.3), [sd]);
-  const upE = useMemo(() => new THREE.Vector3(sd * 0.3, 1.16, 0.16), [sd]);
-  const upH = useMemo(() => new THREE.Vector3(sd * 0.27, 1.43, 0.3), [sd]);
+  // wave pose (Ocee, Dec 21, in place of the shaka): hand raised a little
+  const upE = useMemo(() => new THREE.Vector3(sd * 0.3, 1.1, 0.14), [sd]);
+  const upH = useMemo(() => new THREE.Vector3(sd * 0.3, 1.3, 0.28), [sd]);
   useFrame((st, dt) => {
     // Shaka rhythm once zoomed in: wait 1 s, hold the shaka 2 s, rest 5 s, repeat.
     let target = 0;
@@ -132,8 +133,8 @@ function Arm({ sd, shaka = false }: { sd: number; shaka?: boolean }) {
     const t = k.current * k.current * (3 - 2 * k.current);
     tE.lerpVectors(restE, upE, t).sub(S).normalize().multiplyScalar(L1).add(S);
     tB.lerpVectors(restH, upH, t);
-    // a little Ronaldinho wiggle of the wrist once the hand is up
-    const w = Math.sin(st.clock.elapsedTime * 7) * 0.45 * t;
+    // a small side-to-side wave once the hand is up
+    const w = Math.sin(st.clock.elapsedTime * 6) * 0.3 * t;
     tH.copy(tB).sub(tE).normalize().multiplyScalar(L2).add(tE);
     placeLimb(upper.current, S, tE);
     placeLimb(fore.current, tE, tH);
@@ -148,7 +149,7 @@ function Arm({ sd, shaka = false }: { sd: number; shaka?: boolean }) {
     if (hand.current) {
       hand.current.position.copy(tH);
       hand.current.visible = t >= 0.5;
-      hand.current.rotation.set(0, sd * 0.25, w - sd * 0.55); // tilted so the pinky points out
+      hand.current.rotation.set(0, sd * 0.1, w);
     }
   });
   const skin = mat(SKIN, 0.5);
@@ -171,9 +172,9 @@ function Arm({ sd, shaka = false }: { sd: number; shaka?: boolean }) {
           </group>
         </group>
       </group>
-      {/* shaka: palm to the street, thumb and pinky out, middle fingers curled */}
+      {/* hello: open hand, palm to the street */}
       <group ref={hand}>
-        <Hand sd={sd} curl={[1.35, 1.4, 1.35, 0]} thumb={1} splay={[0, 0, 0, 0.55]} material={skin} />
+        <Hand sd={sd} curl={[0.08, 0.06, 0.08, 0.1]} thumb={0.3} splay={[-0.06, 0, 0.04, 0.1]} material={skin} />
       </group>
     </group>
   );

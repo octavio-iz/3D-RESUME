@@ -52,7 +52,7 @@ export default function SceneCanvas({ onReady }: { onReady: () => void }) {
 }
 
 // Desktop: every display frame while the visitor scrolls or moves the mouse (and on the kiosk
-// and Works stops, where the shaka and the 2CV play), but once the page has
+// and Works stops, where the wave and the 2CV play), but once the page has
 // been still for 2 s elsewhere, every other frame. The ambient motion (palms,
 // water, clouds) still reads smoothly at that rate, and the GPU does half
 // the work, so the fans and battery get a rest.
@@ -105,7 +105,7 @@ function DesktopClock() {
 // map redrawn on every third frame (only the few moving things change it).
 // Once the page has been still for 2 s, stops without much motion drop to
 // ~15 frames a second (shadows every 6th), which saves battery and heat;
-// the kiosk (shaka) and Works (the 2CV) keep 30.
+// the kiosk (wave) and Works (the 2CV) keep 30.
 function PhoneClock() {
   const { invalidate, gl } = useThree();
   useEffect(() => {
