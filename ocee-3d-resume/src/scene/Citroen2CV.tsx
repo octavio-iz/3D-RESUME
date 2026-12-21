@@ -13,9 +13,9 @@ import { updateWorkPops } from "./workPops";
 // camera sits on the final (Works) view: 1 s after arriving it drives by
 // once; it comes again only after leaving the view and returning. Sizes are real-world metres (3.86 m
 // long, 1.48 m wide). Body: an extruded, bevelled side profile with the
-// 2CV's sloping tail, upright windscreen and long rounded bonnet; separate
-// black front wings, rear wheel spats, round lamps on a bar, a rolled canvas
-// roof and tall thin tyres.
+// 2CV's sloping tail, upright windscreen and long rounded bonnet, with deep
+// rounded edges; bulging fenders over all four wheels, a rear window on the
+// tail, round lamps on a bar, a rolled canvas roof and tall thin tyres.
 
 const BODY = "#1f3a6d"; // dark blue
 const WING = "#1f3a6d"; // wings in the body colour
@@ -23,24 +23,34 @@ const ACCENT = "#f6f4ee"; // white accents
 const CANVAS = "#f6f4ee"; // white canvas roof
 const CHROME = { color: "#dfe4ea", metalness: 1, roughness: 0.18 };
 
+// Dec 21 (Ocee: "more round overall, like the Citroën"): the body's edges
+// are rounded with a much deeper bevel (16 cm, up from 8). To keep the car
+// the same outside size, the profile below is drawn in the old coordinates
+// and pulled in by T before extruding.
+const BEVEL = 0.16;
+const T = (x: number, y: number): [number, number] => [x * 0.958, 0.42 + (y - 0.34) * 0.871];
 function sideProfile() {
   const s = new THREE.Shape();
-  s.moveTo(-1.84, 0.34);
-  s.lineTo(1.8, 0.34);
-  s.quadraticCurveTo(1.93, 0.36, 1.92, 0.58); // nose
-  s.quadraticCurveTo(1.9, 0.86, 1.55, 0.94); // top of the grille
-  s.quadraticCurveTo(0.95, 1.08, 0.5, 1.1); // long bonnet
-  s.lineTo(0.18, 1.52); // windscreen
-  s.quadraticCurveTo(0.12, 1.58, 0.0, 1.58);
-  s.lineTo(-0.95, 1.57); // roof
-  s.quadraticCurveTo(-1.6, 1.5, -1.82, 1.02); // sloping tail
-  s.quadraticCurveTo(-1.93, 0.75, -1.9, 0.5);
-  s.quadraticCurveTo(-1.9, 0.36, -1.84, 0.34);
+  const m = (x: number, y: number) => s.moveTo(...T(x, y));
+  const l = (x: number, y: number) => s.lineTo(...T(x, y));
+  const q = (cx: number, cy: number, x: number, y: number) => s.quadraticCurveTo(...T(cx, cy), ...T(x, y));
+  m(-1.84, 0.34);
+  l(1.8, 0.34);
+  q(1.93, 0.36, 1.92, 0.58); // nose
+  q(1.9, 0.86, 1.55, 0.94); // top of the grille
+  q(0.95, 1.08, 0.5, 1.1); // long bonnet
+  l(0.18, 1.52); // windscreen
+  q(0.12, 1.58, 0.0, 1.58);
+  l(-0.95, 1.57); // roof
+  q(-1.6, 1.5, -1.82, 1.02); // sloping tail
+  q(-1.93, 0.75, -1.9, 0.5);
+  q(-1.9, 0.36, -1.84, 0.34);
   return s;
 }
 
-// side window outlines (x, y) — a front door window and a rear window
-const WINDOWS: [number, number][][] = [
+// side window outlines (x, y) — a front door window and a rear door window
+// (drawn in the old coordinates, pulled in by T like the body)
+const WINDOWS: [number, number][][] = ([
   [
     [0.12, 1.12],
     [0.12, 1.5],
@@ -54,7 +64,23 @@ const WINDOWS: [number, number][][] = [
     [-1.4, 1.3],
     [-1.4, 1.12],
   ],
-];
+] as [number, number][][]).map((w) => w.map(([x, y]) => T(x, y)));
+
+// a rounded rectangle, centred
+function roundRect(w: number, h: number, r: number) {
+  const s = new THREE.Shape();
+  const x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y);
+  s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r);
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h);
+  s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r);
+  s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
 
 function plateTexture() {
   return canvasTexture(256, 64, (g) => {
@@ -119,32 +145,18 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
   const prevX = useRef(-99);
   const parts = useMemo(() => {
     const body = new THREE.ExtrudeGeometry(sideProfile(), {
-      depth: 1.2,
+      depth: 1.0,
       bevelEnabled: true,
-      bevelThickness: 0.14,
-      bevelSize: 0.08,
-      bevelSegments: 6,
-      curveSegments: 24,
+      bevelThickness: 0.24,
+      bevelSize: BEVEL,
+      bevelSegments: 12,
+      curveSegments: 32,
     });
-    body.translate(0, 0, -0.6);
+    body.translate(0, 0, -0.5);
     body.computeVertexNormals();
-    // front wing: an arch over the wheel, bulging out from the body side
-    const ws = new THREE.Shape();
-    ws.moveTo(-0.5, 0.4);
-    ws.quadraticCurveTo(-0.46, 0.98, 0.05, 1.0);
-    ws.quadraticCurveTo(0.45, 0.98, 0.62, 0.6);
-    ws.lineTo(0.62, 0.42);
-    ws.lineTo(0.42, 0.42);
-    ws.absarc(0, 0.32, 0.4, 0.25, Math.PI - 0.15, false);
-    ws.lineTo(-0.5, 0.4);
-    const wing = new THREE.ExtrudeGeometry(ws, {
-      depth: 0.12,
-      bevelEnabled: true,
-      bevelThickness: 0.06,
-      bevelSize: 0.05,
-      bevelSegments: 5,
-      curveSegments: 20,
-    });
+    // fenders (Ocee, Dec 21): rounded shells that bulge out over each
+    // wheel, open underneath so the tyre shows below the hub
+    const fender = new THREE.SphereGeometry(1, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2);
     const win = WINDOWS.map((pts) => new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)))));
     // windscreen: quad following the windscreen slope
     const screen = new THREE.PlaneGeometry(1.15, 0.47);
@@ -155,7 +167,8 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
     hub.rotateX(Math.PI / 2);
     // ribs that sit on a quadratic stretch of the side profile, lifted by the
     // extrusion bevel so they ride on the surface rather than sink into it
-    const onProfile = (p0: [number, number], c: [number, number], p1: [number, number], t0: number, t1: number, lift = 0.085) => {
+    const onProfile = (P0: [number, number], C0: [number, number], P1: [number, number], t0: number, t1: number, lift = BEVEL + 0.005) => {
+      const p0 = T(...P0), c = T(...C0), p1 = T(...P1);
       const pts: THREE.Vector3[] = [];
       for (let i = 0; i <= 16; i++) {
         const t = t0 + ((t1 - t0) * i) / 16;
@@ -192,12 +205,13 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
       40,
     );
     bucket.rotateZ(-Math.PI / 2); // point the open end forward (+x)
-    return { body, wing, win, screen, tyre, rim, hub, rib, tailRib, swage, bucket };
+    return { body, fender, win, screen, tyre, rim, hub, rib, tailRib, swage, bucket };
   }, []);
   const mats = useMemo(
     () => ({
       body: new THREE.MeshPhysicalMaterial({ color: BODY, roughness: 0.32, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.3 }),
-      wing: new THREE.MeshPhysicalMaterial({ color: WING, roughness: 0.3, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.1 }),
+      // double-sided: the fender shells are open underneath
+      wing: new THREE.MeshPhysicalMaterial({ color: WING, roughness: 0.3, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.1, side: THREE.DoubleSide }),
       glass: new THREE.MeshPhysicalMaterial({ color: "#1c2733", roughness: 0.03, metalness: 0.6, clearcoat: 1, envMapIntensity: 1.6, side: THREE.DoubleSide }),
       canvas: new THREE.MeshStandardMaterial({ color: CANVAS, roughness: 0.95 }),
       chrome: new THREE.MeshStandardMaterial(CHROME),
@@ -208,6 +222,7 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
       reflector: new THREE.MeshStandardMaterial({ color: "#f2f4f7", metalness: 1, roughness: 0.08 }),
       red: new THREE.MeshStandardMaterial({ color: "#c81d25", emissive: "#7a0a10", emissiveIntensity: 0.6 }),
       seat: new THREE.MeshStandardMaterial({ color: "#5a4a3c", roughness: 0.9 }),
+      seal: new THREE.MeshStandardMaterial({ color: "#1b1b1f", roughness: 0.7, side: THREE.DoubleSide }),
       plate: new THREE.MeshStandardMaterial({ map: plateTexture(), roughness: 0.4 }),
       emblem: new THREE.MeshStandardMaterial({ map: emblemTexture(), transparent: true, alphaTest: 0.5, roughness: 0.35 }),
       shadow: new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, toneMapped: false }),
@@ -282,24 +297,12 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
           <planeGeometry args={[0.24, 0.24]} />
         </mesh>
       ))}
-      {/* strapped travel roll on the rear deck */}
-      <group position={[-1.45, 1.48, 0]} rotation={[0, 0, -0.55]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.canvas} castShadow>
-          <cylinderGeometry args={[0.11, 0.11, 0.88, 18]} />
-        </mesh>
-        {[-0.26, 0.26].map((z) => (
-          <mesh key={z} position={[0, 0, z]} material={mats.seat}>
-            <torusGeometry args={[0.114, 0.012, 6, 24]} />
-          </mesh>
-        ))}
-      </group>
-      {/* front wings (black) and rear wheel spats */}
-      {[1, -1].map((s) => (
-        <group key={s}>
-          <mesh geometry={parts.wing} material={mats.wing} position={[1.2, 0, s > 0 ? 0.7 : -0.82]} castShadow />
-          <mesh position={[-1.2, 0.56, s * 0.81]} scale={[0.48, 0.24, 0.04]} material={mats.body}>
-            <sphereGeometry args={[1, 24, 12]} />
-          </mesh>
+      {/* bulging fenders over all four wheels: long front wings that run
+          forward toward the headlamps, shorter rounded rear spats */}
+      {[1, -1].map((side) => (
+        <group key={side}>
+          <mesh geometry={parts.fender} material={mats.wing} position={[1.26, 0.33, side * 0.72]} scale={[0.74, 0.56, 0.22]} castShadow />
+          <mesh geometry={parts.fender} material={mats.wing} position={[-1.2, 0.33, side * 0.72]} scale={[0.6, 0.5, 0.2]} castShadow />
         </group>
       ))}
       {/* side windows, both sides */}
@@ -309,12 +312,17 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
         )),
       )}
       {/* windscreen and rear window */}
-      <group position={[0.41, 1.36, 0]} rotation={[0, 0, 0.65]}>
+      <group position={[0.462, 1.368, 0]} rotation={[0, 0, 0.65]}>
         <mesh geometry={parts.screen} material={mats.glass} rotation={[0, Math.PI / 2, 0]} />
       </group>
-      <group position={[-1.48, 1.3, 0]} rotation={[0, 0, -0.85]}>
-        <mesh material={mats.glass} rotation={[0, -Math.PI / 2, 0]}>
-          <planeGeometry args={[0.8, 0.3]} />
+      {/* rear window (Ocee, Dec 21): a wide rounded pane on the sloping
+          tail, in a dark rubber surround, no longer hidden by a travel roll */}
+      <group position={[-1.364, 1.556, 0]} rotation={[0, 0, -1.17]}>
+        <mesh material={mats.seal} rotation={[0, -Math.PI / 2, 0]} position={[-0.004, 0, 0]}>
+          <shapeGeometry args={[roundRect(0.9, 0.36, 0.08)]} />
+        </mesh>
+        <mesh material={mats.glass} rotation={[0, -Math.PI / 2, 0]} position={[-0.01, 0, 0]}>
+          <shapeGeometry args={[roundRect(0.8, 0.28, 0.06)]} />
         </mesh>
       </group>
       {/* door seams + handles */}
@@ -349,10 +357,10 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
         <cylinderGeometry args={[0.016, 0.016, 1.24, 10]} />
       </mesh>
       {[1, -1].map((s) => (
-        <group key={s} position={[1.72, 1.1, s * 0.6]}>
+        <group key={s} position={[1.72, 1.15, s * 0.6]}>
           {/* stalk down to the bar / wing */}
-          <mesh position={[-0.05, -0.09, 0]} material={mats.chrome}>
-            <cylinderGeometry args={[0.014, 0.02, 0.13, 10]} />
+          <mesh position={[-0.05, -0.115, 0]} material={mats.chrome}>
+            <cylinderGeometry args={[0.014, 0.02, 0.18, 10]} />
           </mesh>
           <mesh geometry={parts.bucket} material={mats.accent} castShadow />
           {/* chrome bezel, reflector and lens */}
