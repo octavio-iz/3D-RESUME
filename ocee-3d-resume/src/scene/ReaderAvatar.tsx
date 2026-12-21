@@ -7,7 +7,6 @@ import { LITE } from "../lite";
 import { Book, PAGE_EVERY, PAGE_RELEASE, pageClock, type BookGrip } from "./Reader";
 import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
-import { slimSleeves } from "./sleeves";
 import { addInkHulls } from "./Primitives";
 import { bend, makeRig, midJoint, modelPos, orient, resetRig, V } from "./avatarRig";
 
@@ -42,8 +41,6 @@ export function ReaderAvatar({ position }: { position: V3 }) {
         mat.depthWrite = true;
       }
     });
-    // top sleeves follow the arm instead of puffing out
-    slimSleeves(scene);
     // same surface detail and ink edge as the rest of the world
     tagAvatarSurfaces(scene, LITE);
     // phones: bold ink outlines (desktop gets them from the ink-line pass)
