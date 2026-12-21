@@ -1,10 +1,35 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 // base "./" keeps asset paths relative, so the build works on GitHub Pages
 // under /<repo>/ as well as at a domain root.
+// The 3D scene used to start downloading only after React had loaded and run.
+// These hints let the browser fetch the scene's code (three.js, the React
+// Three Fiber layer and the scene itself) while the page is still parsing, at
+// low priority so the opening picture and the page's own script come first.
+function preloadScene(): Plugin {
+  return {
+    name: "preload-scene",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        const scene = Object.values(ctx.bundle ?? {}).find(
+          (c) => c.type === "chunk" && c.name === "SceneCanvas",
+        );
+        if (!scene || scene.type !== "chunk") return html;
+        const tags = [...scene.imports, scene.fileName]
+          .filter((f) => f.endsWith(".js") && !html.includes(f))
+          .map((f) => `<link rel="modulepreload" crossorigin href="./${f}" fetchpriority="low">`)
+          .join("\n    ");
+        return html.replace("</head>", `  ${tags}\n  </head>`);
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), preloadScene()],
   base: "./",
   build: {
     chunkSizeWarningLimit: 800,

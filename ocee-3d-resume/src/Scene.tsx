@@ -34,6 +34,8 @@ import { FRONT, H } from "./scene/palette";
 import { StaticBatch } from "./scene/StaticBatch";
 import { GroundMarks } from "./scene/GroundMarks";
 import { Blimp } from "./scene/Blimp";
+import { MoebiusBike } from "./scene/MoebiusBike";
+import { Chameleon } from "./scene/Chameleon";
 import { SUN_POS } from "./scene/Sunflower";
 
 // Gives every material its real-world surface detail (see scene/surface.ts).
@@ -110,7 +112,8 @@ export default function Scene({ lite = false }: { lite?: boolean }) {
           accent="#ff4f8b"
           lean={0.04}
         />
-        <Bike
+        {/* the Moebius bike: tall and skinny, big front wheel, sun canopy */}
+        <MoebiusBike
           position={[-4.7, 0, 0.58]}
           rotation={Math.PI}
           color="#b388eb"
@@ -120,6 +123,7 @@ export default function Scene({ lite = false }: { lite?: boolean }) {
         <Roof />
         <Street />
         <MangoTree />
+        <Chameleon />
         <CommunityGarden position={[-7.0, 0, -1.3]} />
         <Palms />
         <RainCatcher position={[3.38, 0.12, FRONT + 0.35]} />
