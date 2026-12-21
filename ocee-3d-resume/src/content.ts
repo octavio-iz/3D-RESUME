@@ -93,7 +93,7 @@ const en: Copy = {
       period: "2025 – now",
       role: "Founder, Brand & Creative Direction",
       org: "Kiosco · kiosco.us",
-      orgHref: "https://kiosco.us",
+      // no link on the kiosco card (Ocee, Dec 21)
       points: [
         "Sustainable streetwear brand: tees, caps, totes, prints and art.",
         "Sets each drop's sustainability stack: the material, print and packaging.",
@@ -212,7 +212,7 @@ const es: Copy = {
       period: "2025 – hoy",
       role: "Fundador, marca y dirección creativa",
       org: "Kiosco · kiosco.us",
-      orgHref: "https://kiosco.us",
+      // no link on the kiosco card (Ocee, Dec 21)
       points: [
         "Marca de ropa urbana sustentable: camisetas, gorras, bolsas, láminas y arte.",
         "Defino los criterios de cada colección: material, estampado y empaque.",
