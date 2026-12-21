@@ -1,55 +1,72 @@
-import { useMemo } from "react";
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { V3 } from "./palette";
 
-// Moebius ground marks (Ocee, Dec 21): just a few short inked squiggles and
-// little pebbles on the sand around the kiosco, spaced well apart and off the
-// sidewalk and paths, so the ground doesn't read as flat. The squiggles are
-// thin flat ink strokes; the pebbles are pale stones the ink pass outlines.
-const MARKS: { at: V3; turn: number; len: number }[] = [
-  { at: [-4.25, 0, 1.5], turn: 0.4, len: 0.5 },
-  { at: [4.5, 0, -0.6], turn: 2.1, len: 0.45 },
-  { at: [5.6, 0, 1.6], turn: 1.2, len: 0.35 },
-  { at: [-1.8, 0, -3.3], turn: 2.8, len: 0.55 },
-  { at: [2.6, 0, -3.5], turn: 0.9, len: 0.4 },
-];
-const PEBBLES: { at: V3; s: number }[] = [
-  { at: [-4.05, 0, 1.62], s: 0.05 },
-  { at: [4.68, 0, -0.5], s: 0.04 },
-  { at: [4.6, 0, -0.75], s: 0.03 },
-  { at: [-1.6, 0, -3.18], s: 0.055 },
-  { at: [2.78, 0, -3.42], s: 0.035 },
-];
+// A few strange Moebius desert rocks on the ground round the kiosco (Ocee,
+// Dec 21; they replace the ink squiggles, pebbles and the pale painted disc,
+// which read as glitches on the paving). Faceted, flat-shaded and pastel so
+// the ink pass outlines them: a stacked hoodoo, a mushroom rock with a wide
+// cap, an upright ring stone, and a small balanced pair.
+const LILAC = "#c7b3dd";
+const PEACH = "#f6c3a0";
+const OCHRE = "#e9c48c";
+const SAGE = "#9fbf9a";
+const TERRA = "#b8694c";
 
-export function GroundMarks() {
-  const ink = useMemo(() => new THREE.MeshBasicMaterial({ color: "#3a2d4d", transparent: true, opacity: 0.7 }), []);
-  const stone = useMemo(() => new THREE.MeshStandardMaterial({ color: "#d9ccb2", roughness: 1 }), []);
-  // all five strokes in one see-through mesh, so they cost one draw call
-  const strokes = useMemo(
-    () =>
-      mergeGeometries(MARKS.map(({ at, turn, len }, k) => {
-        // a short wavy stroke, like a pen flicked across the ground
-        const pts = Array.from({ length: 6 }, (_, i) => {
-          const u = i / 5;
-          return new THREE.Vector3((u - 0.5) * len, 0, Math.sin(u * Math.PI * 2.2 + k) * len * 0.09);
-        });
-        const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.006, 4, false);
-        geo.scale(1, 0.3, 1);
-        geo.rotateY(turn);
-        geo.translate(at[0], 0.012, at[2]);
-        return geo;
-      })),
-    [],
-  );
+const stone = new THREE.IcosahedronGeometry(1, 1);
+
+function Rock({ p, s, c, r = [0, 0, 0] }: { p: V3; s: V3; c: string; r?: V3 }) {
   return (
-    <group>
-      <mesh geometry={strokes} material={ink} />
-      {PEBBLES.map(({ at, s }, i) => (
-        <mesh key={`p${i}`} material={stone} position={[at[0], s * 0.3, at[2]]} scale={[s, s * 0.5, s * 0.8]} rotation={[0, i * 1.3, 0]}>
-          <sphereGeometry args={[1, 10, 6]} />
-        </mesh>
-      ))}
+    <mesh geometry={stone} position={p} scale={s} rotation={r} castShadow receiveShadow>
+      <meshStandardMaterial color={c} roughness={0.95} flatShading />
+    </mesh>
+  );
+}
+
+function Hoodoo({ at, turn = 0, k = 1 }: { at: V3; turn?: number; k?: number }) {
+  return (
+    <group position={at} rotation={[0, turn, 0]} scale={k}>
+      <Rock p={[0, 0.14, 0]} s={[0.3, 0.16, 0.26]} c={OCHRE} />
+      <Rock p={[0.04, 0.36, 0.02]} s={[0.22, 0.12, 0.2]} c={PEACH} r={[0, 0.6, 0.08]} />
+      <Rock p={[-0.02, 0.53, 0]} s={[0.15, 0.09, 0.14]} c={LILAC} r={[0.1, 1.2, 0]} />
+      <Rock p={[0.01, 0.66, 0.01]} s={[0.09, 0.07, 0.08]} c={TERRA} r={[0, 0.3, 0.2]} />
     </group>
   );
 }
+
+function Mushroom({ at, turn = 0 }: { at: V3; turn?: number }) {
+  return (
+    <group position={at} rotation={[0, turn, 0]}>
+      <mesh position={[0, 0.2, 0]} castShadow>
+        <cylinderGeometry args={[0.11, 0.2, 0.4, 7]} />
+        <meshStandardMaterial color={PEACH} roughness={0.95} flatShading />
+      </mesh>
+      <Rock p={[0.03, 0.46, 0]} s={[0.46, 0.13, 0.38]} c={LILAC} r={[0.06, 0.4, 0]} />
+    </group>
+  );
+}
+
+function RingStone({ at, turn = 0 }: { at: V3; turn?: number }) {
+  return (
+    <group position={at} rotation={[0, turn, 0]}>
+      <mesh position={[0, 0.36, 0]} castShadow>
+        <torusGeometry args={[0.25, 0.11, 6, 10]} />
+        <meshStandardMaterial color={SAGE} roughness={0.95} flatShading />
+      </mesh>
+      <Rock p={[0, 0.06, 0]} s={[0.3, 0.08, 0.2]} c={OCHRE} />
+      <Rock p={[0.42, 0.06, 0.1]} s={[0.08, 0.06, 0.07]} c={TERRA} />
+    </group>
+  );
+}
+
+export function GroundMarks() {
+  // positions on the bare ground, off the sidewalk and paths
+  return (
+    <group>
+      <Hoodoo at={[-6.0, 0, 1.9]} turn={0.5} />
+      <Mushroom at={[4.6, 0, -0.7]} turn={1.1} />
+      <RingStone at={[5.9, 0, 1.5]} turn={-0.6} />
+      <Hoodoo at={[-1.8, 0, -3.4]} turn={2.0} k={0.6} />
+    </group>
+  );
+}
+
