@@ -173,11 +173,29 @@ function KioscoRoom({ lite = false }: { lite?: boolean }) {
       {/* warm fill from the front, at chest height just inside the window, so
           the shopkeeper is lit face-on. (The room light used to hang straight
           above him, and that top-down light shaded his chest like a bust.) */}
-      <pointLight position={[-0.15, 1.45, -0.05]} intensity={lite ? 0.8 : 0.55} distance={lite ? 4 : 2.6} decay={2} color="#ffcb8e" />
+      {/* Dec 21 (Ocee): a spotlight now, 5% softer, from just in front of
+          the counter and aimed at him, so the cone falls on him and not on
+          the product photos clipped up above the window */}
+      <ShopkeeperSpot intensity={lite ? 0.76 : 0.52} distance={lite ? 4 : 2.6} />
       {/* warm light over the back shelves, behind him: lights the tees and
           rims his hair and shoulders off the dark back wall (desktop only) */}
       {!lite && <pointLight position={[0, 2.1, -1.3]} intensity={1.6} distance={3} decay={2} color="#ffd6a4" />}
     </group>
+  );
+}
+
+function ShopkeeperSpot({ intensity, distance }: { intensity: number; distance: number }) {
+  const light = useMemo(() => {
+    const l = new THREE.SpotLight("#ffcb8e", intensity, distance, 0.5, 0.75, 2);
+    l.position.set(-0.15, 1.35, 0.3);
+    l.target.position.set(-0.15, 1.3, -0.62);
+    return l;
+  }, [intensity, distance]);
+  return (
+    <>
+      <primitive object={light} />
+      <primitive object={light.target} />
+    </>
   );
 }
 
@@ -449,23 +467,27 @@ export function Facade({ lite = false }: { lite?: boolean }) {
         ].map(([x, y, w, h], i) => (
           <Box key={`c${i}`} p={[x, 1.7 + y, 0.035]} s={[w, h, 0.08]} c={C.cornice} sharp />
         ))}
+        {/* two sashes that open from the middle (Ocee, Dec 21): outer stiles,
+            rails, and a pair of meeting stiles down the centre */}
         {[
           [-0.42, 0, 0.06, 1.38],
           [0.42, 0, 0.06, 1.38],
           [0, 0.665, 0.9, 0.07],
           [0, -0.655, 0.9, 0.09],
+          [-0.028, 0, 0.05, 1.38],
+          [0.028, 0, 0.05, 1.38],
         ].map(([x, y, w, h], i) => (
           <Box key={`s${i}`} p={[x, 1.7 + y, -0.02]} s={[w, h, 0.045]} c={DOOR_PAINT} sharp />
         ))}
-        {/* hinges */}
-        {[-0.5, 0.5].map((y) => (
-          <mesh key={y} position={[-0.452, 1.7 + y, 0.006]}>
+        {/* hinges, on both outer edges */}
+        {[-0.5, 0.5].flatMap((y) => [-0.452, 0.452].map((x) => [x, y])).map(([x, y]) => (
+          <mesh key={`${x}${y}`} position={[x, 1.7 + y, 0.006]}>
             <cylinderGeometry args={[0.012, 0.012, 0.09, 12]} />
             <meshStandardMaterial color="#c9a44c" metalness={0.8} roughness={0.35} />
           </mesh>
         ))}
-        {/* lever handle */}
-        <group position={[0.42, 1.7, 0.006]}>
+        {/* lever handle on the right-hand meeting stile */}
+        <group position={[0.03, 1.7, 0.006]}>
           <mesh>
             <boxGeometry args={[0.03, 0.1, 0.008]} />
             <meshStandardMaterial color="#c9a44c" metalness={0.8} roughness={0.35} />
@@ -511,18 +533,11 @@ export function Facade({ lite = false }: { lite?: boolean }) {
           spread={0.12}
           size={0.09}
           smooth
+          tight
         />
       ))}
-      {[-2.6, -2.0, -1.2, -0.5].map((x) => (
-        <Leaves
-          key={x}
-          at={[x, H + 0.1, z + 0.25]}
-          n={4}
-          spread={0.3}
-          size={0.13}
-          smooth
-        />
-      ))}
+      {/* (Dec 21, Ocee: the leaf clumps that floated on the cornice ledge
+          near the left corner, with no planter under them, are gone) */}
       {/* Vines above door */}
       {[0.6, 1.2, 1.9, 2.5].map((x) => (
         <Leaves

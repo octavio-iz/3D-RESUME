@@ -108,8 +108,9 @@ export function Street() {
           ))}
           <Box p={[x, 0.32, FRONT + 0.5]} s={[0.42, 0.44, 0.42]} c="#5a3b2a" sharp />
           {/* the plant grows from the middle of the soil */}
-          <Tube a={[x, 0.54, FRONT + 0.5]} b={[x, 0.74, FRONT + 0.5]} r={0.014} c="#3f6b3a" metal={0} />
-          <Leaves at={[x, 0.82, FRONT + 0.5]} n={7} spread={0.12} size={0.14} smooth />
+          <Tube a={[x, 0.54, FRONT + 0.5]} b={[x, 0.8, FRONT + 0.5]} r={0.014} c="#3f6b3a" metal={0} />
+          {/* tight: a negative seed used to push this clump off its stem */}
+          <Leaves at={[x, 0.84, FRONT + 0.5]} n={7} spread={0.12} size={0.14} smooth tight />
         </group>
       ))}
     </group>

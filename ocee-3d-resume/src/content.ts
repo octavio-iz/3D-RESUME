@@ -51,6 +51,8 @@ export type Copy = {
     quick: string;
     resume: string;
     contact: string;
+    // the scroll cue's label on the last stop
+    backToStart: string;
   };
   meta: { title: string; description: string };
 };
@@ -148,6 +150,7 @@ const en: Copy = {
     quick: "Quick links",
     resume: "Résumé",
     contact: "Contact",
+    backToStart: "Back to the start",
     intro: "Intro",
     goTo: (n) => `Go to ${n}`,
     nav: "Section navigation",
@@ -253,6 +256,7 @@ const es: Copy = {
     quick: "Accesos rápidos",
     resume: "CV",
     contact: "Contacto",
+    backToStart: "Volver al inicio",
     intro: "Inicio",
     goTo: (n) => `Ir a ${n}`,
     nav: "Navegación por secciones",

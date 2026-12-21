@@ -596,3 +596,43 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
   .works { padding-bottom: calc(2.5vh + var(--safe-b) + 52px); }
 }
 @media print { .contact-fab { display: none !important; } }
+
+/* Scroll cue (Ocee, Dec 21): the "scroll to walk through my story" prompt,
+   kept in view at every stop, top centre, on the same glass as the buttons */
+.scroll-cue {
+  position: fixed;
+  top: calc(1.1rem + var(--safe-t));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  margin: 0;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--material);
+  box-shadow: var(--lift);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tint);
+  white-space: nowrap;
+  pointer-events: none;
+}
+button.scroll-cue { pointer-events: auto; cursor: pointer; min-height: 36px; }
+button.scroll-cue:hover { background: var(--tint); color: #fff; }
+button.scroll-cue:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.cue-arrow { display: inline-block; animation: cue-bob 1.8s ease-in-out infinite; }
+@keyframes cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .cue-arrow { animation: none; } }
+@media (max-width: 900px) {
+  /* below the top buttons, so nothing overlaps on narrow screens */
+  .scroll-cue { top: calc(4rem + var(--safe-t)); font-size: 0.75rem; padding: 0.45rem 0.85rem; }
+}
+@media print { .scroll-cue { display: none !important; } }
+
+/* Projects heading (Ocee, Dec 21): the "Projects" label in the middle of the
+   last stop, at the same size as the project cards' titles, in its bubble */
+.works > h2 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
+@media (max-width: 640px) { .works > h2 { font-size: 1rem; } }
