@@ -449,13 +449,72 @@ export function BikeRack({
 
 const mangoGeometry = new THREE.SphereGeometry(0.14, 14, 10);
 
+// A smooth, tapering limb along a curve (Dec 21, Ocee: the trunk-to-branch
+// joins were hard cylinder ends). Each branch starts inside the trunk at
+// nearly the trunk's own width and narrows as it leaves, so the fork blends.
+function taperedLimb(points: V3[], r0: number, r1: number, seg = 40, radial = 28) {
+  const curve = new THREE.CatmullRomCurve3(points.map((q) => new THREE.Vector3(...q)));
+  const frames = curve.computeFrenetFrames(seg, false);
+  const pos: number[] = [];
+  const idx: number[] = [];
+  const p = new THREE.Vector3();
+  for (let i = 0; i <= seg; i++) {
+    const t = i / seg;
+    curve.getPointAt(t, p);
+    // ease the taper so the base stays full and the tip narrows late
+    const r = r0 + (r1 - r0) * t * t;
+    const N = frames.normals[i], B = frames.binormals[i];
+    for (let j = 0; j <= radial; j++) {
+      const a = (j / radial) * Math.PI * 2;
+      const c = Math.cos(a), s = Math.sin(a);
+      pos.push(p.x + r * (c * N.x + s * B.x), p.y + r * (c * N.y + s * B.y), p.z + r * (c * N.z + s * B.z));
+    }
+  }
+  for (let i = 0; i < seg; i++)
+    for (let j = 0; j < radial; j++) {
+      const a = i * (radial + 1) + j, b = a + radial + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  // round the tip shut
+  const tip = pos.length / 3;
+  curve.getPointAt(1, p);
+  pos.push(p.x, p.y, p.z);
+  const last = seg * (radial + 1);
+  for (let j = 0; j < radial; j++) idx.push(last + j, last + j + 1, tip);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+const BARK = "#7a5440";
+// trunk and limbs of the mango tree, in the tree's local frame
+const mangoWood = () =>
+  cached("mango-wood", () =>
+    mergeGeometries([
+      // trunk: rises out of the planter soil, narrowing into the fork
+      taperedLimb([[0, 0.12, 0], [0.01, 0.8, 0], [0.04, 1.45, 0], [0.05, 1.85, 0]], 0.23, 0.17),
+      // three main limbs, each starting inside the trunk below the fork
+      taperedLimb([[0.03, 1.3, 0.0], [-0.05, 1.7, 0.04], [-0.35, 2.15, 0.13], [-0.6, 2.5, 0.2]], 0.14, 0.06),
+      taperedLimb([[0.05, 1.3, 0.0], [0.15, 1.72, -0.05], [0.38, 2.2, -0.14], [0.6, 2.6, -0.2]], 0.14, 0.06),
+      taperedLimb([[0.04, 1.35, 0.02], [0.06, 1.8, 0.14], [0.08, 2.3, 0.34], [0.1, 2.8, 0.5]], 0.13, 0.055),
+      // the low branch reaching toward the camera
+      taperedLimb([[0.04, 1.5, 0.03], [-0.1, 1.85, 0.4], [-0.38, 2.1, 0.9], [-0.6, 2.3, 1.3]], 0.09, 0.04),
+    ])!,
+  );
+
+// lowest canopy clump height kept (local): below it the leaves crowded the chameleon
+const LOW_LEAVES = 2.15;
+
 // Mango tree: thick trunk, dense rounded canopy and ripe mangoes hanging from it.
 export function MangoTree() {
   // Each mango hangs from the underside of a real canopy sphere, so none float.
   const mangoes = useMemo(() => {
+    // (Dec 21, Ocee: no leaves or mangoes down at the chameleon's height)
     const spheres = [
       ...leafPoints([0, 3.0, 0], 18, 1.35, 0.6),
-      ...leafPoints([0, 2.5, 0], 8, 1.5, 0.42),
+      ...leafPoints([0, 2.5, 0], 8, 1.5, 0.42).filter((q) => q[1] >= LOW_LEAVES),
     ];
     let seed = 11;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -471,45 +530,29 @@ export function MangoTree() {
         c: colors[Math.floor(rnd() * colors.length)],
         tilt: (rnd() - 0.5) * 0.6,
       };
-    });
+    }).filter((m) => m.p[1] >= 2.05);
   }, []);
   return (
     <group>
       <group position={[5.5, 0, FRONT + 1.6]}>
-        {/* trunk + main branches */}
-        <Tube a={[0, 0, 0]} b={[0.05, 1.7, 0]} r={0.2} c="#7a5440" metal={0} />
-        {/* buttress roots flaring into the ground */}
-        {[0.3, 1.9, 3.4, 5.0].map((a) => (
-          <Tube
-            key={a}
-            a={[Math.cos(a) * 0.14, 0.52, Math.sin(a) * 0.14]}
-            b={[Math.cos(a) * 0.46, 0.02, Math.sin(a) * 0.46]}
-            r={0.075}
-            c="#7a5440"
-            metal={0}
-          />
-        ))}
-        <Tube
-          a={[0.05, 1.6, 0]}
-          b={[-0.6, 2.5, 0.2]}
-          r={0.1}
-          c="#7a5440"
-          metal={0}
-        />
-        <Tube
-          a={[0.05, 1.6, 0]}
-          b={[0.6, 2.6, -0.2]}
-          r={0.1}
-          c="#7a5440"
-          metal={0}
-        />
-        <Tube
-          a={[0.05, 1.6, 0]}
-          b={[0.1, 2.8, 0.5]}
-          r={0.09}
-          c="#7a5440"
-          metal={0}
-        />
+        {/* raised round planter the trunk rises out of (Dec 21, Ocee:
+            replaces the flared roots) */}
+        <mesh position={[0, 0.14, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.6, 0.66, 0.28, 56]} />
+          <meshStandardMaterial color="#f2b49b" roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 0.28, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <torusGeometry args={[0.6, 0.035, 10, 56]} />
+          <meshStandardMaterial color="#fff6ec" roughness={0.8} />
+        </mesh>
+        <mesh position={[0, 0.265, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <circleGeometry args={[0.58, 48]} />
+          <meshStandardMaterial color="#5b3a29" roughness={1} />
+        </mesh>
+        {/* trunk + main limbs: one smooth, tapering mesh */}
+        <mesh geometry={mangoWood()} castShadow receiveShadow>
+          <meshStandardMaterial color={BARK} roughness={0.9} />
+        </mesh>
         {/* canopy */}
         <Leaves
           at={[0, 3.0, 0]}
@@ -531,10 +574,10 @@ export function MangoTree() {
           spread={1.5}
           size={0.42}
           color="#2a7a3f"
+          above={LOW_LEAVES}
         />
         {/* a low branch reaching toward the camera: soft, out-of-focus
             leaves framing the top of the bench shot */}
-        <Tube a={[0.05, 1.75, 0.05]} b={[-0.6, 2.3, 1.3]} r={0.06} c="#7a5440" metal={0} />
         <Leaves at={[-0.6, 2.35, 1.35]} n={5} spread={0.45} size={0.34} color="#2a7a3f" />
         {/* mangoes */}
         {/* all mangoes in one draw call, all stems in another */}
