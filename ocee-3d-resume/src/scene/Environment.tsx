@@ -465,7 +465,9 @@ function taperedLimb(points: V3[], r0: number, r1: number, seg = 40, radial = 28
     // `belly` swells the middle outward, so a trunk reads full, not pinched
     const r = r0 + (r1 - r0) * t * t + belly * Math.sin(Math.PI * t);
     const N = frames.normals[i], B = frames.binormals[i];
-    for (let j = 0; j <= radial; j++) {
+    // one vertex per angle (no duplicated seam column): a doubled seam split
+    // the normals and the ink pass drew it as a dark line down the trunk
+    for (let j = 0; j < radial; j++) {
       const a = (j / radial) * Math.PI * 2;
       const c = Math.cos(a), s = Math.sin(a);
       pos.push(p.x + r * (c * N.x + s * B.x), p.y + r * (c * N.y + s * B.y), p.z + r * (c * N.z + s * B.z));
@@ -473,17 +475,18 @@ function taperedLimb(points: V3[], r0: number, r1: number, seg = 40, radial = 28
   }
   for (let i = 0; i < seg; i++)
     for (let j = 0; j < radial; j++) {
-      const a = i * (radial + 1) + j, b = a + radial + 1;
+      const a = i * radial + j, a1 = i * radial + ((j + 1) % radial);
+      const b = a + radial, b1 = a1 + radial;
       // counter-clockwise seen from outside, so the faces (and normals)
       // point outward; the reverse showed the trunk's inside as a dark shell
-      idx.push(a, a + 1, b, b, a + 1, b + 1);
+      idx.push(a, a1, b, b, a1, b1);
     }
   // round the tip shut
   const tip = pos.length / 3;
   curve.getPointAt(1, p);
   pos.push(p.x, p.y, p.z);
-  const last = seg * (radial + 1);
-  for (let j = 0; j < radial; j++) idx.push(last + j + 1, last + j, tip);
+  const last = seg * radial;
+  for (let j = 0; j < radial; j++) idx.push(last + ((j + 1) % radial), last + j, tip);
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);
@@ -502,8 +505,9 @@ const mangoWood = () =>
       taperedLimb([[0.03, 1.3, 0.0], [-0.05, 1.7, 0.04], [-0.35, 2.15, 0.13], [-0.6, 2.5, 0.2]], 0.14, 0.06),
       taperedLimb([[0.05, 1.3, 0.0], [0.15, 1.72, -0.05], [0.38, 2.2, -0.14], [0.6, 2.6, -0.2]], 0.14, 0.06),
       taperedLimb([[0.04, 1.35, 0.02], [0.06, 1.8, 0.14], [0.08, 2.3, 0.34], [0.1, 2.8, 0.5]], 0.13, 0.055),
-      // the low branch reaching toward the camera
-      taperedLimb([[0.04, 1.5, 0.03], [-0.1, 1.85, 0.4], [-0.38, 2.1, 0.9], [-0.6, 2.3, 1.3]], 0.09, 0.04),
+      // the low branch reaching toward the camera; it leaves the trunk at
+      // the fork, not beside the chameleon (its join drew ink lines there)
+      taperedLimb([[0.04, 1.78, 0.0], [-0.1, 1.97, 0.35], [-0.38, 2.15, 0.9], [-0.6, 2.3, 1.3]], 0.09, 0.04),
     ])!,
   );
 
@@ -1737,10 +1741,11 @@ export function Swamp() {
           speed={0.035}
         />
       </group>
-      {/* basking gator on the shoreline behind the house's right side, where
-          the mango-tree view now looks; head turned toward the kiosco (its
-          head is local +x: atan2 toward [-1.6, FRONT]) */}
-      <group position={[6.3, -0.02, -16.0]} rotation={[0, -1.97, 0]} scale={1.3}>
+      {/* basking gator on the shoreline, seen in the mango-tree view */}
+      {/* Dec 21: moved left into the open gap between the house's side wall
+          and the mango trunk (from 6.3, -16, where the trunk hid it); body
+          turned broadside to that view, head toward -x */}
+      <group position={[2.66, -0.02, -17.0]} rotation={[0, -2.8, 0]} scale={1.3}>
         <Gator />
       </group>
     </group>
