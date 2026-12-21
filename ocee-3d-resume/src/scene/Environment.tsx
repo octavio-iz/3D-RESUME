@@ -25,6 +25,13 @@ import { LITE } from "../lite";
 import { AvatarErrorBoundary } from "./AvatarErrorBoundary";
 import { Sunflower, sunFacing } from "./Sunflower";
 
+// The street, curb and sidewalk run on past the island's edge as a low
+// causeway (Ocee, Dec 21: the tiles stopped short inside the frame, and the
+// car drove off the road's ends).
+const ROAD_LEN = 2 * ISLAND + 8;
+// keep reeds and lily pads off that causeway
+const onRoad = (x: number, z: number) => Math.abs(x) < ROAD_LEN / 2 + 0.5 && z > FRONT - 0.4 && z < FRONT + 9.4;
+
 export function Street() {
   // Pastel pink/white checkerboard tiles, Miami-deco style.
   const tiles = useMemo(() => {
@@ -39,7 +46,7 @@ export function Street() {
         }
     });
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(2 * ISLAND - 6, 3); // one tile pair per metre, the road's full length
+    t.repeat.set(ROAD_LEN, 3); // one tile pair per metre, the road's full length
     t.userData.surface = "tile";
     return t;
   }, []);
@@ -47,22 +54,22 @@ export function Street() {
     <group>
       {/* sidewalk tiles */}
       <mesh position={[0, 0.06, FRONT + 1.5]} receiveShadow>
-        <boxGeometry args={[2 * ISLAND - 6, 0.12, 3]} />
+        <boxGeometry args={[ROAD_LEN, 0.12, 3]} />
         <meshStandardMaterial map={tiles} roughness={0.85} envMapIntensity={0.6} />
       </mesh>
       {/* curb + street */}
-      <Box p={[0, 0.08, FRONT + 3.05]} s={[2 * ISLAND - 6, 0.16, 0.12]} c="#2ec4b6" />
+      <Box p={[0, 0.08, FRONT + 3.05]} s={[ROAD_LEN, 0.16, 0.12]} c="#2ec4b6" />
       <Box
         p={[0, -0.01, FRONT + 6]}
-        s={[2 * ISLAND - 6, 0.02, 6]}
+        s={[ROAD_LEN, 0.02, 6]}
         c={C.street}
         roughness={1}
         surface="asphalt"
       />
-      {Array.from({ length: 12 }, (_, i) => (
+      {Array.from({ length: 13 }, (_, i) => (
         <Box
           key={i}
-          p={[-19 + i * 3.4, 0.005, FRONT + 6]}
+          p={[-20.4 + i * 3.4, 0.005, FRONT + 6]}
           s={[1.6, 0.01, 0.12]}
           c="#ffd166"
           sharp
@@ -1632,6 +1639,7 @@ export function Swamp() {
     for (let i = 0; i < 70; i++) {
       const a = rnd() * Math.PI * 2;
       const r = ISLAND - 0.5 + rnd() * 3.5;
+      if (onRoad(Math.cos(a) * r, Math.sin(a) * r)) continue;
       out.push({
         p: [Math.cos(a) * r, -0.05, Math.sin(a) * r],
         h: 0.7 + rnd() * 0.8,
@@ -1641,6 +1649,7 @@ export function Swamp() {
     for (let i = 0; i < 45; i++) {
       const a = rnd() * Math.PI * 2;
       const r = ISLAND + 5 + rnd() * 30;
+      if (onRoad(Math.cos(a) * r, Math.sin(a) * r)) continue;
       out.push({
         p: [Math.cos(a) * r, -0.08, Math.sin(a) * r],
         h: 0.8 + rnd() * 1.0,
@@ -1659,7 +1668,7 @@ export function Swamp() {
         s: 0.2 + rnd() * 0.25,
         flower: rnd() > 0.8,
       };
-    });
+    }).filter((q) => !onRoad(q.p[0], q.p[2]));
   }, []);
   return (
     <group>
