@@ -704,12 +704,9 @@ export function CommunityGarden({ position }: { position: V3 }) {
           })}
         </group>
       ))}
-      {/* sunflowers, on the left side of the beds */}
-      {([
-        [-1.6, -0.9, 1.55],
-        [-1.75, -0.3, 1.3],
-        [-1.55, 0.4, 1.45],
-      ] as V3[]).map(([x, z, h], i) => (
+      {/* sunflowers: a fourth straight row, parallel to the beds and the same
+          0.95 apart, five plants spaced like the crops in the beds */}
+      {([1.55, 1.3, 1.45, 1.4, 1.5]).map((h, i) => [-1.9, -0.95 + i * 0.475, h] as V3).map(([x, z, h], i) => (
         <Sunflower key={i} p={[x, 0, z]} h={h} seed={i + 1} faceSun={sunFacing([position[0] + x, h, position[2] + z], i)} />
       ))}
       {/* vine trellis along the back of the beds */}

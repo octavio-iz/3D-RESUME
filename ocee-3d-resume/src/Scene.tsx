@@ -13,7 +13,6 @@ import { CameraRig } from "./scene/CameraRig";
 import {
   Bike,
   BikeRack,
-  RepairStand,
   Bins,
   RainCatcher,
   CommunityGarden,
@@ -93,7 +92,6 @@ export default function Scene({ lite = false }: { lite?: boolean }) {
         <Mural lite={lite} />
         {/* bike rack in front of the mural, bikes nosed in toward the wall */}
         <BikeRack position={[-4.55, 0, 0]} count={3} gap={1.15} />
-        <RepairStand position={[-4.3, 0, 1.45]} />
         <Bike
           position={[-4.7, 0, -1.72]}
           rotation={Math.PI}
