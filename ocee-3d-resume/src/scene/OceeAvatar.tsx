@@ -8,7 +8,6 @@ import { kioscoFocus, Sunglasses } from "./Ocee";
 import { laMonaPrint } from "./body";
 import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
-import { flattenChest, slimSleeves } from "./sleeves";
 import { addInkHulls } from "./Primitives";
 import { bend, makeRig, midJoint, modelPos, orient, resetRig, V } from "./avatarRig";
 
@@ -45,8 +44,6 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
       if (m.name === "outfit_top") {
         // the white tee instead of the avatar's grey one
         mat.map = null;
-        // no baked cloth relief: it shaded the chest like a bust
-        mat.normalMap = null;
         mat.color.set("#f6f4ef");
         mat.roughness = 0.95;
         mat.needsUpdate = true;
@@ -59,9 +56,6 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
         mat.needsUpdate = true;
       }
     });
-    // tee sleeves follow the arm instead of puffing out, and a flat chest
-    slimSleeves(scene);
-    flattenChest(scene);
     // same surface detail and ink edge as the rest of the world
     tagAvatarSurfaces(scene, LITE);
     // phones: bold ink outlines (desktop gets them from the ink-line pass)
