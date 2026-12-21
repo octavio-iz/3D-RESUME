@@ -19,7 +19,8 @@ export type ResumeEntry = {
 };
 
 // href "" means no link yet: the card shows without being clickable.
-export type Work = { title: string; description: string; tags: string[]; href: string };
+// detail: the second line on the projects sheet; thumb: its picture (in public/thumbs)
+export type Work = { title: string; description: string; detail: string; thumb: string; tags: string[]; href: string };
 
 export type Copy = {
   profile: {
@@ -52,6 +53,8 @@ export type Copy = {
     credit: string;
     // the prompt under the projects block on the last stop
     keepScrolling: string;
+    // the link label on the right of each project row
+    open: string;
     quick: string;
     resume: string;
     contact: string;
@@ -62,7 +65,8 @@ export type Copy = {
 const links = {
   email: "mailto:ocizaurralde@icloud.com",
   linkedin: "https://www.linkedin.com/in/oizaurra/",
-  // GitHub dropped for now (Ocee's call)
+  // GitHub back as an icon in the top bar (Ocee, Dec 21)
+  github: "https://github.com/octavio-iz",
 };
 
 const en: Copy = {
@@ -76,6 +80,7 @@ const en: Copy = {
     links: [
       { label: "Email", href: links.email },
       { label: "LinkedIn", href: links.linkedin },
+      { label: "GitHub", href: links.github },
     ],
   },
   resume: [
@@ -131,19 +136,25 @@ const en: Copy = {
   works: [
     {
       title: "El Niño Américas",
-      description: "Public map of the 2026–27 El Niño's impacts in 17 regions, with weekly data.",
+      description: "Public map of the 2026–27 El Niño's impacts in 17 regions, in 3 languages.",
+      detail: "Updated weekly with data from NOAA, the UN and national agencies.",
+      thumb: "./thumbs/el-nino.webp",
       tags: ["Climate", "Data viz", "3 languages"],
       href: "https://octavio-iz.github.io/El-nino-americas-/",
     },
     {
       title: "Interstellar Object Tracker",
       description: "3D map of the three known interstellar objects, using NASA JPL orbit data.",
+      detail: "Shows where each one is today, and how many more the Rubin Observatory may find.",
+      thumb: "./thumbs/interstellar.webp",
       tags: ["Astronomy", "3D map", "Three.js"],
       href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
     },
     {
       title: "This 3D résumé",
       description: "This site: a scroll-driven 3D résumé set in a solarpunk kiosco house.",
+      detail: "Built with React, Three.js and TypeScript, in English and Spanish.",
+      thumb: "./thumbs/resume.webp",
       tags: ["React", "Three.js", "TypeScript"],
       href: "",
     },
@@ -166,6 +177,7 @@ const en: Copy = {
     langLabel: "Language",
     credit: "© 2026 Kiosco Studios",
     keepScrolling: "Keep scrolling",
+    open: "Visit",
   },
   meta: {
     title: "Octavio Izaurralde · Sustainability and climate data",
@@ -185,6 +197,7 @@ const es: Copy = {
     links: [
       { label: "Email", href: links.email },
       { label: "LinkedIn", href: links.linkedin },
+      { label: "GitHub", href: links.github },
     ],
   },
   resume: [
@@ -238,19 +251,25 @@ const es: Copy = {
   works: [
     {
       title: "El Niño Américas",
-      description: "Mapa público de los impactos de El Niño 2026–27 en 17 regiones.",
+      description: "Mapa público de los impactos de El Niño 2026–27 en 17 regiones, en 3 idiomas.",
+      detail: "Se actualiza cada semana con datos de NOAA, la ONU y agencias nacionales.",
+      thumb: "./thumbs/el-nino.webp",
       tags: ["Clima", "Visualización de datos", "3 idiomas"],
       href: "https://octavio-iz.github.io/El-nino-americas-/",
     },
     {
       title: "Rastreador de objetos interestelares",
-      description: "Mapa 3D de los tres objetos interestelares conocidos, con datos de NASA JPL.",
+      description: "Mapa 3D de los tres objetos interestelares conocidos, con datos de órbita de NASA JPL.",
+      detail: "Muestra dónde está cada uno hoy y cuántos más podría encontrar el Observatorio Rubin.",
+      thumb: "./thumbs/interstellar.webp",
       tags: ["Astronomía", "Mapa 3D", "Three.js"],
       href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
     },
     {
       title: "Este currículum 3D",
       description: "Este sitio: un currículum 3D en una casa-kiosco solarpunk.",
+      detail: "Hecho con React, Three.js y TypeScript, en inglés y español.",
+      thumb: "./thumbs/resume.webp",
       tags: ["React", "Three.js", "TypeScript"],
       href: "",
     },
@@ -273,6 +292,7 @@ const es: Copy = {
     langLabel: "Idioma",
     credit: "© 2026 Kiosco Studios",
     keepScrolling: "Seguí deslizando",
+    open: "Visitar",
   },
   meta: {
     title: "Octavio Izaurralde · Sustentabilidad y datos climáticos",
