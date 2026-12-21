@@ -438,14 +438,47 @@ export function Facade({ lite = false }: { lite?: boolean }) {
         <group position={[0, 1.7, -0.06]}>
           <StainedGlass w={WIN_R - WIN_L} h={WIN_T - WIN_B} />
         </group>
+        {/* a real casement (Ocee, Dec 21): cream casing round the opening,
+            and a terracotta sash that looks like it swings open, hinged on
+            the left with a brass lever handle on the right */}
         {[
-          [0, 0.71, 0.96, 0.04],
-          [0, -0.71, 0.96, 0.04],
-          [-0.47, 0, 0.04, 1.46],
-          [0.47, 0, 0.04, 1.46],
+          [-0.49, 0, 0.08, 1.56],
+          [0.49, 0, 0.08, 1.56],
+          [0, 0.74, 1.06, 0.08],
+          [0, -0.74, 1.06, 0.08],
         ].map(([x, y, w, h], i) => (
-          <Box key={i} p={[x, 1.7 + y, 0.02]} s={[w, h, 0.06]} c={C.iron} metalness={0.5} />
+          <Box key={`c${i}`} p={[x, 1.7 + y, 0.035]} s={[w, h, 0.08]} c={C.cornice} sharp />
         ))}
+        {[
+          [-0.42, 0, 0.06, 1.38],
+          [0.42, 0, 0.06, 1.38],
+          [0, 0.665, 0.9, 0.07],
+          [0, -0.655, 0.9, 0.09],
+        ].map(([x, y, w, h], i) => (
+          <Box key={`s${i}`} p={[x, 1.7 + y, -0.02]} s={[w, h, 0.045]} c={DOOR_PAINT} sharp />
+        ))}
+        {/* hinges */}
+        {[-0.5, 0.5].map((y) => (
+          <mesh key={y} position={[-0.452, 1.7 + y, 0.006]}>
+            <cylinderGeometry args={[0.012, 0.012, 0.09, 12]} />
+            <meshStandardMaterial color="#c9a44c" metalness={0.8} roughness={0.35} />
+          </mesh>
+        ))}
+        {/* lever handle */}
+        <group position={[0.42, 1.7, 0.006]}>
+          <mesh>
+            <boxGeometry args={[0.03, 0.1, 0.008]} />
+            <meshStandardMaterial color="#c9a44c" metalness={0.8} roughness={0.35} />
+          </mesh>
+          <mesh position={[0, 0.02, 0.014]}>
+            <cylinderGeometry args={[0.008, 0.008, 0.022, 10]} />
+            <meshStandardMaterial color="#c9a44c" metalness={0.8} roughness={0.35} />
+          </mesh>
+          <mesh position={[-0.004, -0.025, 0.026]} rotation={[0, 0, 0.12]}>
+            <boxGeometry args={[0.012, 0.1, 0.012]} />
+            <meshStandardMaterial color="#c9a44c" metalness={0.8} roughness={0.35} />
+          </mesh>
+        </group>
         <WindowNook lite={lite} />
         <Box
           p={[0, 1.0, 0.16]}

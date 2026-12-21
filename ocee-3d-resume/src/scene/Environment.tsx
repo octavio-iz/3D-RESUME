@@ -452,7 +452,7 @@ const mangoGeometry = new THREE.SphereGeometry(0.14, 14, 10);
 // A smooth, tapering limb along a curve (Dec 21, Ocee: the trunk-to-branch
 // joins were hard cylinder ends). Each branch starts inside the trunk at
 // nearly the trunk's own width and narrows as it leaves, so the fork blends.
-function taperedLimb(points: V3[], r0: number, r1: number, seg = 40, radial = 28) {
+function taperedLimb(points: V3[], r0: number, r1: number, seg = 40, radial = 28, belly = 0) {
   const curve = new THREE.CatmullRomCurve3(points.map((q) => new THREE.Vector3(...q)));
   const frames = curve.computeFrenetFrames(seg, false);
   const pos: number[] = [];
@@ -462,7 +462,8 @@ function taperedLimb(points: V3[], r0: number, r1: number, seg = 40, radial = 28
     const t = i / seg;
     curve.getPointAt(t, p);
     // ease the taper so the base stays full and the tip narrows late
-    const r = r0 + (r1 - r0) * t * t;
+    // `belly` swells the middle outward, so a trunk reads full, not pinched
+    const r = r0 + (r1 - r0) * t * t + belly * Math.sin(Math.PI * t);
     const N = frames.normals[i], B = frames.binormals[i];
     for (let j = 0; j <= radial; j++) {
       const a = (j / radial) * Math.PI * 2;
@@ -494,7 +495,7 @@ const mangoWood = () =>
   cached("mango-wood", () =>
     mergeGeometries([
       // trunk: rises out of the planter soil, narrowing into the fork
-      taperedLimb([[0, 0.12, 0], [0.01, 0.8, 0], [0.04, 1.45, 0], [0.05, 1.85, 0]], 0.23, 0.17),
+      taperedLimb([[0, 0.08, 0], [0.01, 0.8, 0], [0.04, 1.45, 0], [0.05, 1.85, 0]], 0.21, 0.18, 40, 28, 0.03),
       // three main limbs, each starting inside the trunk below the fork
       taperedLimb([[0.03, 1.3, 0.0], [-0.05, 1.7, 0.04], [-0.35, 2.15, 0.13], [-0.6, 2.5, 0.2]], 0.14, 0.06),
       taperedLimb([[0.05, 1.3, 0.0], [0.15, 1.72, -0.05], [0.38, 2.2, -0.14], [0.6, 2.6, -0.2]], 0.14, 0.06),
@@ -537,16 +538,16 @@ export function MangoTree() {
       <group position={[5.5, 0, FRONT + 1.6]}>
         {/* raised round planter the trunk rises out of (Dec 21, Ocee:
             replaces the flared roots) */}
-        <mesh position={[0, 0.14, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.6, 0.66, 0.28, 56]} />
+        <mesh position={[0, 0.098, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.42, 0.46, 0.196, 56]} />
           <meshStandardMaterial color="#f2b49b" roughness={0.9} />
         </mesh>
-        <mesh position={[0, 0.28, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-          <torusGeometry args={[0.6, 0.035, 10, 56]} />
+        <mesh position={[0, 0.196, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <torusGeometry args={[0.42, 0.025, 10, 56]} />
           <meshStandardMaterial color="#fff6ec" roughness={0.8} />
         </mesh>
-        <mesh position={[0, 0.265, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <circleGeometry args={[0.58, 48]} />
+        <mesh position={[0, 0.186, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <circleGeometry args={[0.406, 48]} />
           <meshStandardMaterial color="#5b3a29" roughness={1} />
         </mesh>
         {/* trunk + main limbs: one smooth, tapering mesh */}
