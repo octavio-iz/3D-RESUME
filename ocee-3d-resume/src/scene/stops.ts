@@ -14,7 +14,7 @@ export const STOPS: Stop[] = [
   { pos: [1.0, 1.45, 4.02], look: [1.125, 1.25, 1.3], mlook: [1.3, 1.32, 1.3], fov: 34 }, // door: it opens onto the studio
   // roof + garden in one view (trial): high and looking down, the garden near
   // the middle and the rooftop (solar, turbine) to its right, clear of the card
-  { pos: [-9.6, 10.0, 11.8], look: [-6.6, 1.8, -1.0], mlook: [-3.6, 2.2, -1.0], fov: 50 },
+  { pos: [-11.6, 10.0, 11.2], look: [-6.6, 1.8, -1.0], mlook: [-3.6, 2.2, -1.0], fov: 50 },
   { pos: [2.3, 2.0, 9.8], look: [3.6, 1.55, 4.0], mlook: [4.5, 1.5, 4.0], fov: 38 }, // mango tree + bench
   { pos: [0, 7.8, 21.5], look: [0, -2.0, 0], mlook: [0, -0.8, 0], fov: 44, focus: [-0.5, 1.6, FRONT] }, // works: house high on screen, cards below
 ];
