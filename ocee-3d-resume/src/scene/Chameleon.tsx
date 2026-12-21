@@ -72,7 +72,7 @@ function tailGeometry() {
 // mango tree, once, the chameleon fires its tongue at a small fly: a very fast
 // shot out (about 0.07 s), a short stick, then a quick pull back that takes
 // the fly with it. It doesn't repeat.
-const MANGO_STOP = 5;
+const MANGO_STOP = 4;
 const MOUTH = new THREE.Vector3(0, 0.15, 0.06);
 const AIM = new THREE.Vector3(0, 0.6, 0.8).normalize();
 const REACH = 0.3; // about one and a half body lengths

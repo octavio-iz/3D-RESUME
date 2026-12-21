@@ -12,8 +12,9 @@ export const STOPS: Stop[] = [
   { pos: [-12.5, 3.3, 12.5], look: [-4.0, 2.4, -0.4], mlook: [-1.6, 1.4, 0.6], fov: 50 }, // hero: three-quarter view of the mural wall
   { pos: [-3.4, 1.9, 6.6], look: [-2.6, 1.6, FRONT], mlook: [-1.6, 1.65, FRONT], fov: 40 }, // kiosco
   { pos: [1.0, 1.45, 4.02], look: [1.125, 1.25, 1.3], mlook: [1.3, 1.32, 1.3], fov: 34 }, // door: it opens onto the studio
-  { pos: [-4.4, 6.5, 6.2], look: [-2.75, 4.1, -0.5], mlook: [-0.9, 4.2, -0.5], fov: 46 }, // solar panels
-  { pos: [-14.6, 3.4, 7.6], look: [-6.9, 1.35, -1.2], mlook: [-4.9, 1.6, -0.8], fov: 52 }, // community garden by the bike rack
+  // roof + garden in one view (trial): high and looking down, the garden near
+  // the middle and the rooftop (solar, turbine) to its right, clear of the card
+  { pos: [-6.0, 10.0, 12.5], look: [-6.6, 1.8, -1.0], mlook: [-3.6, 2.2, -1.0], fov: 50 },
   { pos: [2.3, 2.0, 9.8], look: [3.6, 1.55, 4.0], mlook: [4.5, 1.5, 4.0], fov: 38 }, // mango tree + bench
   { pos: [0, 7.8, 21.5], look: [0, -2.0, 0], mlook: [0, -0.8, 0], fov: 44, focus: [-0.5, 1.6, FRONT] }, // works: house high on screen, cards below
 ];

@@ -99,27 +99,16 @@ const en: Copy = {
       ],
     },
     {
-      spot: "Solar panels",
+      // trial: the solar panels and community garden stops merged into one
+      spot: "Roof and garden",
       period: "2024 – now", // TO CONFIRM
-      role: "Climate data projects",
-      org: "Independent projects",
+      role: "Climate data and design projects",
+      org: "Independent projects · La Teteria",
       points: [
-        "Built El Niño Américas, a public map of the 2026–27 El Niño in 17 regions.",
+        "Built El Niño Américas, a public map of the 2026–27 El Niño in 17 regions, in 3 languages.",
         "Sources weekly data from NOAA, the UN and national agencies.",
-        "Published in 3 languages.",
         "Studying EDF Corporate Climate Action Essentials.",
-      ],
-    },
-    {
-      spot: "Community garden",
-      period: "2026", // TO CONFIRM: year of the La Teteria logo
-      // was "Community & Collaborations"; renamed to match the one item shown.
-      // TO DECIDE: add the futbol club proposals and switch back, or keep this.
-      role: "Logo and brand design",
-      org: "La Teteria", // TO FILL: community, group or partners
-      points: [
         "Designed La Teteria's logo and a vector logo kit for its social media team.",
-        // TO FILL: futbol club sustainability proposals? an event, workshop or collaboration
       ],
     },
     {
@@ -217,23 +206,14 @@ const es: Copy = {
       ],
     },
     {
-      spot: "Paneles solares",
+      spot: "Techo y huerta",
       period: "2024 – hoy",
-      role: "Proyectos de datos climáticos",
-      org: "Proyectos independientes",
+      role: "Proyectos de datos climáticos y diseño",
+      org: "Proyectos independientes · La Teteria",
       points: [
-        "Creé El Niño Américas, un mapa público de El Niño 2026–27 en 17 regiones.",
+        "Creé El Niño Américas, un mapa público de El Niño 2026–27 en 17 regiones, en 3 idiomas.",
         "Uso datos semanales de NOAA, la ONU y agencias nacionales.",
-        "Publicado en 3 idiomas.",
         "Cursando EDF Corporate Climate Action Essentials.",
-      ],
-    },
-    {
-      spot: "Huerta comunitaria",
-      period: "2026",
-      role: "Diseño de logo y marca",
-      org: "La Teteria",
-      points: [
         "Diseñé el logo de La Teteria y un kit vectorial para su equipo de redes.",
       ],
     },
