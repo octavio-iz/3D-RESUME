@@ -475,7 +475,7 @@ export function MangoTree() {
   }, []);
   return (
     <group>
-      <group position={[4.8, 0, FRONT + 1.6]}>
+      <group position={[5.5, 0, FRONT + 1.6]}>
         {/* trunk + main branches */}
         <Tube a={[0, 0, 0]} b={[0.05, 1.7, 0]} r={0.2} c="#7a5440" metal={0} />
         {/* buttress roots flaring into the ground */}

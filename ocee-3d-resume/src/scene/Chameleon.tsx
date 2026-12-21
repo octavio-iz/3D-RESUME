@@ -19,10 +19,10 @@ const DEEP = "#3d9a52";
 const BAND = "#f0bd45";
 const CASQUE = "#4fb58a";
 
-// Trunk of the mango tree: base at (4.8, 0, FRONT + 1.6), radius 0.2, leaning
+// Trunk of the mango tree: base at (5.5, 0, FRONT + 1.6), radius 0.2, leaning
 // 0.05 in x over 1.7 m. The chameleon faces out at 43° (toward +x, +z) so the
 // camera sees it side-on.
-const TRUNK: V3 = [4.8, 0, FRONT + 1.6];
+const TRUNK: V3 = [5.5, 0, FRONT + 1.6];
 const Y = 1.48;
 const ANGLE = (43 * Math.PI) / 180;
 const N = [Math.sin(ANGLE), Math.cos(ANGLE)];

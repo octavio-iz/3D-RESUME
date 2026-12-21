@@ -388,7 +388,7 @@ export function drawDecoMural(g: CanvasRenderingContext2D) {
 // the top, where it hits longest) next to areas that kept their colour,
 // chipped flecks where the plaster shows through, a few hairline cracks and
 // faint rain streaks. The wall's stucco grain is added on top in the shader.
-function weather(g: CanvasRenderingContext2D, W: number, H: number) {
+export function weather(g: CanvasRenderingContext2D, W: number, H: number) {
   let seed = 23;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   g.save();

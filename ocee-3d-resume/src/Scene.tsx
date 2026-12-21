@@ -25,7 +25,7 @@ import {
 import {
   Battery,
   Facade,
-  Mural,
+  Mural, EvergladesMural,
   RefillStation,
   Roof,
   SolarHeater,
@@ -98,6 +98,7 @@ export default function Scene({ lite = false }: { lite?: boolean }) {
       <StaticBatch>
         <Facade lite={lite} />
         <Mural lite={lite} />
+        <EvergladesMural />
         {/* bike rack in front of the mural, bikes nosed in toward the wall */}
         <BikeRack position={[-4.55, 0, 0]} count={3} gap={1.15} />
         <Bike
