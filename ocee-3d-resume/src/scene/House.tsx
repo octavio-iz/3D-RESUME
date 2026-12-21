@@ -880,7 +880,7 @@ export function Battery({ position }: { position: V3 }) {
   );
 }
 
-// Striped pink-and-white awning with a scalloped edge.
+// Striped pink-and-white awning with a scalloped valance hanging from its front edge.
 export function Awning({ position, width }: { position: V3; width: number }) {
   const stripes = 7;
   const w = width / stripes;
@@ -895,16 +895,18 @@ export function Awning({ position, width }: { position: V3; width: number }) {
               roughness={0.8}
             />
           </mesh>
-          <mesh position={[0, 0, 0.29]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry
-              args={[w / 2, w / 2, 0.03, 32, 1, false, 0, Math.PI]}
-            />
-            <meshStandardMaterial
-              color={i % 2 ? "#ffffff" : "#ff4f8b"}
-              roughness={0.8}
-              side={THREE.DoubleSide}
-            />
-          </mesh>
+          {/* valance hanging straight down from the front edge, each
+              stripe ending in a scallop whose round side points down */}
+          <group position={[0, 0, 0.275]} rotation={[-0.45, 0, 0]}>
+            <mesh position={[0, -0.05, 0]}>
+              <boxGeometry args={[w, 0.1, 0.02]} />
+              <meshStandardMaterial color={i % 2 ? "#ffffff" : "#ff4f8b"} roughness={0.8} />
+            </mesh>
+            <mesh position={[0, -0.1, 0]}>
+              <circleGeometry args={[w / 2, 16, Math.PI, Math.PI]} />
+              <meshStandardMaterial color={i % 2 ? "#ffffff" : "#ff4f8b"} roughness={0.8} side={THREE.DoubleSide} />
+            </mesh>
+          </group>
         </group>
       ))}
     </group>
@@ -953,10 +955,16 @@ export function Mural({ lite = false }: { lite?: boolean }) {
   const tex = useMemo(
     () =>
       // Power-of-two texture; the drawing is in 1500×1020 units, scaled down.
-      canvasTexture(2048, 1024, (g) => {
-        g.scale(2048 / 1500, 1024 / 1020);
-        drawDecoMural(g);
-      }),
+      {
+        const t = canvasTexture(2048, 1024, (g) => {
+          g.scale(2048 / 1500, 1024 / 1020);
+          drawDecoMural(g);
+        });
+        // painted on the stucco wall: the shader adds the same plaster grain
+        // and bump the facade and door get up close
+        t.userData.surface = "stucco";
+        return t;
+      },
     [],
   );
   return (
