@@ -27,9 +27,9 @@ const Y = 1.48;
 const ANGLE = (43 * Math.PI) / 180;
 const N = [Math.sin(ANGLE), Math.cos(ANGLE)];
 const POS: V3 = [
-  TRUNK[0] + 0.05 * (Y / 1.7) + 0.195 * N[0],
+  TRUNK[0] + 0.05 * (Y / 1.7) + 0.209 * N[0],
   Y,
-  TRUNK[2] + 0.195 * N[1],
+  TRUNK[2] + 0.209 * N[1],
 ];
 
 function tailGeometry() {
