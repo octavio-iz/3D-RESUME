@@ -94,6 +94,9 @@ export function trackScroll(el: HTMLElement) {
       }
     }
     scrollState.progress = n > 1 ? progress : 0;
+    // The opening panel's light wash fades out over the first third of the
+    // swipe, so it never slides across the mural as a white flash (Dec 21).
+    el.style.setProperty("--hero-out", clamp01(st / Math.max(1, el.clientHeight * 0.3)).toFixed(3));
     moveListeners.forEach((fn) => fn());
     const idx = currentIndex();
     if (idx !== scrollState.activeIndex) {

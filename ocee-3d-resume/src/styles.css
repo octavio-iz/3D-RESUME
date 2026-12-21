@@ -55,6 +55,7 @@ main { position: relative; z-index: 1; pointer-events: none; }
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  opacity: calc(1 - var(--hero-out, 0));
   background: radial-gradient(ellipse 60% 55% at 0% 100%, rgba(244, 249, 255, 0.84), rgba(244, 249, 255, 0) 100%);
   -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
@@ -610,7 +611,10 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
   .contact-fab { right: calc(0.75rem + var(--safe-r)); bottom: calc(0.75rem + var(--safe-b)); min-height: 40px; padding: 0 0.85rem; font-size: 0.8125rem; }
   /* leave room under the cards so the pill never sits on them */
   .panel:not(.hero) { padding-bottom: calc(4vh + var(--safe-b) + 52px); }
-  .works { padding-bottom: calc(2.5vh + var(--safe-b) + 52px); }
+  /* Projects stop (Dec 21, Ocee): the credit pill sits low, in the water,
+     and the heading and cards come down a little so "Projects" sits on the road */
+  .works { padding-bottom: calc(2.5vh + var(--safe-b) + 4px); }
+  .works footer { margin-top: 2.1rem; }
 }
 @media print { .contact-fab { display: none !important; } }
 
