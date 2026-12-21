@@ -66,7 +66,7 @@ const en: Copy = {
     name: "Octavio Izaurralde",
     title: "Sustainability Strategist · Brand Founder · Creative Technologist",
     hint: "Scroll to walk through my story in 3D.",
-    location: "Miami, FL · English / Español",
+    location: "Miami, FL",
     resumeHref: "",
     links: [
       { label: "Email", href: links.email },
@@ -183,7 +183,7 @@ const es: Copy = {
     name: "Octavio Izaurralde",
     title: "Estratega en sustentabilidad · Fundador de marca · Tecnólogo creativo",
     hint: "Deslizá para recorrer mi historia en 3D.",
-    location: "Miami, FL · English / Español",
+    location: "Miami, FL",
     resumeHref: "",
     links: [
       { label: "Email", href: links.email },
