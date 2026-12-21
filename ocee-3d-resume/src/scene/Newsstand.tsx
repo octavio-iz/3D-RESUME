@@ -62,10 +62,11 @@ export function useCategoryBand() {
         const words = ["TEES", "CAPS", "TOTES", "PRINTS", "ART"];
         const w = 1536 / words.length;
         words.forEach((t, i) => {
-          // alternating coral and lavender panels from the scene's palette
-          g.fillStyle = i % 2 ? "#ff8a5c" : "#8f7ad1";
+          // two calm greens in turn, with cream lettering (Ocee, Dec 21:
+          // the coral and lavender stood out too much against the facade)
+          g.fillStyle = i % 2 ? "#6f9874" : "#3f6b4f";
           g.fillRect(i * w, 0, w, 128);
-          g.fillStyle = i % 2 ? "#3a2448" : "#fff6ec";
+          g.fillStyle = "#fff1dc";
           g.font = "800 60px Inter, 'Helvetica Neue', Arial, sans-serif";
           g.textAlign = "center";
           g.textBaseline = "middle";
