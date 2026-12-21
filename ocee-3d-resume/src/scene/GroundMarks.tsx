@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { V3 } from "./palette";
 
 // Moebius ground marks (Ocee, Dec 21): just a few short inked squiggles and
@@ -24,23 +25,26 @@ const PEBBLES: { at: V3; s: number }[] = [
 export function GroundMarks() {
   const ink = useMemo(() => new THREE.MeshBasicMaterial({ color: "#3a2d4d", transparent: true, opacity: 0.7 }), []);
   const stone = useMemo(() => new THREE.MeshStandardMaterial({ color: "#d9ccb2", roughness: 1 }), []);
+  // all five strokes in one see-through mesh, so they cost one draw call
   const strokes = useMemo(
     () =>
-      MARKS.map(({ len }, k) => {
+      mergeGeometries(MARKS.map(({ at, turn, len }, k) => {
         // a short wavy stroke, like a pen flicked across the ground
         const pts = Array.from({ length: 6 }, (_, i) => {
           const u = i / 5;
           return new THREE.Vector3((u - 0.5) * len, 0, Math.sin(u * Math.PI * 2.2 + k) * len * 0.09);
         });
-        return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.006, 4, false);
-      }),
+        const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.006, 4, false);
+        geo.scale(1, 0.3, 1);
+        geo.rotateY(turn);
+        geo.translate(at[0], 0.012, at[2]);
+        return geo;
+      })),
     [],
   );
   return (
     <group>
-      {MARKS.map(({ at, turn }, i) => (
-        <mesh key={i} geometry={strokes[i]} material={ink} position={[at[0], 0.012, at[2]]} rotation={[0, turn, 0]} scale={[1, 0.3, 1]} />
-      ))}
+      <mesh geometry={strokes} material={ink} />
       {PEBBLES.map(({ at, s }, i) => (
         <mesh key={`p${i}`} material={stone} position={[at[0], s * 0.3, at[2]]} scale={[s, s * 0.5, s * 0.8]} rotation={[0, i * 1.3, 0]}>
           <sphereGeometry args={[1, 10, 6]} />

@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 // A solarpunk airship (Ocee, Dec 21): a soft cream envelope with a saddle of
 // solar panels along its back, a small warm gondola, mint tail fins and a
@@ -48,15 +49,33 @@ export function Blimp() {
     }
     return out;
   }, []);
+  // repeated parts are merged into one geometry each, so the whole ship is
+  // ten draw calls instead of about sixty
+  const g = useMemo(() => {
+    const place = (geo: THREE.BufferGeometry, p: THREE.Vector3, q = new THREE.Quaternion()) =>
+      geo.applyMatrix4(new THREE.Matrix4().compose(p, q, new THREE.Vector3(1, 1, 1)));
+    const lift = new THREE.Vector3(0, 0.018, 0);
+    const rotX = (a: number) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), a);
+    return {
+      frames: mergeGeometries(panels.map(({ p, q }) => place(new THREE.BoxGeometry(0.62, 0.03, 0.46), p, q))),
+      cells: mergeGeometries(
+        panels.map(({ p, q }) => place(new THREE.BoxGeometry(0.56, 0.012, 0.4), p.clone().add(lift.clone().applyQuaternion(q)), q)),
+      ),
+      struts: mergeGeometries([-0.45, 0.45].map((x) => place(new THREE.CylinderGeometry(0.025, 0.025, 0.35, 6), new THREE.Vector3(x, -1.25, 0)))),
+      windows: mergeGeometries([-0.45, -0.15, 0.15, 0.45].map((x) => place(new THREE.BoxGeometry(0.16, 0.09, 0.02), new THREE.Vector3(x, -1.48, 0.27)))),
+      fins: mergeGeometries([0, 1, 2, 3].map((i) => place(new THREE.BoxGeometry(0.9, 0.04, 1.7), new THREE.Vector3(-A + 0.55, 0, 0), rotX((i * Math.PI) / 2)))),
+      blades: mergeGeometries([0, 1, 2].map((i) => place(new THREE.BoxGeometry(0.04, 0.9, 0.12), new THREE.Vector3(), rotX((i * Math.PI * 2) / 3)))),
+    };
+  }, [panels]);
   const tmp = useMemo(() => new THREE.Vector3(), []);
   useFrame((state, dt) => {
     const th = (state.clock.elapsedTime / LAP) * Math.PI * 2;
-    const g = ship.current;
-    if (g) {
-      g.position.set(CENTRE.x + RX * Math.cos(th), CENTRE.y + Math.sin(th * 3) * 0.3, CENTRE.z + RZ * Math.sin(th));
+    const s = ship.current;
+    if (s) {
+      s.position.set(CENTRE.x + RX * Math.cos(th), CENTRE.y + Math.sin(th * 3) * 0.3, CENTRE.z + RZ * Math.sin(th));
       // nose along the path (counter-clockwise seen from above)
       tmp.set(-RX * Math.sin(th), 0, RZ * Math.cos(th));
-      g.rotation.y = Math.atan2(-tmp.z, tmp.x);
+      s.rotation.y = Math.atan2(-tmp.z, tmp.x);
     }
     if (prop.current) prop.current.rotation.x += dt * 1.6;
   });
@@ -70,43 +89,19 @@ export function Blimp() {
         <sphereGeometry args={[1, 40, 24, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38]} />
       </mesh>
       {/* solar panels with pale frames */}
-      {panels.map(({ p, q }, i) => (
-        <group key={i} position={p} quaternion={q}>
-          <mesh material={m.frame}>
-            <boxGeometry args={[0.62, 0.03, 0.46]} />
-          </mesh>
-          <mesh material={m.panel} position={[0, 0.018, 0]}>
-            <boxGeometry args={[0.56, 0.012, 0.4]} />
-          </mesh>
-        </group>
-      ))}
+      <mesh material={m.frame} geometry={g.frames} />
+      <mesh material={m.panel} geometry={g.cells} />
       {/* gondola on two struts */}
-      {[-0.45, 0.45].map((x) => (
-        <mesh key={x} material={m.dark} position={[x, -1.25, 0]}>
-          <cylinderGeometry args={[0.025, 0.025, 0.35, 6]} />
-        </mesh>
-      ))}
+      <mesh material={m.dark} geometry={g.struts} />
       <mesh material={m.gondola} position={[0, -1.5, 0]} scale={[0.85, 0.22, 0.28]}>
         <sphereGeometry args={[1, 24, 12]} />
       </mesh>
-      {[-0.45, -0.15, 0.15, 0.45].map((x) => (
-        <mesh key={x} material={m.window} position={[x, -1.48, 0.27]}>
-          <boxGeometry args={[0.16, 0.09, 0.02]} />
-        </mesh>
-      ))}
+      <mesh material={m.window} geometry={g.windows} />
       {/* tail fins, a cross of four */}
-      {[0, 1, 2, 3].map((i) => (
-        <mesh key={i} material={m.fin} position={[-A + 0.55, 0, 0]} rotation={[(i * Math.PI) / 2, 0, 0]}>
-          <boxGeometry args={[0.9, 0.04, 1.7]} />
-        </mesh>
-      ))}
+      <mesh material={m.fin} geometry={g.fins} />
       {/* propeller */}
       <group ref={prop} position={[-A - 0.1, 0, 0]}>
-        {[0, 1, 2].map((i) => (
-          <mesh key={i} material={m.dark} rotation={[(i * Math.PI * 2) / 3, 0, 0]} position={[0, 0, 0]}>
-            <boxGeometry args={[0.04, 0.9, 0.12]} />
-          </mesh>
-        ))}
+        <mesh material={m.dark} geometry={g.blades} />
       </group>
     </group>
   );
