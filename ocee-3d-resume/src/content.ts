@@ -24,6 +24,8 @@ export type Work = { title: string; description: string; tags: string[]; href: s
 export type Copy = {
   profile: {
     name: string;
+    // the big title on the opening view (Ocee, Dec 21: "about Octavio")
+    heading: string;
     title: string;
     // the small "scroll" prompt under the title
     hint: string;
@@ -48,6 +50,8 @@ export type Copy = {
     newTab: string;
     langLabel: string;
     credit: string;
+    // the prompt under the projects block on the last stop
+    keepScrolling: string;
     quick: string;
     resume: string;
     contact: string;
@@ -64,6 +68,7 @@ const links = {
 const en: Copy = {
   profile: {
     name: "Octavio Izaurralde",
+    heading: "about Octavio",
     title: "Sustainability · Climate data · Brand storytelling",
     hint: "Scroll to walk through my story in 3D.",
     location: "Miami, FL · English and Spanish",
@@ -160,6 +165,7 @@ const en: Copy = {
     newTab: "(opens in a new tab)",
     langLabel: "Language",
     credit: "© 2026 Kiosco Studios",
+    keepScrolling: "Keep scrolling",
   },
   meta: {
     title: "Octavio Izaurralde · Sustainability and climate data",
@@ -171,6 +177,7 @@ const en: Copy = {
 const es: Copy = {
   profile: {
     name: "Octavio Izaurralde",
+    heading: "sobre Octavio",
     title: "Sustentabilidad · Datos climáticos · Narrativa de marca",
     hint: "Deslizá para recorrer mi historia en 3D.",
     location: "Miami, FL · Español e inglés",
@@ -265,6 +272,7 @@ const es: Copy = {
     newTab: "(se abre en una pestaña nueva)",
     langLabel: "Idioma",
     credit: "© 2026 Kiosco Studios",
+    keepScrolling: "Seguí deslizando",
   },
   meta: {
     title: "Octavio Izaurralde · Sustentabilidad y datos climáticos",

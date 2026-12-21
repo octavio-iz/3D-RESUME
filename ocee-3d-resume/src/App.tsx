@@ -2,15 +2,20 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { copy, initialLang, saveLang, type Lang, type Work } from "./content";
 import { setSceneLang } from "./lang";
 import { onSoundChange, toggleSound } from "./audio";
-import { goToStop, onActiveIndex, trackScroll } from "./scroll";
+import { goToStop, onActiveIndex, onScrollMove, trackScroll } from "./scroll";
 import Grain from "./Grain";
 import SunRays from "./SunRays";
 import ErrorBoundary from "./ErrorBoundary";
 
-function WorkBody({ w }: { w: Work }) {
+// one project row in the dark sheet: title (with an arrow when it links),
+// one line about it, and its tags
+function RowBody({ w, link = false }: { w: Work; link?: boolean }) {
   return (
     <>
-      <h3>{w.title}</h3>
+      <h3>
+        {w.title}
+        {link && <span className="row-arrow" aria-hidden="true"> ↗</span>}
+      </h3>
       <p>{w.description}</p>
       <div className="tags">
         {w.tags.map((t) => (
@@ -36,6 +41,21 @@ export default function App() {
   }, [ready]);
   const [active, setActive] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
+  const worksRef = useRef<HTMLElement>(null);
+  // last stop: the "keep scrolling" fade shows until the visitor scrolls
+  // into the projects sheet
+  const [sheetIn, setSheetIn] = useState(false);
+  useEffect(
+    () =>
+      onScrollMove(() => {
+        const el = scroller.current;
+        const w = worksRef.current;
+        if (!el || !w) return;
+        const inside = el.scrollTop > w.offsetTop + 40;
+        setSheetIn((v) => (v === inside ? v : inside));
+      }),
+    [],
+  );
   useEffect(() => trackScroll(scroller.current!), []);
   useEffect(() => onActiveIndex(setActive), []);
   const [lang, setLang] = useState<Lang>(initialLang);
@@ -79,7 +99,7 @@ export default function App() {
         <main>
           <section className="panel hero" aria-label={STOP_NAMES[0]}>
             <p className="eyebrow">{profile.location}</p>
-            <h1>{profile.name}</h1>
+            <h1>{profile.heading}</h1>
             <p className="lead">{profile.title}</p>
             <p className="hint">{profile.hint} ↓</p>
           </section>
@@ -110,27 +130,30 @@ export default function App() {
             </section>
           ))}
 
-          <section className="panel works" aria-label={STOP_NAMES[STOP_NAMES.length - 1]}>
-            <h2>{ui.works}</h2>
-            <div className="grid">
-              {works.map((w) => (
-                w.href ? (
-                  <a className="card work" href={w.href} key={w.title} target="_blank" rel="noopener noreferrer">
-                    <WorkBody w={w} />
-                    <span className="sr-only"> {ui.newTab}</span>
-                  </a>
-                ) : (
-                  <div className="card work" key={w.title}>
-                    <WorkBody w={w} />
-                  </div>
-                )
-              ))}
+          {/* Projects (Ocee, Dec 21, after about.senbuzy.com): a dark grey
+              sheet that pulls up from the bottom over the last view, the
+              projects in rows split by hairlines, the credit at its foot */}
+          <section className="panel works" aria-label={STOP_NAMES[STOP_NAMES.length - 1]} ref={worksRef}>
+            <div className="sheet">
+              <h2>{ui.works}</h2>
+              <ul className="rows">
+                {works.map((w) => (
+                  <li key={w.title}>
+                    {w.href ? (
+                      <a className="row" href={w.href} target="_blank" rel="noopener noreferrer">
+                        <RowBody w={w} link />
+                        <span className="sr-only"> {ui.newTab}</span>
+                      </a>
+                    ) : (
+                      <div className="row">
+                        <RowBody w={w} />
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <p className="sheet-credit">{ui.credit}</p>
             </div>
-            <footer>
-              <p className="credit">
-                {ui.credit}
-              </p>
-            </footer>
           </section>
         </main>
       </div>
@@ -153,6 +176,12 @@ export default function App() {
         <p className="scroll-cue" aria-hidden="true">
           {profile.hint.replace(/\.$/, "")} <span className="cue-arrow">↓</span>
         </p>
+      )}
+      {active === STOP_NAMES.length - 1 && (
+        <div className={`keep-scroll${sheetIn ? " gone" : ""}`} aria-hidden="true">
+          <span>{ui.keepScrolling}</span>
+          <i className="keep-line" />
+        </div>
       )}
       {/* quick links for visitors who want the essentials in one click */}
       <nav className="actions" aria-label={ui.quick}>

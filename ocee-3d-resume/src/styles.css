@@ -666,3 +666,96 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
    last stop, at the same size as the project cards' titles, in its bubble */
 .works > h2 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
 @media (max-width: 640px) { .works > h2 { font-size: 1rem; } }
+
+/* ── Dark pass (Ocee, Dec 21) ─────────────────────────────────────────────
+   Résumé cards: light text on dark, see-through frosted glass. */
+.card {
+  background: rgba(18, 20, 26, 0.5);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.22);
+  color: #f5f5f7;
+}
+.card .eyebrow { color: rgba(255, 255, 255, 0.66); }
+.card h2 { color: #fff; }
+.card .org, .card .org a { color: #7fe3d3; }
+.card ul { color: rgba(255, 255, 255, 0.84); }
+.card ul li::marker { color: rgba(255, 255, 255, 0.45); }
+@media (max-width: 640px), (pointer: coarse) and (max-width: 900px) {
+  /* phones skip the live blur (it costs a re-blur every frame), so the
+     glass is a little denser instead */
+  .card { background: rgba(20, 22, 28, 0.7) !important; }
+}
+
+/* Projects: the last stop is a dark grey sheet that pulls up from the
+   bottom (it starts half a screen down, so at the stop its heading and the
+   top of the first project show under the street). Scrolling on reads the
+   projects, split by hairlines, down to the credit at the foot. */
+.panel.works { display: block; min-height: 0; padding: calc(var(--sh, 100dvh) * 0.5) 0 0; text-align: left; }
+.works .sheet {
+  pointer-events: auto;
+  min-height: var(--sh, 100dvh);
+  display: flex;
+  flex-direction: column;
+  background: #1f2023;
+  color: #f2f2f4;
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -18px 60px rgba(0, 0, 0, 0.28);
+  padding: clamp(1.6rem, 4vh, 2.6rem) calc(6vw + var(--safe-r)) calc(1.6rem + var(--safe-b)) calc(6vw + var(--safe-l));
+}
+.sheet > h2, .rows { width: 100%; max-width: 880px; margin-left: auto; margin-right: auto; }
+.sheet > h2 {
+  margin-top: 0; margin-bottom: 0.9rem;
+  font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -0.02em; color: #fff;
+}
+.rows { list-style: none; padding: 0; margin-top: 0; margin-bottom: 0; }
+.rows li { border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.rows li:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+.row { display: block; padding: 1.4rem 0; color: inherit; text-decoration: none; }
+.row h3 { margin: 0 0 0.35rem; font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 600; letter-spacing: -0.01em; color: #fff; }
+.row p { margin: 0 0 0.75rem; max-width: 62ch; font-size: 0.98rem; line-height: 1.45; color: rgba(255, 255, 255, 0.7); }
+.row .tags span { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.75); }
+.row-arrow { color: #7fe3d3; }
+a.row:hover h3 { color: #7fe3d3; }
+a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-radius: 6px; }
+.sheet-credit { margin: auto 0 0; padding-top: 3rem; text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.45); }
+@media (max-width: 640px) {
+  .works .sheet { border-radius: 22px 22px 0 0; padding: 1.4rem calc(1.25rem + var(--safe-r)) calc(1.2rem + var(--safe-b)) calc(1.25rem + var(--safe-l)); }
+  .sheet > h2 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+  .row { padding: 1.1rem 0; }
+  .row h3 { font-size: 1.1rem; }
+  .row p { font-size: 0.9rem; }
+}
+
+/* at the last stop: a fade into the sheet's grey with "Keep scrolling" and
+   a line pointing down; it goes once you scroll into the sheet */
+.keep-scroll {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: calc(var(--sh, 100dvh) * 0.3);
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-bottom: calc(1.4rem + var(--safe-b));
+  background: linear-gradient(to bottom, rgba(31, 32, 35, 0), rgba(31, 32, 35, 0.92) 55%, #1f2023);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: opacity 0.4s ease;
+}
+.keep-scroll.gone { opacity: 0; }
+.keep-line { position: relative; display: block; width: 1px; height: 44px; background: rgba(255, 255, 255, 0.7); animation: keep-drift 1.8s ease-in-out infinite; }
+.keep-line::after {
+  content: ""; position: absolute; left: -4px; bottom: 0; width: 8px; height: 8px;
+  border-right: 1px solid rgba(255, 255, 255, 0.7); border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+  transform: rotate(45deg);
+}
+@keyframes keep-drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .keep-line { animation: none; } }
+@media print { .keep-scroll { display: none !important; } .panel.works { padding-top: 0; } .works .sheet { background: #fff; color: #000; } }
