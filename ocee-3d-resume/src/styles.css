@@ -459,3 +459,107 @@ footer a { color: var(--ink); font-weight: 700; }
    inside, as scroll snapping allows for oversized sections. */
 .scroller.snap { scroll-snap-type: y mandatory; }
 .scroller.snap .panel { scroll-snap-align: start; scroll-snap-stop: always; }
+
+/* ── Apple HIG pass (Ocee, Dec 21): text, buttons and cards only ─────────
+   Matches the dashboards: the system font, Apple's type scale, label colours
+   in place of custom inks, frosted "regular material" panels, one tint
+   colour (the teal) for what you can press, segmented controls and capsule
+   buttons. The 3D scene is untouched. */
+:root {
+  --label: #1d1d1f;
+  --label-2: rgba(60, 60, 67, 0.78);
+  --label-3: rgba(60, 60, 67, 0.6);
+  --fill: rgba(118, 118, 128, 0.12);
+  --tint: #0f7f73;
+  --material: rgba(255, 255, 255, 0.72);
+  --hairline: rgba(255, 255, 255, 0.7);
+  --lift: 0 1px 1px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.1);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hero: large title, title-3 subtitle */
+.hero h1 { font-weight: 700; letter-spacing: -0.035em; color: var(--label); }
+.lead { font-size: clamp(1.0625rem, 1.6vw, 1.25rem); font-weight: 500; letter-spacing: -0.01em; color: var(--label); }
+.eyebrow { text-transform: none; letter-spacing: 0; font-size: 0.8125rem; font-weight: 600; color: var(--label-2); }
+.hint { font-size: 0.9375rem; font-weight: 600; color: var(--tint); }
+
+/* Cards: regular material, title-2 heading, subheadline body */
+.card, .work {
+  background: var(--material);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  box-shadow: var(--lift);
+}
+.card h2 { font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--label); }
+.org { font-size: 0.9375rem; font-weight: 600; color: var(--tint); }
+.card ul { font-size: 0.9375rem; line-height: 1.4; color: var(--label-2); }
+.card ul li::marker { color: var(--label-3); }
+.work h3 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; color: var(--label); }
+.work p { font-size: 0.9375rem; line-height: 1.35; color: var(--label-2); }
+.tags span { font-size: 0.75rem; font-weight: 500; background: var(--fill); color: var(--label-2); }
+a.work:hover { transform: translateY(-2px); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04), 0 14px 36px rgba(0, 0, 0, 0.14); }
+.works > h2 {
+  font-size: clamp(1.375rem, 2.6vw, 1.75rem); font-weight: 700; letter-spacing: -0.02em;
+  background: var(--material); border-color: var(--hairline); text-shadow: none;
+  backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+footer { background: var(--material); border-color: var(--hairline); box-shadow: var(--lift); }
+.credit { font-size: 0.75rem; color: var(--label-3); }
+.card ul, .work p, .credit { color: var(--label-2); }
+
+/* Buttons: capsules on the same material, footnote-size semibold labels,
+   a quiet fill on hover instead of a solid colour block */
+.actions, .lang, .sound, .motion {
+  background: var(--material);
+  border-color: var(--hairline);
+  box-shadow: var(--lift);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+.actions a, .actions button, .sound, .motion {
+  font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; color: var(--label);
+}
+.actions a:hover, .actions button:hover { background: var(--fill); color: var(--label); }
+.sound .bars i, .sound.on .bars i { background: var(--tint); }
+.motion .icon { color: var(--tint); }
+
+/* Language switch as a segmented control: grey track, white thumb */
+.lang { background: var(--fill); }
+.lang button { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; color: var(--label-2); }
+.lang button[aria-pressed="true"] { background: #fff; color: var(--label); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
+
+/* Focus rings and the stop dots use the tint */
+.work:focus-visible, footer a:focus-visible, .stop-nav button:focus-visible,
+.lang button:focus-visible, .sound:focus-visible, .motion:focus-visible,
+.actions a:focus-visible, .actions button:focus-visible, .card .org a:focus-visible { outline-color: var(--tint); }
+.stop-nav button::before { background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
+.stop-nav button[aria-current="step"]::before { background: var(--tint); box-shadow: 0 0 0 2px #fff; }
+.stop-nav button::after {
+  font: 600 0.8125rem/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  background: var(--material); color: var(--label); box-shadow: var(--lift);
+  backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+
+/* Phones keep the solid (no live blur) glass from the phone pass, in the
+   same white, with the type scale one step down */
+@media (max-width: 640px), (pointer: coarse) and (max-width: 900px) {
+  .card, .work { background: rgba(255, 255, 255, 0.9) !important; }
+  .actions, .sound, .motion { background: rgba(255, 255, 255, 0.92) !important; }
+  .lang { background: rgba(235, 235, 240, 0.95) !important; }
+}
+@media (max-width: 640px) {
+  .card { border-radius: 16px; }
+  .card h2 { font-size: 1.1875rem; }
+  .org { font-size: 0.875rem; }
+  .card ul { font-size: 0.875rem; line-height: 1.4; }
+  .eyebrow, .card .eyebrow { font-size: 0.75rem; }
+  .grid .work { border-radius: 14px; }
+  .grid .work h3 { font-size: 0.9375rem; }
+  .grid .work p { font-size: 0.8125rem; line-height: 1.35; }
+  .actions a, .actions button { font-size: 0.75rem; }
+  .lang button { font-size: 0.75rem; }
+}
