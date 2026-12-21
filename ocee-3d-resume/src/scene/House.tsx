@@ -991,17 +991,9 @@ export function Mural({ lite = false }: { lite?: boolean }) {
           emissiveIntensity={0.3}
         />
       </mesh>
-      {/* gallery light washing the mural from above */}
+      {/* light washing the mural from above (the fixture itself was taken off
+          the wall, Dec 21; the light stays so the mural is lit as before) */}
       {!lite && <pointLight position={[-W / 2 - 1.5, H - 0.2, 0]} intensity={4} distance={4} decay={2} color="#ffd9b0" />}
-      {/* light fixture: bar on two arms, with a glowing strip underneath */}
-      <Box p={[-W / 2 - 0.32, H - 0.12, 0]} s={[0.06, 0.05, 1.8]} c="#2a1b3d" sharp />
-      {[-0.7, 0.7].map((z) => (
-        <Box key={z} p={[-W / 2 - 0.16, H - 0.1, z]} s={[0.32, 0.025, 0.025]} c="#2a1b3d" sharp />
-      ))}
-      <mesh position={[-W / 2 - 0.32, H - 0.148, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[0.04, 1.72]} />
-        <meshBasicMaterial color="#ffe2b8" toneMapped={false} />
-      </mesh>
     </group>
   );
 }
