@@ -4,7 +4,9 @@ import * as THREE from "three";
 import { canvasTexture } from "./Primitives";
 import type { V3 } from "./palette";
 
-// Record player on the kiosco counter: walnut plinth, aluminium platter with
+// Record player on the kiosco counter, a Technics SL-1200 seen through
+// Moebius (Dec 21): silver deck with a mint band, START/STOP button, pop-up
+// strobe and target lights, a terracotta counterweight. Earlier notes: plinth, aluminium platter with
 // strobe dots, a spinning black LP with a Kiosco-aqua label, an S-shaped
 // tonearm resting in the groove, counterweight, pitch slider and a red
 // power light. The record turns at 33⅓ rpm; the arm drifts inward slowly.
@@ -78,46 +80,113 @@ function strobeTexture() {
   });
 }
 
-function woodTexture() {
+// "Lo-Fi" cover, original art in a Moebius vein: flat pastel desert, a
+// floating ringed moon, a tiny walker and clean ink lines.
+function sleeveTexture() {
   return canvasTexture(256, 256, (g) => {
-    g.fillStyle = "#6b4127";
+    const ink = (lw = 2) => {
+      g.strokeStyle = "#2a1b3d";
+      g.lineWidth = lw;
+      g.stroke();
+    };
+    const sky = g.createLinearGradient(0, 0, 0, 256);
+    sky.addColorStop(0, "#a8ddd6");
+    sky.addColorStop(0.6, "#fbe8cc");
+    sky.addColorStop(1, "#f6c3a0");
+    g.fillStyle = sky;
     g.fillRect(0, 0, 256, 256);
-    for (let y = 0; y < 256; y += 2) {
-      const a = 0.08 + 0.08 * Math.sin(y * 0.21) + 0.05 * Math.sin(y * 0.047);
-      g.fillStyle = `rgba(40,20,10,${a})`;
-      g.fillRect(0, y, 256, 1.2);
+    // floating moon with a thin ring
+    g.beginPath();
+    g.arc(170, 92, 34, 0, Math.PI * 2);
+    g.fillStyle = "#f5c22e";
+    g.fill();
+    ink(2.5);
+    g.beginPath();
+    g.ellipse(170, 92, 56, 11, -0.25, 0, Math.PI * 2);
+    ink(2);
+    // mesa and dunes
+    g.beginPath();
+    g.moveTo(0, 176);
+    g.lineTo(40, 176);
+    g.lineTo(52, 150);
+    g.lineTo(120, 150);
+    g.lineTo(132, 176);
+    g.lineTo(256, 176);
+    g.lineTo(256, 256);
+    g.lineTo(0, 256);
+    g.closePath();
+    g.fillStyle = "#c7b3dd";
+    g.fill();
+    ink(2.5);
+    g.beginPath();
+    g.moveTo(0, 210);
+    g.bezierCurveTo(80, 190, 160, 230, 256, 200);
+    g.lineTo(256, 256);
+    g.lineTo(0, 256);
+    g.closePath();
+    g.fillStyle = "#f2d6a2";
+    g.fill();
+    ink(2.5);
+    // hatching on the dune
+    g.strokeStyle = "rgba(42,27,61,0.45)";
+    g.lineWidth = 1;
+    for (let x = 140; x < 250; x += 7) {
+      g.beginPath();
+      g.moveTo(x, 222);
+      g.lineTo(x + 8, 232);
+      g.stroke();
     }
+    // tiny walker with a long shadow
+    g.fillStyle = "rgba(42,27,61,0.3)";
+    g.fillRect(62, 214, 40, 3);
+    g.beginPath();
+    g.moveTo(58, 216);
+    g.lineTo(61, 196);
+    g.lineTo(67, 196);
+    g.lineTo(70, 216);
+    g.closePath();
+    g.fillStyle = "#b8694c";
+    g.fill();
+    ink(1.5);
+    g.beginPath();
+    g.ellipse(64, 192, 10, 2.5, 0, 0, Math.PI * 2);
+    g.fillStyle = "#fff1dc";
+    g.fill();
+    ink(1.5);
+    // title in a tall Deco-ish hand
+    g.fillStyle = "#2a1b3d";
+    g.font = "bold 52px 'Futura', 'Avenir Next', 'Trebuchet MS', sans-serif";
+    g.textAlign = "left";
+    g.fillText("Lo-Fi", 18, 60);
+    g.font = "bold 12px Helvetica, Arial, sans-serif";
+    g.fillText("KIOSCO SESSIONS", 20, 80);
+    // thin frame line
+    g.strokeStyle = "#2a1b3d";
+    g.lineWidth = 3;
+    g.strokeRect(6, 6, 244, 244);
   });
 }
 
-function sleeveTexture() {
-  return canvasTexture(256, 256, (g) => {
-    // sunset-over-the-swamp cover, original art
-    const sky = g.createLinearGradient(0, 0, 0, 256);
-    sky.addColorStop(0, "#2ec4b6");
-    sky.addColorStop(0.55, "#ffb38a");
-    sky.addColorStop(1, "#ff6f61");
-    g.fillStyle = sky;
-    g.fillRect(0, 0, 256, 256);
-    g.fillStyle = "#ffe7a3";
-    g.beginPath();
-    g.arc(128, 150, 46, Math.PI, 0);
-    g.fill();
-    g.fillStyle = "#1f3d2b";
-    g.fillRect(0, 150, 256, 106);
-    for (const [x, h] of [[40, 90], [200, 120], [225, 80]]) {
-      g.fillRect(x - 3, 150 - h, 6, h);
-      g.beginPath();
-      g.arc(x, 150 - h, 22, 0, Math.PI * 2);
-      g.fill();
-    }
-    g.fillStyle = "#111";
-    g.font = "italic bold 40px Georgia, serif";
-    g.textAlign = "center";
-    g.fillText("Kiosco", 128, 44);
-    g.font = "bold 14px Helvetica, Arial, sans-serif";
-    g.fillText("LO-FI SESSIONS", 128, 66);
-  });
+// The playing record's sleeve, standing on the sidewalk and leaning back
+// against the counter (position = its bottom edge, against the counter face).
+let _sleeveTex: THREE.Texture | null = null;
+export function LeaningSleeve({ position, ry = 0 }: { position: V3; ry?: number }) {
+  const tex = useMemo(() => (_sleeveTex ??= sleeveTexture()), []);
+  const S = 0.31;
+  const tilt = 0.2;
+  return (
+    <group position={position} rotation={[0, ry, 0]}>
+      <mesh position={[0, (S / 2) * Math.cos(tilt), -(S / 2) * Math.sin(tilt)]} rotation={[-tilt, 0, 0]} castShadow>
+        <boxGeometry args={[S, S, 0.004]} />
+        <meshStandardMaterial attach="material-0" color="#e9e4d8" />
+        <meshStandardMaterial attach="material-1" color="#e9e4d8" />
+        <meshStandardMaterial attach="material-2" color="#e9e4d8" />
+        <meshStandardMaterial attach="material-3" color="#e9e4d8" />
+        <meshStandardMaterial attach="material-4" map={tex} roughness={0.7} />
+        <meshStandardMaterial attach="material-5" color="#e9e4d8" />
+      </mesh>
+    </group>
+  );
 }
 
 export function Turntable({ position, ry = 0 }: { position: V3; ry?: number }) {
@@ -129,8 +198,6 @@ export function Turntable({ position, ry = 0 }: { position: V3; ry?: number }) {
     () => ({
       vinyl: vinylTexture(),
       strobe: strobeTexture(),
-      wood: woodTexture(),
-      sleeve: sleeveTexture(),
     }),
     [],
   );
@@ -160,14 +227,19 @@ export function Turntable({ position, ry = 0 }: { position: V3; ry?: number }) {
   const top = H + 0.006;
   return (
     <group position={position} rotation={[0, ry, 0]} userData={{ dynamic: true }}>
-      {/* plinth: walnut with a brushed-aluminium top plate */}
+      {/* plinth: an SL-1200-style silver deck, drawn Moebius-flat, with a
+          thin mint band round its sides */}
       <mesh position={[0, H / 2, 0]} castShadow receiveShadow>
         <boxGeometry args={[W, H, D]} />
-        <meshStandardMaterial map={tex.wood} roughness={0.55} />
+        <meshStandardMaterial color="#b9bdc3" metalness={0.35} roughness={0.55} />
+      </mesh>
+      <mesh position={[0, H * 0.38, 0]}>
+        <boxGeometry args={[W + 0.004, 0.012, D + 0.004]} />
+        <meshStandardMaterial color="#9fd8c9" roughness={0.7} />
       </mesh>
       <mesh position={[0, H + 0.002, 0]} receiveShadow>
         <boxGeometry args={[W - 0.006, 0.004, D - 0.006]} />
-        <meshPhysicalMaterial color="#1c1d20" metalness={0.5} roughness={0.4} clearcoat={0.4} envMapIntensity={0.5} />
+        <meshPhysicalMaterial color="#d7dade" metalness={0.5} roughness={0.35} clearcoat={0.4} envMapIntensity={0.5} />
       </mesh>
       {/* rubber feet */}
       {[-1, 1].flatMap((sx) =>
@@ -218,8 +290,8 @@ export function Turntable({ position, ry = 0 }: { position: V3; ry?: number }) {
           </mesh>
           {/* counterweight behind the pivot */}
           <mesh position={[0, 0, -0.05]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.017, 0.017, 0.03, 28]} />
-            <meshStandardMaterial color="#2b2b2b" metalness={0.7} roughness={0.35} />
+            <cylinderGeometry args={[0.019, 0.019, 0.032, 20]} />
+            <meshStandardMaterial color="#b8694c" roughness={0.6} />
           </mesh>
           <mesh position={[0, 0, -0.022]} rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.004, 0.004, 0.05, 10]} />
@@ -251,20 +323,25 @@ export function Turntable({ position, ry = 0 }: { position: V3; ry?: number }) {
         </mesh>
       </group>
 
-      {/* the sleeve of the record that's playing, leaning against the wall */}
-      <mesh position={[0.06, 0.15, -D / 2 - 0.03]} rotation={[-0.18, 0, 0]}>
-        <boxGeometry args={[0.31, 0.31, 0.004]} />
-        <meshStandardMaterial attach="material-0" color="#e9e4d8" />
-        <meshStandardMaterial attach="material-1" color="#e9e4d8" />
-        <meshStandardMaterial attach="material-2" color="#e9e4d8" />
-        <meshStandardMaterial attach="material-3" color="#e9e4d8" />
-        <meshStandardMaterial attach="material-4" map={tex.sleeve} roughness={0.7} />
-        <meshStandardMaterial attach="material-5" color="#e9e4d8" />
-      </mesh>
       {/* controls along the front edge */}
-      <mesh position={[-W / 2 + 0.05, top, D / 2 - 0.035]}>
-        <cylinderGeometry args={[0.016, 0.016, 0.008, 24]} />
-        <meshStandardMaterial color="#d6d8dc" metalness={0.9} roughness={0.3} />
+      {/* big flat START/STOP button, front left */}
+      <mesh position={[-W / 2 + 0.05, top + 0.002, D / 2 - 0.03]}>
+        <boxGeometry args={[0.065, 0.008, 0.035]} />
+        <meshStandardMaterial color="#fff1dc" roughness={0.6} />
+      </mesh>
+      {/* pop-up strobe light at the front-left corner, glowing on the platter edge */}
+      <mesh position={[-W / 2 + 0.03, top + 0.009, D / 2 - 0.1]}>
+        <cylinderGeometry args={[0.013, 0.015, 0.02, 12]} />
+        <meshBasicMaterial color="#ff9a3c" toneMapped={false} />
+      </mesh>
+      {/* target light on its little post by the pitch slider */}
+      <mesh position={[W / 2 - 0.03, top + 0.018, D / 2 - 0.02]}>
+        <cylinderGeometry args={[0.004, 0.004, 0.036, 8]} />
+        <meshStandardMaterial color="#d6d8dc" metalness={0.8} roughness={0.3} />
+      </mesh>
+      <mesh position={[W / 2 - 0.03, top + 0.038, D / 2 - 0.02]}>
+        <sphereGeometry args={[0.007, 10, 8]} />
+        <meshBasicMaterial color="#fff6e0" toneMapped={false} />
       </mesh>
       <mesh position={[-W / 2 + 0.09, top, D / 2 - 0.035]}>
         <cylinderGeometry args={[0.005, 0.005, 0.004, 12]} />
@@ -276,8 +353,8 @@ export function Turntable({ position, ry = 0 }: { position: V3; ry?: number }) {
         <meshStandardMaterial color="#0c0c0c" roughness={0.8} />
       </mesh>
       <mesh position={[W / 2 - 0.045, top + 0.004, 0.075]}>
-        <boxGeometry args={[0.02, 0.008, 0.012]} />
-        <meshStandardMaterial color="#d6d8dc" metalness={0.9} roughness={0.3} />
+        <boxGeometry args={[0.022, 0.009, 0.013]} />
+        <meshStandardMaterial color="#6f9874" roughness={0.6} />
       </mesh>
     </group>
   );
