@@ -78,6 +78,7 @@ export function trackScroll(el: HTMLElement) {
     return idx;
   };
 
+  let heroOut = "";
   const update = () => {
     const ps = panels();
     const st = el.scrollTop;
@@ -96,7 +97,13 @@ export function trackScroll(el: HTMLElement) {
     scrollState.progress = n > 1 ? progress : 0;
     // The opening panel's light wash fades out over the first third of the
     // swipe, so it never slides across the mural as a white flash (Dec 21).
-    el.style.setProperty("--hero-out", clamp01(st / Math.max(1, el.clientHeight * 0.3)).toFixed(3));
+    // Set on the opening panel alone, and only when it changes, so the rest
+    // of the page isn't restyled on every scroll frame (that slowed desktop).
+    const out = clamp01(st / Math.max(1, el.clientHeight * 0.3)).toFixed(2);
+    if (out !== heroOut) {
+      heroOut = out;
+      (ps[0] as HTMLElement | undefined)?.style.setProperty("--hero-out", out);
+    }
     moveListeners.forEach((fn) => fn());
     const idx = currentIndex();
     if (idx !== scrollState.activeIndex) {

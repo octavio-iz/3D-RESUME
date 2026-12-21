@@ -609,11 +609,13 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
 @media (min-width: 641px) { .works { padding-bottom: calc(4vh + var(--safe-b) + 60px); } }
 @media (max-width: 640px) {
   .contact-fab { right: calc(0.75rem + var(--safe-r)); bottom: calc(0.75rem + var(--safe-b)); min-height: 40px; padding: 0 0.85rem; font-size: 0.8125rem; }
-  /* leave room under the cards so the pill never sits on them */
-  .panel:not(.hero) { padding-bottom: calc(4vh + var(--safe-b) + 52px); }
+  /* the gap under the cards (Dec 21, Ocee: halved, so the scene gets more
+     room); the scroll cue sits in the middle of it */
+  .panel:not(.hero) { padding-bottom: calc(2vh + var(--safe-b) + 26px); }
   /* Projects stop (Dec 21, Ocee): the credit pill sits low, in the water,
-     and the heading and cards come down a little so "Projects" sits on the road */
-  .works { padding-bottom: calc(2.5vh + var(--safe-b) + 4px); }
+     and the heading and cards come down a little so "Projects" sits on the
+     road. .panel.works so it outranks the rule above (plain .works didn't). */
+  .panel.works { padding-bottom: calc(1.5vh + var(--safe-b) + 12px); }
   .works footer { margin-top: 2.1rem; }
 }
 @media print { .contact-fab { display: none !important; } }
@@ -647,6 +649,16 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
 @media (max-width: 900px) {
   /* below the top buttons, so nothing overlaps on narrow screens */
   .scroll-cue { top: calc(4rem + var(--safe-t)); font-size: 0.75rem; padding: 0.45rem 0.85rem; }
+}
+/* phones (Dec 21, Ocee): the cue moves to the bottom, centred in the gap
+   under the cards (gap 2vh + 26px, cue about 28px tall) */
+@media (max-width: 640px) {
+  .scroll-cue {
+    top: auto;
+    bottom: calc(var(--safe-b) + 1vh - 1px);
+    padding: 0.35rem 0.8rem;
+    line-height: 1.2;
+  }
 }
 @media print { .scroll-cue { display: none !important; } }
 
