@@ -19,15 +19,26 @@ function ParapetPlanter({ x, w = 0.6 }: { x: number; w?: number }) {
     <group>
       <Box p={[x, top + 0.09, z]} s={[w, 0.18, 0.22]} c="#c97b4a" />
       <Box p={[x, top + 0.185, z]} s={[w - 0.06, 0.02, 0.17]} c="#5a3b2a" sharp />
-      <Leaves at={[x, top + 0.3, z]} n={7} spread={w * 0.4} size={0.1} color="#3ddc97" smooth />
-      {/* trailing vines down the parapet */}
+      {/* plants growing out of the soil (Dec 21: they used to float above
+          it, or off to one side, so the box read as empty) */}
       {[-w / 3, 0, w / 3].map((dx, i) => (
-        <group key={i}>
-          {[0, 1, 2, 3].slice(0, 2 + (i % 2) * 2).map((k) => (
-            <Leaves key={k} at={[x + dx + (k % 2 ? 0.03 : -0.03), top - 0.05 - k * 0.16, z + 0.12]} n={2} spread={0.05} size={0.055} color="#2fb37e" smooth />
-          ))}
+        <group key={`p${i}`}>
+          <Tube a={[x + dx, top + 0.19, z]} b={[x + dx * 1.1, top + 0.3, z + 0.01]} r={0.008} c="#3f6b3a" metal={0} />
+          <Leaves at={[x + dx * 1.1, top + 0.3, z]} n={4} spread={w * 0.12} size={0.09} color="#3ddc97" smooth tight />
         </group>
       ))}
+      {/* trailing vines down the parapet, each on its own stem */}
+      {[-w / 3, 0, w / 3].map((dx, i) => {
+        const n = 2 + (i % 2) * 2;
+        return (
+          <group key={i}>
+            <Tube a={[x + dx, top + 0.19, z + 0.1]} b={[x + dx, top - 0.05 - (n - 1) * 0.16, z + 0.12]} r={0.005} c="#2f7a4f" metal={0} />
+            {[0, 1, 2, 3].slice(0, n).map((k) => (
+              <Leaves key={k} at={[x + dx + (k % 2 ? 0.03 : -0.03), top - 0.05 - k * 0.16, z + 0.12]} n={2} spread={0.05} size={0.055} color="#2fb37e" smooth tight />
+            ))}
+          </group>
+        );
+      })}
     </group>
   );
 }
@@ -43,7 +54,13 @@ function HangingPlanter({ p }: { p: V3 }) {
       <mesh position={[x, y - 0.48, z]} geometry={cached("pot", () => new THREE.CylinderGeometry(0.11, 0.08, 0.14, 32))}>
         <meshStandardMaterial color="#d9774f" roughness={0.85} />
       </mesh>
-      <Leaves at={[x, y - 0.38, z]} n={7} spread={0.1} size={0.065} color="#3ddc97" smooth />
+      {/* soil just under the rim, and the plant rooted in it (Dec 21: the
+          leaves used to sit off to one side, outside the pot) */}
+      <mesh position={[x, y - 0.42, z]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.1, 24]} />
+        <meshStandardMaterial color="#5a3b2a" roughness={1} />
+      </mesh>
+      <Leaves at={[x, y - 0.36, z]} n={7} spread={0.09} size={0.065} color="#3ddc97" smooth tight />
     </group>
   );
 }

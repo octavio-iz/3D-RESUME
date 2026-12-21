@@ -147,6 +147,18 @@ export default function App() {
           />
         ))}
       </nav>
+      {/* the scroll prompt stays in view at every stop after the opening one
+          (Ocee, Dec 21); on the last stop it takes you back to the start */}
+      {active > 0 &&
+        (active < STOP_NAMES.length - 1 ? (
+          <p className="scroll-cue" aria-hidden="true">
+            {profile.hint.replace(/\.$/, "")} <span className="cue-arrow">↓</span>
+          </p>
+        ) : (
+          <button type="button" className="scroll-cue" onClick={() => goToStop(0)}>
+            {ui.backToStart} <span className="cue-arrow">↑</span>
+          </button>
+        ))}
       {/* quick links for visitors who want the essentials in one click */}
       <nav className="actions" aria-label={ui.quick}>
         <button type="button" onClick={() => goToStop(STOP_NAMES.length - 1)}>
