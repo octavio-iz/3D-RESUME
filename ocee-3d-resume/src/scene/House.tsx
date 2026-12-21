@@ -985,9 +985,6 @@ export function Mural({ lite = false }: { lite?: boolean }) {
         {/* lit only by the scene (Ocee, Dec 21: the soft self-glow is off) */}
         <meshStandardMaterial map={tex} roughness={0.85} />
       </mesh>
-      {/* light washing the mural from above (the fixture itself was taken off
-          the wall, Dec 21; the light stays so the mural is lit as before) */}
-      {!lite && <pointLight position={[-W / 2 - 1.5, H - 0.2, 0]} intensity={4} distance={4} decay={2} color="#ffd9b0" />}
     </group>
   );
 }
