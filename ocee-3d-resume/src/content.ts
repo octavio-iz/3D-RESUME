@@ -118,12 +118,12 @@ const en: Copy = {
       spot: "Roof and garden",
       period: "2024 – now", // TO CONFIRM
       role: "Climate data and design projects",
-      org: "Independent projects · La Teteria",
+      org: "Independent projects · La Tetería",
       points: [
         "Built El Niño Américas, a public map of the 2026–27 El Niño in 17 regions, in 3 languages.",
         "Sources weekly data from NOAA, the UN and national agencies.",
         "Studying EDF Corporate Climate Action Essentials.",
-        "Designed La Teteria's logo and a vector logo kit for its social media team.",
+        "Designed La Tetería's logo and a vector logo kit for its social media team.",
       ],
     },
     {
@@ -156,8 +156,8 @@ const en: Copy = {
       href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
     },
     {
-      title: "La Teteria logo",
-      description: "Logo design for La Teteria, first drawn in Procreate for its Instagram profile.",
+      title: "La Tetería logo",
+      description: "Logo design for La Tetería, first drawn in Procreate for its Instagram profile.",
       detail: "Followed by a vector logo kit for its social media team.",
       thumb: "./thumbs/la-teteria.webp",
       tags: ["Logo design", "Procreate", "Vector"],
@@ -252,12 +252,12 @@ const es: Copy = {
       spot: "Techo y huerta",
       period: "2024 – hoy",
       role: "Proyectos de datos climáticos y diseño",
-      org: "Proyectos independientes · La Teteria",
+      org: "Proyectos independientes · La Tetería",
       points: [
         "Creé El Niño Américas, un mapa público de El Niño 2026–27 en 17 regiones, en 3 idiomas.",
         "Uso datos semanales de NOAA, la ONU y agencias nacionales.",
         "Cursando EDF Corporate Climate Action Essentials.",
-        "Diseñé el logo de La Teteria y un kit vectorial para su equipo de redes.",
+        "Diseñé el logo de La Tetería y un kit vectorial para su equipo de redes.",
       ],
     },
     {
@@ -289,8 +289,8 @@ const es: Copy = {
       href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
     },
     {
-      title: "Logo de La Teteria",
-      description: "Diseño de logo para La Teteria, dibujado primero en Procreate para su perfil de Instagram.",
+      title: "Logo de La Tetería",
+      description: "Diseño de logo para La Tetería, dibujado primero en Procreate para su perfil de Instagram.",
       detail: "Después, un kit vectorial del logo para su equipo de redes.",
       thumb: "./thumbs/la-teteria.webp",
       tags: ["Diseño de logo", "Procreate", "Vector"],
