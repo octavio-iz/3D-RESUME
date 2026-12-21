@@ -164,6 +164,14 @@ const en: Copy = {
       href: "",
     },
     {
+      title: "Polo photography",
+      description: "Polo action photography, shot on a Sony a6500.",
+      detail: "A gallery of 10 finished photos from the polo field.",
+      thumb: "./thumbs/polo.webp",
+      tags: ["Photography", "Sports photography"],
+      href: "",
+    },
+    {
       title: "This 3D résumé",
       description: "This site: a scroll-driven 3D résumé set in a solarpunk kiosco house. Built with React, Three.js and TypeScript, in English and Spanish.",
       detail: "Four stops around the house cover the kiosco, education, climate and design projects, and life outside work. The whole scene is modelled in code, from the kiosco and garden to the mango tree and a passing 2CV.",
@@ -286,6 +294,14 @@ const es: Copy = {
       detail: "Después, un kit vectorial del logo para su equipo de redes.",
       thumb: "",
       tags: ["Diseño de logo", "Procreate", "Vector"],
+      href: "",
+    },
+    {
+      title: "Fotografía de polo",
+      description: "Fotografía de acción de polo, con una Sony a6500.",
+      detail: "Una galería de 10 fotos terminadas desde la cancha de polo.",
+      thumb: "./thumbs/polo.webp",
+      tags: ["Fotografía", "Fotografía deportiva"],
       href: "",
     },
     {
