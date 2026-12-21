@@ -10,7 +10,10 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 // long streaming pennant and a lazy propeller. It drifts slowly round a wide
 // oval behind the house, one lap every seven minutes.
 const LAP = 420; // seconds per lap
-const CENTRE = new THREE.Vector3(-6, 13, -42);
+// Dec 21 (Ocee): the orbit moved to the right of the opening view, so the
+// airship starts right of centre on desktop (and on screen on phones), then
+// drifts left (was -6, 13, -42)
+const CENTRE = new THREE.Vector3(10.5, 13, -31);
 const RX = 18, RZ = 5;
 const A = 3.8, B = 1.3; // envelope half-length and radius
 const SCALE = 1.15;
