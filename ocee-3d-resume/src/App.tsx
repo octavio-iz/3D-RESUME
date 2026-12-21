@@ -39,7 +39,7 @@ export default function App() {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!ready) return;
-    const id = window.setTimeout(() => setPosterGone(true), 900);
+    const id = window.setTimeout(() => setPosterGone(true), 2000);
     return () => window.clearTimeout(id);
   }, [ready]);
   const [active, setActive] = useState(0);
@@ -91,6 +91,9 @@ export default function App() {
           <img src="./hero-land.webp" alt="" decoding="async" fetchPriority="high" />
         </picture>
       )}
+      {/* while loading the screen stays dark, then the scene fades in slowly
+          (Ocee, Dec 21) */}
+      {!posterGone && !failed && <div className={`veil${ready ? " done" : ""}`} aria-hidden="true" />}
       {/* loading: an infinity sign drawn over and over until the 3D is in
           (Ocee, Dec 21) */}
       {!posterGone && !failed && (
@@ -115,7 +118,6 @@ export default function App() {
             <p className="eyebrow">{profile.location}</p>
             <h1>{profile.heading}</h1>
             <p className="lead">{profile.title}</p>
-            <p className="hint">{profile.hint} ↓</p>
           </section>
 
           {resume.map((r, i) => (
@@ -172,7 +174,7 @@ export default function App() {
         </main>
       </div>
 
-      <nav className="stop-nav" aria-label={ui.nav}>
+      <nav className={`stop-nav${sheetIn ? " away" : ""}`} aria-label={ui.nav}>
         {STOP_NAMES.map((name, i) => (
           <button
             key={i}
@@ -184,12 +186,13 @@ export default function App() {
           />
         ))}
       </nav>
-      {/* the scroll prompt stays in view at every stop between the opening
-          one and the last (Ocee, Dec 21: the last stop stays as it was) */}
-      {active > 0 && active < STOP_NAMES.length - 1 && (
-        <p className="scroll-cue" aria-hidden="true">
-          {profile.hint.replace(/\.$/, "")} <span className="cue-arrow">↓</span>
-        </p>
+      {/* the scroll prompt (Ocee, Dec 21): just "Scroll ↓" at the bottom
+          centre, on a slight dark gradient, at every stop but the last */}
+      {active < STOP_NAMES.length - 1 && (
+        <div className="scroll-cue" aria-hidden="true">
+          <span>{ui.scroll}</span>
+          <span className="cue-arrow">↓</span>
+        </div>
       )}
       {active === STOP_NAMES.length - 1 && (
         <div className={`keep-scroll${sheetIn ? " gone" : ""}`} aria-hidden="true">

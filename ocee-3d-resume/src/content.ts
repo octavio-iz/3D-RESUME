@@ -57,6 +57,8 @@ export type Copy = {
     open: string;
     // read out while the 3D loads
     loading: string;
+    // the short scroll prompt at the bottom of the screen
+    scroll: string;
     quick: string;
     resume: string;
     contact: string;
@@ -77,7 +79,7 @@ const en: Copy = {
     heading: "about Octavio",
     title: "Sustainability · Climate data · Brand storytelling",
     hint: "Scroll to walk through my story in 3D.",
-    location: "Miami, FL · English and Spanish",
+    location: "Miami, FL",
     resumeHref: "",
     links: [
       { label: "Email", href: links.email },
@@ -181,6 +183,7 @@ const en: Copy = {
     keepScrolling: "Keep scrolling",
     open: "Visit",
     loading: "Loading the 3D scene",
+    scroll: "Scroll",
   },
   meta: {
     title: "Octavio Izaurralde · Sustainability and climate data",
@@ -195,7 +198,7 @@ const es: Copy = {
     heading: "sobre Octavio",
     title: "Sustentabilidad · Datos climáticos · Narrativa de marca",
     hint: "Deslizá para recorrer mi historia en 3D.",
-    location: "Miami, FL · Español e inglés",
+    location: "Miami, FL",
     resumeHref: "",
     links: [
       { label: "Email", href: links.email },
@@ -297,6 +300,7 @@ const es: Copy = {
     keepScrolling: "Seguí deslizando",
     open: "Visitar",
     loading: "Cargando la escena 3D",
+    scroll: "Deslizá",
   },
   meta: {
     title: "Octavio Izaurralde · Sustentabilidad y datos climáticos",
