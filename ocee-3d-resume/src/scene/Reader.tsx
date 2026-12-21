@@ -178,19 +178,19 @@ export function Reader({ position }: { position: V3 }) {
 }
 
 // The open book in her lap, pages tilted up toward her face; a page turns
-// every 8 seconds. Shared by the code-built reader and the avatar one.
-// Page turns: one every 8 s, the turn itself takes FLIP seconds, and the
+// every 16 seconds. Shared by the code-built reader and the avatar one.
+// Page turns: one every 16 s (Ocee, Dec 21: twice the wait, same turn speed), the turn itself takes FLIP seconds, and the
 // turned page stays over on the left while her hand lets go (HOLD), then
 // quietly resets (the pages look the same). ReaderAvatar moves her right hand
 // on the same clock, so she turns the page.
-export const PAGE_EVERY = 8;
+export const PAGE_EVERY = 16;
 export const PAGE_FLIP = 1.2;
 export const PAGE_HOLD = 1.0;
 // share of the turn (0..1) at which her fingers leave the page, and when
 // that is in seconds into the turn
 export const PAGE_LET_GO = 0.45;
 export const PAGE_RELEASE = 0.56;
-// seconds into the current 8 s page cycle
+// seconds into the current page cycle
 export const pageClock = (t: number) => t % PAGE_EVERY;
 export type BookGrip = { pinch: THREE.Object3D | null };
 

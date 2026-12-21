@@ -112,14 +112,11 @@ export default function Scene({ lite = false }: { lite?: boolean }) {
           accent="#ff4f8b"
           lean={0.04}
         />
-        {/* the Moebius bike: tall and skinny, big front wheel, sun canopy */}
-        <MoebiusBike
-          position={[-4.7, 0, 0.58]}
-          rotation={Math.PI}
-          color="#b388eb"
-          accent="#fff6ec"
-          lean={-0.03}
-        />
+        {/* the Moebius bike (tall, big front wheel, sun canopy) leans on the
+            left end of the mango-tree bench, front wheel toward the street */}
+        <group position={[3.12, 0.12, FRONT + 2.3]} rotation={[0, 0, -0.1]}>
+          <MoebiusBike position={[0, 0, 0]} rotation={-Math.PI / 2} color="#b388eb" accent="#fff6ec" />
+        </group>
         <Roof />
         <Street />
         <MangoTree />
