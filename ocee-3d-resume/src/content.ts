@@ -169,7 +169,7 @@ const en: Copy = {
       detail: "A gallery of 10 finished photos from the polo field.",
       thumb: "./thumbs/polo.webp",
       tags: ["Photography", "Sports photography"],
-      href: "",
+      href: "https://octavio-iz.github.io/Polo-photos-/",
     },
     {
       title: "This 3D résumé",
@@ -302,7 +302,7 @@ const es: Copy = {
       detail: "Una galería de 10 fotos terminadas desde la cancha de polo.",
       thumb: "./thumbs/polo.webp",
       tags: ["Fotografía", "Fotografía deportiva"],
-      href: "",
+      href: "https://octavio-iz.github.io/Polo-photos-/",
     },
     {
       title: "Este currículum 3D",
