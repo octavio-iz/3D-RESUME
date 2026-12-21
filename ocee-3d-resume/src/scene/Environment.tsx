@@ -1630,6 +1630,9 @@ export function SwimmingGator({
   );
 }
 
+// where the basking gator lies on the shore (reeds are kept clear of it)
+const BASK: V3 = [2.66, -0.02, -17.0];
+
 export function Swamp() {
   const clumps = useMemo(() => {
     let seed = 21;
@@ -1640,6 +1643,7 @@ export function Swamp() {
       const a = rnd() * Math.PI * 2;
       const r = ISLAND - 0.5 + rnd() * 3.5;
       if (onRoad(Math.cos(a) * r, Math.sin(a) * r)) continue;
+      if (Math.hypot(Math.cos(a) * r - BASK[0], Math.sin(a) * r - BASK[2]) < 2.4) continue;
       out.push({
         p: [Math.cos(a) * r, -0.05, Math.sin(a) * r],
         h: 0.7 + rnd() * 0.8,
@@ -1750,11 +1754,11 @@ export function Swamp() {
           speed={0.035}
         />
       </group>
-      {/* basking gator on the shoreline, seen in the mango-tree view */}
-      {/* Dec 21: moved left into the open gap between the house's side wall
-          and the mango trunk (from 6.3, -16, where the trunk hid it); body
-          turned broadside to that view, head toward -x */}
-      <group position={[2.66, -0.02, -17.0]} rotation={[0, -2.8, 0]} scale={1.3}>
+      {/* basking gator on the shoreline, seen in the mango-tree view, in the
+          gap between the house's side wall and the mango trunk. Dec 21 (Ocee):
+          shorter and stockier, head turned toward the back of the kiosco for
+          a three-quarter view, with the reeds round it cleared away */}
+      <group position={BASK} rotation={[0, -1.8, 0]} scale={[1.05, 1.45, 1.6]}>
         <Gator />
       </group>
     </group>
