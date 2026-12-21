@@ -898,3 +898,8 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
 @media (max-width: 640px), (max-width: 900px) {
   .scroll-cue { top: auto; bottom: 0; padding: 0 0 calc(0.6rem + var(--safe-b)); line-height: 1.1; height: calc(3.8rem + var(--safe-b)); }
 }
+
+/* phones (native snapping): the end of the projects sheet is a resting
+   point of its own, so a swipe down at the very end stays there instead of
+   snapping back up to the top of the section (Ocee, Dec 21) */
+.scroller.snap .works .sheet { scroll-snap-align: end; }

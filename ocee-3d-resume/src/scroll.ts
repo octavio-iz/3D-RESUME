@@ -176,8 +176,13 @@ export function trackScroll(el: HTMLElement) {
     if (url !== (i ? location.hash : location.pathname + location.search + location.hash)) history.replaceState(null, "", url);
   });
   const step = (dir: 1 | -1) => {
+    const i = currentIndex();
+    // At the last section there is nowhere further down: a down swipe at the
+    // end of the projects page just stops (Ocee, Dec 21), instead of jumping
+    // back to the top of that section.
+    if (dir > 0 && i >= panels().length - 1) return;
     // Going up out of a tall section lands on the previous section's top.
-    scrollToIndex(currentIndex() + dir);
+    scrollToIndex(i + dir);
   };
 
   const onWheel = (e: WheelEvent) => {
