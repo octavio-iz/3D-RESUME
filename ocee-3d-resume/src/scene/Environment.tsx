@@ -439,11 +439,6 @@ export function BikeRack({
           ))}
         </group>
       ))}
-      {/* little painted bike symbol on the ground */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.9, 0.02, 0]}>
-        <circleGeometry args={[0.28, 24]} />
-        <meshBasicMaterial color="#fff6ec" />
-      </mesh>
     </group>
   );
 }
