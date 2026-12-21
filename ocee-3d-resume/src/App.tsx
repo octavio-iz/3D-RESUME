@@ -3,7 +3,6 @@ import { copy, initialLang, saveLang, type Lang, type Work } from "./content";
 import { setSceneLang } from "./lang";
 import { onSoundChange, toggleSound } from "./audio";
 import { goToStop, onActiveIndex, trackScroll } from "./scroll";
-import { motionPaused, onMotionChange, setMotionPaused } from "./motion";
 import Grain from "./Grain";
 import SunRays from "./SunRays";
 import ErrorBoundary from "./ErrorBoundary";
@@ -55,9 +54,6 @@ export default function App() {
   const [sound, setSoundOn] = useState(false);
   // sound is opt-in: it only starts from the Sound button
   useEffect(() => onSoundChange(setSoundOn), []);
-  // motion can be paused by anyone, not only visitors who set reduced motion
-  const [still, setStill] = useState(motionPaused);
-  useEffect(() => onMotionChange(setStill), []);
   const email = profile.links.find((l) => l.href.startsWith("mailto:"));
   const linkedin = profile.links.find((l) => l.href.includes("linkedin"));
 
@@ -207,21 +203,6 @@ export default function App() {
           <i />
         </span>
         <span className="label">{sound ? ui.soundOn : ui.soundOff}</span>
-      </button>
-      <button
-        type="button"
-        className={`motion${still ? "" : " on"}`}
-        aria-pressed={still}
-        aria-label={ui.motion}
-        title={still ? ui.motionOff : ui.motionOn}
-        onClick={(e) => {
-          e.stopPropagation();
-          setMotionPaused(!still);
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-      >
-        <span className="icon" aria-hidden="true">{still ? "▶" : "❚❚"}</span>
-        <span className="label">{still ? ui.motionOff : ui.motionOn}</span>
       </button>
       </div>
       {/* get in touch: a small pill that stays bottom right while you scroll */}
