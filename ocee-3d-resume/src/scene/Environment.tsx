@@ -512,9 +512,6 @@ const mangoWood = () =>
       taperedLimb([[0.03, 1.3, 0.0], [-0.05, 1.7, 0.04], [-0.35, 2.15, 0.13], [-0.6, 2.5, 0.2]], 0.14, 0.06),
       taperedLimb([[0.05, 1.3, 0.0], [0.15, 1.72, -0.05], [0.38, 2.2, -0.14], [0.6, 2.6, -0.2]], 0.14, 0.06),
       taperedLimb([[0.04, 1.35, 0.02], [0.06, 1.8, 0.14], [0.08, 2.3, 0.34], [0.1, 2.8, 0.5]], 0.13, 0.055),
-      // the low branch reaching toward the camera; it leaves the trunk at
-      // the fork, not beside the chameleon (its join drew ink lines there)
-      taperedLimb([[0.04, 1.78, 0.0], [-0.1, 1.97, 0.35], [-0.38, 2.15, 0.9], [-0.6, 2.3, 1.3]], 0.09, 0.04),
     ])!,
   );
 
@@ -596,9 +593,8 @@ export function MangoTree() {
           color="#2a7a3f"
           above={LOW_LEAVES}
         />
-        {/* a low branch reaching toward the camera: soft, out-of-focus
-            leaves framing the top of the bench shot */}
-        <Leaves at={[-0.6, 2.35, 1.35]} n={5} spread={0.45} size={0.34} color="#2a7a3f" />
+        {/* (Dec 21, Ocee: the low branch's leaf clump that hung over the
+            bench is gone, and its branch with it) */}
         {/* mangoes */}
         {/* all mangoes in one draw call, all stems in another */}
         <Instanced
