@@ -559,21 +559,6 @@ export function Roof() {
         )}
       </group>
 
-      {/* a slender copper aerial with two tilted rings: solarpunk weather
-          telemetry, drawn thin against the sky */}
-      <group position={[-3.15, top, 0.5]}>
-        <Tube a={[0, 0, 0]} b={[0, 1.7, 0]} r={0.018} c="#c8794a" />
-        {[1.25, 1.5].map((y, i) => (
-          <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2 - 0.5, i * 0.8, 0]}>
-            <torusGeometry args={[0.18 - i * 0.05, 0.012, 8, 28]} />
-            <meshStandardMaterial color="#c8794a" metalness={0.6} roughness={0.35} />
-          </mesh>
-        ))}
-        <mesh position={[0, 1.72, 0]}>
-          <sphereGeometry args={[0.035, 12, 8]} />
-          <meshStandardMaterial color="#c8794a" metalness={0.6} roughness={0.35} />
-        </mesh>
-      </group>
       {/* tanque de agua on its stand: an Argentine rooftop classic */}
       <group position={[2.4, top, -1.3]}>
         {[-0.4, 0.4].map((x) =>

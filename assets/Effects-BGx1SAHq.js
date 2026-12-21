@@ -1,4 +1,4 @@
-import{r as n,j as e}from"./react-BGQkUaTG.js";import{E as p,a as d,b as h,B as l,c as x,S as g,D as w,d as b,C as j,V as C}from"./fx-ZTMzFxpV.js";import{c as f}from"./SceneCanvas-TwYoFMF8.js";import{aD as r,m as y,e as m}from"./three-DQZrbwIt.js";import{u as E,a as F}from"./r3f-C3f99CcY.js";import"./preload-C1FmrZbK.js";import"./index-DnYHwut8.js";const D=`
+import{r as n,j as e}from"./react-BGQkUaTG.js";import{E as p,a as d,b as h,B as l,c as x,S as g,D as w,d as b,C as j,V as C}from"./fx-ZTMzFxpV.js";import{c as f}from"./SceneCanvas-dzNk4goA.js";import{aD as r,m as y,e as m}from"./three-DQZrbwIt.js";import{u as E,a as F}from"./r3f-C3f99CcY.js";import"./preload-C1FmrZbK.js";import"./index-D0_pf2mQ.js";const D=`
 uniform vec3 uInk;
 uniform float uStrength;
 uniform vec2 uFade;
