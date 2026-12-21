@@ -64,9 +64,9 @@ const links = {
 const en: Copy = {
   profile: {
     name: "Octavio Izaurralde",
-    title: "Sustainability Strategist · Brand Founder · Creative Technologist",
+    title: "Sustainability · Climate data · Brand storytelling",
     hint: "Scroll to walk through my story in 3D.",
-    location: "Miami, FL",
+    location: "Miami, FL · English and Spanish",
     resumeHref: "",
     links: [
       { label: "Email", href: links.email },
@@ -81,8 +81,8 @@ const en: Copy = {
       org: "Kiosco · kiosco.us",
       orgHref: "https://kiosco.us",
       points: [
-        "Small-batch lifestyle brand.",
-        "Each drop rests on a sustainability stack: its material, print and packaging.",
+        "Sustainable streetwear brand: tees, caps, totes, prints and art.",
+        "Sets each drop's sustainability stack: the material, print and packaging.",
         // TO FILL: a launch, drop or collab you're proud of
       ],
     },
@@ -90,71 +90,72 @@ const en: Copy = {
       spot: "The door",
       period: "2024", // TO FILL: start year
       role: "Education",
-      org: "Arizona State University",
+      org: "Arizona State University · Ironhack",
       points: [
         "B.S. in Sustainability, concentration in energy, 2024.",
         "UX/UI Design Bootcamp, Ironhack.",
+        "Finished Course 1 of Meta Social Media Marketing.",
         "Tools: system dynamics, Shopify, Adobe Creative Suite, Procreate, Obsidian.",
       ],
     },
     {
       spot: "Solar panels",
       period: "2024 – now", // TO CONFIRM
-      role: "Sustainability & Climate Work",
+      role: "Climate data projects",
       org: "Independent projects",
       points: [
-        "Built El Niño Américas, a map of the 2026–27 El Niño in 17 regions.",
-        "Pulls weekly data from NOAA, the UN and national agencies.",
+        "Built El Niño Américas, a public map of the 2026–27 El Niño in 17 regions.",
+        "Sources weekly data from NOAA, the UN and national agencies.",
+        "Published in 3 languages.",
         "Studying EDF Corporate Climate Action Essentials.",
-        "Finished Course 1 of Meta Social Media Marketing.",
       ],
     },
     {
       spot: "Community garden",
-      period: "Now", // TO FILL: start year
+      period: "2026", // TO CONFIRM: year of the La Teteria logo
       // was "Community & Collaborations"; renamed to match the one item shown.
       // TO DECIDE: add the futbol club proposals and switch back, or keep this.
       role: "Logo and brand design",
       org: "La Teteria", // TO FILL: community, group or partners
       points: [
-        "Designed the logo and a vector logo kit for La Teteria's social media team.",
+        "Designed La Teteria's logo and a vector logo kit for its social media team.",
         // TO FILL: futbol club sustainability proposals? an event, workshop or collaboration
       ],
     },
     {
       spot: "The mango tree",
       period: "Always",
-      role: "Outside Work & Personal Ethos",
+      role: "Outside work",
       org: "Photography, sport and the night sky", // TO FILL: what drives you
       points: [
-        "Action and sports photography, mostly polo; into astrophotography too.",
-        "Bilingual in Spanish and English.",
+        "Shoots action and sports photography, mostly polo.",
+        "Into astrophotography and the night sky.",
         // TO FILL: something people remember you by
       ],
     },
   ],
   works: [
     {
-      title: "This 3D résumé",
-      description: "A scroll-driven 3D portfolio: a solarpunk kiosco house.",
-      tags: ["React", "Three.js", "TypeScript"],
-      href: "",
-    },
-    {
       title: "El Niño Américas",
-      description: "Interactive map of the 2026–27 El Niño's impacts across 17 regions.",
+      description: "Public map of the 2026–27 El Niño's impacts in 17 regions, with weekly data.",
       tags: ["Climate", "Data viz", "3 languages"],
       href: "https://octavio-iz.github.io/El-nino-americas-/",
     },
     {
       title: "Interstellar Object Tracker",
-      description: "3D map of the three known interstellar objects: 1I, 2I and 3I.",
+      description: "3D map of the three known interstellar objects, using NASA JPL orbit data.",
       tags: ["Astronomy", "3D map", "Three.js"],
       href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
     },
+    {
+      title: "This 3D résumé",
+      description: "This site: a scroll-driven 3D résumé set in a solarpunk kiosco house.",
+      tags: ["React", "Three.js", "TypeScript"],
+      href: "",
+    },
   ],
   ui: {
-    works: "Works",
+    works: "Projects",
     quick: "Quick links",
     resume: "Résumé",
     contact: "Contact",
@@ -169,21 +170,21 @@ const en: Copy = {
     motionOff: "Motion paused",
     newTab: "(opens in a new tab)",
     langLabel: "Language",
-    credit: "© 2027 Kiosco Studios",
+    credit: "© 2026 Kiosco Studios",
   },
   meta: {
-    title: "Octavio Izaurralde · 3D Résumé",
+    title: "Octavio Izaurralde · Sustainability and climate data",
     description:
-      "Octavio Izaurralde: sustainability strategy, brand building and creative technology, told through a 3D solarpunk kiosco house.",
+      "Octavio Izaurralde: sustainability, climate data and brand storytelling, told through a 3D kiosco house in Miami.",
   },
 };
 
 const es: Copy = {
   profile: {
     name: "Octavio Izaurralde",
-    title: "Estratega en sustentabilidad · Fundador de marca · Tecnólogo creativo",
+    title: "Sustentabilidad · Datos climáticos · Narrativa de marca",
     hint: "Deslizá para recorrer mi historia en 3D.",
-    location: "Miami, FL",
+    location: "Miami, FL · Español e inglés",
     resumeHref: "",
     links: [
       { label: "Email", href: links.email },
@@ -198,19 +199,19 @@ const es: Copy = {
       org: "Kiosco · kiosco.us",
       orgHref: "https://kiosco.us",
       points: [
-        "Marca lifestyle en pequeños lotes.",
-        "Cada drop se arma sobre un stack de sustentabilidad.",
-        "Ese stack: material, estampado y packaging de cada pieza.",
+        "Marca de ropa urbana sustentable: camisetas, gorras, bolsas, láminas y arte.",
+        "Defino los criterios de cada colección: material, estampado y empaque.",
       ],
     },
     {
       spot: "La puerta",
       period: "2024",
       role: "Educación",
-      org: "Arizona State University",
+      org: "Arizona State University · Ironhack",
       points: [
         "Licenciatura en Sustentabilidad, orientación en energía, 2024.",
         "Bootcamp de Diseño UX/UI, Ironhack.",
+        "Terminé el Curso 1 de Meta Social Media Marketing.",
         "Herramientas: dinámica de sistemas, Shopify, Obsidian.",
         "Diseño: Adobe Creative Suite, Procreate.",
       ],
@@ -218,53 +219,53 @@ const es: Copy = {
     {
       spot: "Paneles solares",
       period: "2024 – hoy",
-      role: "Sustentabilidad y clima",
+      role: "Proyectos de datos climáticos",
       org: "Proyectos independientes",
       points: [
-        "Creé El Niño Américas, un mapa de El Niño 2026–27 en 17 regiones.",
-        "Toma datos semanales de NOAA, la ONU y agencias nacionales.",
+        "Creé El Niño Américas, un mapa público de El Niño 2026–27 en 17 regiones.",
+        "Uso datos semanales de NOAA, la ONU y agencias nacionales.",
+        "Publicado en 3 idiomas.",
         "Cursando EDF Corporate Climate Action Essentials.",
-        "Terminé el Curso 1 de Meta Social Media Marketing.",
       ],
     },
     {
       spot: "Huerta comunitaria",
-      period: "Hoy",
+      period: "2026",
       role: "Diseño de logo y marca",
       org: "La Teteria",
       points: [
-        "Diseñé el logo y un kit vectorial para el equipo de redes de La Teteria.",
+        "Diseñé el logo de La Teteria y un kit vectorial para su equipo de redes.",
       ],
     },
     {
       spot: "El mango",
       period: "Siempre",
-      role: "Fuera del trabajo y filosofía personal",
+      role: "Fuera del trabajo",
       org: "Fotografía, deporte y el cielo nocturno",
       points: [
-        "Fotografía de acción y deportes, sobre todo polo; también astrofotografía.",
-        "Bilingüe en español e inglés.",
+        "Fotografía de acción y deportes, sobre todo polo.",
+        "También astrofotografía y el cielo nocturno.",
       ],
     },
   ],
   works: [
     {
-      title: "Este currículum 3D",
-      description: "Un portfolio 3D: una casa-kiosco solarpunk.",
-      tags: ["React", "Three.js", "TypeScript"],
-      href: "",
-    },
-    {
       title: "El Niño Américas",
-      description: "Mapa de los impactos de El Niño 2026–27 en 17 regiones.",
+      description: "Mapa público de los impactos de El Niño 2026–27 en 17 regiones.",
       tags: ["Clima", "Visualización de datos", "3 idiomas"],
       href: "https://octavio-iz.github.io/El-nino-americas-/",
     },
     {
       title: "Rastreador de objetos interestelares",
-      description: "Mapa 3D de los objetos interestelares 1I, 2I y 3I.",
+      description: "Mapa 3D de los tres objetos interestelares conocidos, con datos de NASA JPL.",
       tags: ["Astronomía", "Mapa 3D", "Three.js"],
       href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
+    },
+    {
+      title: "Este currículum 3D",
+      description: "Este sitio: un currículum 3D en una casa-kiosco solarpunk.",
+      tags: ["React", "Three.js", "TypeScript"],
+      href: "",
     },
   ],
   ui: {
@@ -283,12 +284,12 @@ const es: Copy = {
     motionOff: "Movimiento en pausa",
     newTab: "(se abre en una pestaña nueva)",
     langLabel: "Idioma",
-    credit: "© 2027 Kiosco Studios",
+    credit: "© 2026 Kiosco Studios",
   },
   meta: {
-    title: "Octavio Izaurralde · Currículum 3D",
+    title: "Octavio Izaurralde · Sustentabilidad y datos climáticos",
     description:
-      "Octavio Izaurralde: estrategia de sustentabilidad, creación de marca y tecnología creativa, contadas a través de una casa-kiosco solarpunk en 3D.",
+      "Octavio Izaurralde: sustentabilidad, datos climáticos y narrativa de marca, contados en una casa-kiosco 3D en Miami.",
   },
 };
 
