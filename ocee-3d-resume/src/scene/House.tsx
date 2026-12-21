@@ -636,9 +636,9 @@ export function Roof() {
   );
 }
 
-// Hub height over the roof (Ocee, Dec 21: raised 1 m, from 2.2, so the rotor
+// Hub height over the roof (Ocee, Dec 21: raised 0.8 m, from 2.2, so the rotor
 // clears the solar panels).
-const HUB = 3.2;
+const HUB = 3.0;
 
 export function WindTurbine({ position }: { position: V3 }) {
   const blades = useRef<THREE.Group>(null);
