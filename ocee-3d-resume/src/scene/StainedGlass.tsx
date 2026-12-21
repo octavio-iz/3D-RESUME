@@ -209,7 +209,7 @@ export function WindowNook({ lite = false }: { lite?: boolean }) {
         <sphereGeometry args={[0.05, 10, 8]} />
         <meshBasicMaterial color="#ffe2a8" toneMapped={false} />
       </mesh>
-      {!lite && <pointLight position={[-0.05, 2.1, -1.2]} intensity={0.9} distance={2.6} decay={2} color="#ffcf8c" />}
+      {!lite && <pointLight position={[-0.05, 2.1, -1.2]} intensity={0.55} distance={7} decay={2} color="#ffcf8c" />}
       {/* tall plant in a terracotta pot, near the window */}
       <mesh position={[0.3, 0.22, -0.75]}>
         <cylinderGeometry args={[0.16, 0.12, 0.4, 10]} />
