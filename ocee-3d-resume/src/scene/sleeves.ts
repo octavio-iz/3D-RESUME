@@ -96,3 +96,68 @@ export function slimSleeves(root: THREE.Object3D) {
   T.geometry.computeVertexNormals();
   T.geometry.computeBoundingSphere();
 }
+
+// A flat, masculine chest for the shopkeeper (Ocee, Dec 21: the shading read
+// as breasts). On the tee, and on the body under it, the front of the chest
+// is capped at the depth of the breastbone line with only a slight curve to
+// the sides, so there are no rounded bulges left to catch the light.
+export function flattenChest(root: THREE.Object3D) {
+  const meshes: THREE.SkinnedMesh[] = [];
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (m.isSkinnedMesh && (m.name === "outfit_top" || m.name === "AvatarBody")) meshes.push(m);
+  });
+  const tee = meshes.find((m) => m.name === "outfit_top");
+  if (!tee || tee.geometry.userData.flatChest) return;
+  const sk = tee.skeleton;
+  const bonePos = (name: string) => {
+    const i = sk.bones.findIndex((b) => b.name === name);
+    return i < 0 ? null : new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert());
+  };
+  const spine = bonePos("Spine2"), neck = bonePos("Neck");
+  if (!spine || !neck) return;
+  const y0 = spine.y - 0.14, y1 = neck.y - 0.03;
+  const XMAX = 0.17;
+  // breastbone depth per 1 cm slice, from the tee
+  const N = Math.max(2, Math.ceil((y1 - y0) / 0.01));
+  const mid: (number | null)[] = Array(N).fill(null);
+  const p = new THREE.Vector3();
+  {
+    const pos = tee.geometry.getAttribute("position") as THREE.BufferAttribute;
+    for (let k = 0; k < pos.count; k++) {
+      p.fromBufferAttribute(pos, k).applyMatrix4(tee.bindMatrix);
+      if (p.y < y0 || p.y > y1 || Math.abs(p.x - spine.x) > 0.025 || p.z < spine.z) continue;
+      const i = Math.min(N - 1, Math.floor(((p.y - y0) / (y1 - y0)) * N));
+      mid[i] = mid[i] === null ? p.z : Math.max(mid[i]!, p.z);
+    }
+  }
+  if (mid.every((m) => m === null)) return;
+  for (let i = 0; i < N; i++) {
+    if (mid[i] !== null) continue;
+    let a = i - 1, b = i + 1;
+    while (a >= 0 && mid[a] === null) a--;
+    while (b < N && mid[b] === null) b++;
+    mid[i] = a >= 0 && b < N ? (mid[a]! + mid[b]!) / 2 : a >= 0 ? mid[a] : mid[b];
+  }
+  for (const m of meshes) {
+    const inset = m === tee ? 0.004 : -0.006; // the body stays just under the tee
+    const pos = m.geometry.getAttribute("position") as THREE.BufferAttribute;
+    for (let k = 0; k < pos.count; k++) {
+      p.fromBufferAttribute(pos, k).applyMatrix4(m.bindMatrix);
+      const dx = Math.abs(p.x - spine.x);
+      if (p.y < y0 || p.y > y1 || dx > XMAX || p.z < spine.z) continue;
+      const i = Math.min(N - 1, Math.floor(((p.y - y0) / (y1 - y0)) * N));
+      const cap = mid[i]! + inset - 0.9 * dx * dx;
+      if (p.z <= cap) continue;
+      // fade the cap out at the band's edges so no ridge forms
+      const fy = Math.min(THREE.MathUtils.smoothstep(p.y, y0, y0 + 0.05), 1 - THREE.MathUtils.smoothstep(p.y, y1 - 0.04, y1));
+      const fx = 1 - THREE.MathUtils.smoothstep(dx, XMAX - 0.04, XMAX);
+      p.z -= (p.z - cap) * fy * fx;
+      p.applyMatrix4(m.bindMatrixInverse);
+      pos.setXYZ(k, p.x, p.y, p.z);
+    }
+    pos.needsUpdate = true;
+    m.geometry.computeVertexNormals();
+  }
+  tee.geometry.userData.flatChest = true;
+}

@@ -86,8 +86,10 @@ function panel(len: number, rootChord: number, tipChord: number, sweep: number) 
 }
 
 // Further out than before: ~60 m behind the house, crossing the opening view.
-const FROM = new THREE.Vector3(-30, 13, -56);
-const TO = new THREE.Vector3(44, 13, -12);
+// flies in front of the airship's loop (which stays behind z -37), so its size
+// reads right (Ocee, Dec 21)
+const FROM = new THREE.Vector3(-30, 12, -34);
+const TO = new THREE.Vector3(44, 12, 6);
 export function Spoonbill({ period = 130 }: { period?: number }) {
   const root = useRef<THREE.Group>(null);
   const arms = useRef<(THREE.Group | null)[]>([]);
