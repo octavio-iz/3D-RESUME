@@ -8,7 +8,7 @@ import * as THREE from "three";
 // the hem, so the cloth follows the arm and hangs instead of ballooning.
 const TAKE = 0.6; // share of the extra gap removed
 const HEM = 0.15; // extra slimming toward the hem
-const EASE = 1.07; // the sleeve never comes closer than 7% over the arm
+const EASE = 1.1; // the sleeve never comes closer than 10% over the arm
 
 type Seg = { a: THREE.Vector3; b: THREE.Vector3; ia: number; ib: number };
 
@@ -50,6 +50,7 @@ export function slimSleeves(root: THREE.Object3D) {
   const T = tee as THREE.SkinnedMesh, Bd = body as THREE.SkinnedMesh;
   if (T.geometry.userData.slimmed) return;
   T.geometry.userData.slimmed = true;
+  snapshot(T);
   for (const side of ["Left", "Right"]) {
     const sT = boneSeg(T.skeleton, side), sB = boneSeg(Bd.skeleton, side);
     if (!sT || !sB) continue;
@@ -67,7 +68,7 @@ export function slimSleeves(root: THREE.Object3D) {
         bins[Math.min(5, Math.floor(t * 6))].push(p.distanceTo(c));
       }
     }
-    const armR = bins.map((b) => (b.length ? b.sort((x, y) => x - y)[Math.floor(b.length * 0.6)] : 0));
+    const armR = bins.map((b) => (b.length ? b.sort((x, y) => x - y)[Math.floor((b.length - 1) * 0.97)] : 0));
     if (armR.every((r) => r === 0)) continue;
     const fill = armR.find((r) => r > 0)!;
     for (let i = 0; i < 6; i++) if (!armR[i]) armR[i] = i ? armR[i - 1] || fill : fill;
@@ -93,7 +94,7 @@ export function slimSleeves(root: THREE.Object3D) {
     }
     pos.needsUpdate = true;
   }
-  T.geometry.computeVertexNormals();
+  fixNormals(T);
   T.geometry.computeBoundingSphere();
 }
 
@@ -116,17 +117,22 @@ export function flattenChest(root: THREE.Object3D) {
   };
   const spine = bonePos("Spine2"), neck = bonePos("Neck");
   if (!spine || !neck) return;
-  const y0 = spine.y - 0.14, y1 = neck.y - 0.03;
-  const XMAX = 0.17;
+  // the files store packed positions: U converts metres into their units
+  const si0 = sk.bones.findIndex((b) => b.name === "Spine2");
+  const sc = new THREE.Vector3();
+  sk.boneInverses[si0].decompose(new THREE.Vector3(), new THREE.Quaternion(), sc);
+  const U = 1 / ((sc.x + sc.y + sc.z) / 3);
+  const y0 = spine.y - 0.14 * U, y1 = neck.y - 0.03 * U;
+  const XMAX = 0.17 * U;
   // breastbone depth per 1 cm slice, from the tee
-  const N = Math.max(2, Math.ceil((y1 - y0) / 0.01));
+  const N = Math.max(2, Math.ceil((y1 - y0) / (0.01 * U)));
   const mid: (number | null)[] = Array(N).fill(null);
   const p = new THREE.Vector3();
   {
     const pos = tee.geometry.getAttribute("position") as THREE.BufferAttribute;
     for (let k = 0; k < pos.count; k++) {
       p.fromBufferAttribute(pos, k).applyMatrix4(tee.bindMatrix);
-      if (p.y < y0 || p.y > y1 || Math.abs(p.x - spine.x) > 0.025 || p.z < spine.z) continue;
+      if (p.y < y0 || p.y > y1 || Math.abs(p.x - spine.x) > 0.025 * U || p.z < spine.z) continue;
       const i = Math.min(N - 1, Math.floor(((p.y - y0) / (y1 - y0)) * N));
       mid[i] = mid[i] === null ? p.z : Math.max(mid[i]!, p.z);
     }
@@ -139,25 +145,114 @@ export function flattenChest(root: THREE.Object3D) {
     while (b < N && mid[b] === null) b++;
     mid[i] = a >= 0 && b < N ? (mid[a]! + mid[b]!) / 2 : a >= 0 ? mid[a] : mid[b];
   }
+  for (const m of meshes) snapshot(m);
   for (const m of meshes) {
-    const inset = m === tee ? 0.004 : -0.006; // the body stays just under the tee
+    const inset = (m === tee ? 0.004 : -0.006) * U; // the body stays just under the tee
     const pos = m.geometry.getAttribute("position") as THREE.BufferAttribute;
     for (let k = 0; k < pos.count; k++) {
       p.fromBufferAttribute(pos, k).applyMatrix4(m.bindMatrix);
       const dx = Math.abs(p.x - spine.x);
       if (p.y < y0 || p.y > y1 || dx > XMAX || p.z < spine.z) continue;
       const i = Math.min(N - 1, Math.floor(((p.y - y0) / (y1 - y0)) * N));
-      const cap = mid[i]! + inset - 0.9 * dx * dx;
+      const cap = mid[i]! + inset - (0.9 * dx * dx) / U;
       if (p.z <= cap) continue;
       // fade the cap out at the band's edges so no ridge forms
-      const fy = Math.min(THREE.MathUtils.smoothstep(p.y, y0, y0 + 0.05), 1 - THREE.MathUtils.smoothstep(p.y, y1 - 0.04, y1));
-      const fx = 1 - THREE.MathUtils.smoothstep(dx, XMAX - 0.04, XMAX);
+      const fy = Math.min(THREE.MathUtils.smoothstep(p.y, y0, y0 + 0.05 * U), 1 - THREE.MathUtils.smoothstep(p.y, y1 - 0.04 * U, y1));
+      const fx = 1 - THREE.MathUtils.smoothstep(dx, XMAX - 0.04 * U, XMAX);
       p.z -= (p.z - cap) * fy * fx;
       p.applyMatrix4(m.bindMatrixInverse);
       pos.setXYZ(k, p.x, p.y, p.z);
     }
     pos.needsUpdate = true;
-    m.geometry.computeVertexNormals();
+    fixNormals(m);
   }
   tee.geometry.userData.flatChest = true;
+}
+
+// ── normals for the reshaped cloth ─────────────────────────────────
+// The avatar files store packed (quantized) positions and normals. Recomputing
+// normals the plain way turned the tee black (Dec 21): they came out flipped
+// and broken at the UV seams. Instead, only the vertices that moved get a new
+// normal, worked out in the skeleton's space with seam copies welded together,
+// turned to face the same way as the original, and stored back in the same
+// convention as the file's own normals. Every other vertex keeps its original.
+function snapshot(m: THREE.SkinnedMesh) {
+  const g = m.geometry;
+  if (g.userData.origPos) return;
+  const pos = g.getAttribute("position") as THREE.BufferAttribute;
+  const nor = g.getAttribute("normal") as THREE.BufferAttribute | undefined;
+  const P = new Float32Array(pos.count * 3), N = new Float32Array(pos.count * 3);
+  const t = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    t.fromBufferAttribute(pos, i).toArray(P, i * 3);
+    if (nor) t.fromBufferAttribute(nor, i).toArray(N, i * 3);
+  }
+  g.userData.origPos = P;
+  g.userData.origNor = nor ? N : null;
+}
+
+function fixNormals(m: THREE.SkinnedMesh) {
+  const g = m.geometry;
+  const P0 = g.userData.origPos as Float32Array | undefined;
+  const N0 = g.userData.origNor as Float32Array | null | undefined;
+  const pos = g.getAttribute("position") as THREE.BufferAttribute;
+  const nor = g.getAttribute("normal") as THREE.BufferAttribute | undefined;
+  if (!P0 || !N0 || !nor) return;
+  const n = pos.count;
+  const B = m.bindMatrix;
+  const B3 = new THREE.Matrix3().setFromMatrix4(B);
+  const B3inv = B3.clone().invert();
+  // positions in skeleton space, and which vertices moved
+  const W = new Float32Array(n * 3);
+  const moved = new Uint8Array(n);
+  const t = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    t.fromBufferAttribute(pos, i);
+    if (Math.abs(t.x - P0[i * 3]) + Math.abs(t.y - P0[i * 3 + 1]) + Math.abs(t.z - P0[i * 3 + 2]) > 1e-6) moved[i] = 1;
+    t.applyMatrix4(B).toArray(W, i * 3);
+  }
+  // weld seam copies by position
+  const key = (i: number) => `${Math.round(W[i * 3] * 2000)},${Math.round(W[i * 3 + 1] * 2000)},${Math.round(W[i * 3 + 2] * 2000)}`;
+  const group = new Int32Array(n);
+  const ids = new Map<string, number>();
+  for (let i = 0; i < n; i++) {
+    const k = key(i);
+    let id = ids.get(k);
+    if (id === undefined) ids.set(k, (id = ids.size));
+    group[i] = id;
+  }
+  const acc = new Float32Array(ids.size * 3);
+  const idx = g.getIndex();
+  const tri = idx ? idx.count / 3 : n / 3;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  for (let f = 0; f < tri; f++) {
+    const i0 = idx ? idx.getX(f * 3) : f * 3, i1 = idx ? idx.getX(f * 3 + 1) : f * 3 + 1, i2 = idx ? idx.getX(f * 3 + 2) : f * 3 + 2;
+    a.fromArray(W, i0 * 3);
+    b.fromArray(W, i1 * 3);
+    c.fromArray(W, i2 * 3);
+    e1.subVectors(b, a).cross(e2.subVectors(c, a)); // area-weighted
+    for (const i of [i0, i1, i2]) {
+      const gi = group[i] * 3;
+      acc[gi] += e1.x;
+      acc[gi + 1] += e1.y;
+      acc[gi + 2] += e1.z;
+    }
+  }
+  const nb = new THREE.Vector3(), no = new THREE.Vector3(), nl = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    if (!moved[i]) {
+      nor.setXYZ(i, N0[i * 3], N0[i * 3 + 1], N0[i * 3 + 2]);
+      continue;
+    }
+    nb.fromArray(acc, group[i] * 3);
+    if (nb.lengthSq() < 1e-20) continue;
+    nb.normalize();
+    // back into the file's own convention (skinning applies B to normals)
+    nl.copy(nb).applyMatrix3(B3inv).normalize();
+    no.fromArray(N0, i * 3);
+    if (nl.dot(no) < 0) nl.negate();
+    nor.setXYZ(i, nl.x, nl.y, nl.z);
+  }
+  nor.needsUpdate = true;
 }
