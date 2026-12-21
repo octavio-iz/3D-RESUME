@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Tetería logo · Octavio Izaurralde</title>
+<meta name="description" content="Logo design for La Tetería, first drawn in Procreate for its Instagram profile.">
+<link rel="canonical" href="https://octavio-iz.github.io/3D-RESUME/la-teteria/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://octavio-iz.github.io/3D-RESUME/la-teteria/">
+<meta property="og:title" content="La Tetería logo · Octavio Izaurralde">
+<meta property="og:description" content="Logo design for La Tetería, first drawn in Procreate for its Instagram profile.">
+<meta property="og:image" content="https://octavio-iz.github.io/3D-RESUME/la-teteria/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/webp" href="./logo.webp">
+<style>
+/* green, terracotta, lavender and gold are read from the logo file */
+:root{color-scheme:light;--green:#1c5d20;--ink:#1d2a1e;--dim:#536055;--line:#dfe6df}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#fff;color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(14px + env(safe-area-inset-top)) max(20px,4vw) 14px}
+header a{color:var(--green);text-decoration:none;font-weight:500;display:inline-flex;align-items:center;min-height:44px}
+header a:hover{text-decoration:underline;text-underline-offset:4px}
+.lang{display:flex}
+.lang button{font:inherit;font-size:15px;min-width:44px;min-height:44px;border:0;background:none;color:var(--dim);cursor:pointer}
+.lang button[aria-pressed="true"]{color:var(--green);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:4px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:clamp(32px,6vw,96px);width:100%;max-width:1240px;margin:0 auto;padding:16px max(20px,4vw) 56px}
+.logo{display:block;width:100%;max-width:min(640px,76vh);height:auto;margin:0 auto}
+h1{margin:0 0 16px;color:var(--green);font-size:clamp(34px,4.4vw,52px);line-height:1.08;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0 0 12px;max-width:42ch}
+.tools{margin:20px 0 0;color:var(--dim);font-size:15px}
+.colours{display:flex;height:14px;margin:32px 0 0;max-width:260px}
+.colours i{flex:1}
+@media(max-width:760px){
+  main{grid-template-columns:minmax(0,1fr);align-content:start;gap:32px;padding-top:8px}
+  .logo{max-width:440px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a id="back" href="../#works"><span aria-hidden="true">←&nbsp;</span><span data-t="back">Projects</span></a>
+  <div class="lang" role="group" aria-label="Language" id="lang">
+    <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+    <button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
+  </div>
+</header>
+<main>
+  <img class="logo" id="logo" src="./logo.webp" width="1000" height="1000" alt="La Tetería logo: the name in green script above a terracotta teapot and two lavender sprigs, inside a green ring that ends in a leaf">
+  <div>
+    <h1 data-t="title">La Tetería logo</h1>
+    <p data-t="p1">Logo design for La Tetería, first drawn in Procreate for its Instagram profile.</p>
+    <p data-t="p2">Followed by a vector logo kit for its social media team.</p>
+    <p class="tools" data-t="tools">Logo design, Procreate, vector</p>
+    <div class="colours" aria-hidden="true"><i style="background:#1c5d20"></i><i style="background:#b65c3d"></i><i style="background:#b49ac4"></i><i style="background:#dca445"></i></div>
+  </div>
+</main>
+<script>
+// Words match the La Tetería row in src/content.ts: keep both in step.
+const T = {
+  en: {
+    back: "Projects", title: "La Tetería logo", group: "Language",
+    p1: "Logo design for La Tetería, first drawn in Procreate for its Instagram profile.",
+    p2: "Followed by a vector logo kit for its social media team.",
+    tools: "Logo design, Procreate, vector",
+    alt: "La Tetería logo: the name in green script above a terracotta teapot and two lavender sprigs, inside a green ring that ends in a leaf",
+  },
+  es: {
+    back: "Proyectos", title: "Logo de La Tetería", group: "Idioma",
+    p1: "Diseño de logo para La Tetería, dibujado primero en Procreate para su perfil de Instagram.",
+    p2: "Después, un kit vectorial del logo para su equipo de redes.",
+    tools: "Diseño de logo, Procreate, vector",
+    alt: "Logo de La Tetería: el nombre en letra cursiva verde sobre una tetera terracota y dos ramas de lavanda, dentro de un aro verde que termina en una hoja",
+  },
+};
+// same order as the résumé: ?lang= in the link, the last pick, the browser
+function firstLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "en" || q === "es") return q;
+  try { const s = localStorage.getItem("lang"); if (s === "en" || s === "es") return s; } catch {}
+  return (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
+}
+function show(l) {
+  const t = T[l];
+  document.documentElement.lang = l;
+  document.title = t.title + " · Octavio Izaurralde";
+  document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t[e.dataset.t]; });
+  document.getElementById("logo").alt = t.alt;
+  document.getElementById("lang").setAttribute("aria-label", t.group);
+  document.getElementById("back").href = "../?lang=" + l + "#works";
+  document.querySelectorAll("#lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+}
+document.getElementById("lang").addEventListener("click", (e) => {
+  const l = e.target.dataset.lang;
+  if (!l) return;
+  try { localStorage.setItem("lang", l); } catch {}
+  history.replaceState(null, "", "?lang=" + l);
+  show(l);
+});
+show(firstLang());
+</script>
+</body>
+</html>
