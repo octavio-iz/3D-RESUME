@@ -41,6 +41,7 @@ import {
 } from "./palette";
 import { STOP_COUNT } from "./stops";
 import { drawDecoMural } from "./DecoMural";
+import { drawEvergladesMural } from "./EvergladesMural";
 import { DecoFanlight, StainedGlass, WindowNook } from "./StainedGlass";
 
 // Folded tees on one kiosco shelf: one instanced draw call per shelf.
@@ -988,6 +989,26 @@ export function Mural({ lite = false }: { lite?: boolean }) {
         <meshStandardMaterial map={tex} roughness={0.85} />
       </mesh>
     </group>
+  );
+}
+
+// Second mural, on the right side wall (Ocee, Dec 21): protecting the
+// Everglades, in the same Deco + solarpunk + Moebius styling. It shows in
+// the mango-tree view, which now looks along that wall.
+export function EvergladesMural() {
+  const tex = useMemo(() => {
+    const t = canvasTexture(2048, 1024, (g) => {
+      g.scale(2048 / 1500, 1024 / 1020);
+      drawEvergladesMural(g);
+    });
+    t.userData.surface = "stucco";
+    return t;
+  }, []);
+  return (
+    <mesh position={[W / 2 + 0.011, H / 2, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
+      <planeGeometry args={[D - 0.1, H - 0.05]} />
+      <meshStandardMaterial map={tex} roughness={0.85} />
+    </mesh>
   );
 }
 
