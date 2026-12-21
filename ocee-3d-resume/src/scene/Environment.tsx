@@ -1197,8 +1197,11 @@ function mossMat() {
 // map), dark olive back fading to a cream belly, a hinged head: the upper jaw
 // tips up and the lower jaw drops, each carrying its own skin, teeth, palate
 // and tongue, so the whole mouth opens together.
-const GATOR_TOP = new THREE.Color("#4b5631");
-const GATOR_BELLY = new THREE.Color("#c4bd92");
+// Dec 21 (Ocee): an Everglades gator, drawn the Moebius way: long, low and
+// slim (no pot belly), near-black olive back over a pale belly in two flat
+// bands, light texture so the ink outline carries the form.
+const GATOR_TOP = new THREE.Color("#2f3626");
+const GATOR_BELLY = new THREE.Color("#cfc79f");
 let scuteTex: THREE.CanvasTexture | null = null;
 function scutes() {
   if (scuteTex) return scuteTex;
@@ -1231,9 +1234,9 @@ const gatorMat = () =>
   (gatorMatCache ??= new THREE.MeshStandardMaterial({
     map: scutes(),
     bumpMap: scutes(),
-    bumpScale: 2.5,
+    bumpScale: 0.9,
     vertexColors: true,
-    roughness: 0.62,
+    roughness: 0.8,
   }));
 
 // A sphere with its poles along x, reshaped by `shape` (works in unit space),
@@ -1252,7 +1255,7 @@ function gatorShape(
     const c = new THREE.Color();
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const t = THREE.MathUtils.smoothstep(-y, -bellyFrom - 0.25, -bellyFrom + 0.35);
+      const t = THREE.MathUtils.smoothstep(-y, -bellyFrom - 0.06, -bellyFrom + 0.06);
       c.copy(GATOR_TOP).lerp(GATOR_BELLY, t);
       col.set([c.r, c.g, c.b], i * 3);
       const [nx, ny, nz] = shape(x, y, z);
@@ -1263,11 +1266,11 @@ function gatorShape(
     return g;
   });
 }
-// body: fullest just behind the front legs, flat belly, low back ridge
+// body: a long, even, low trunk (no pot belly) with a flat underside
 const gBody = () =>
-  gatorShape("body", (x, y, z) => {
-    const w = 1 - 0.35 * Math.pow(Math.abs(x + 0.1), 2.2);
-    return [x, (y < 0 ? y * 0.6 : y) * w, z * w];
+  gatorShape("body2", (x, y, z) => {
+    const w = 1 - 0.3 * Math.pow(Math.abs(x), 4);
+    return [x, (y < 0 ? y * 0.4 : y) * w, z * w];
   });
 // upper jaw: broad rounded snout (alligator, not crocodile), flat underside
 const gUpper = () =>
@@ -1275,7 +1278,7 @@ const gUpper = () =>
     "upper",
     (x, y, z) => {
       const tip = THREE.MathUtils.smoothstep(x, -0.4, 1);
-      const w = 1 - 0.45 * tip;
+      const w = 1 - 0.3 * tip;
       const h = 1 - 0.55 * tip;
       return [x, (y < 0 ? y * 0.15 : y) * h, z * w];
     },
@@ -1337,7 +1340,7 @@ const legMat = () => {
   const t = scutes().clone();
   t.repeat.set(2, 2);
   t.needsUpdate = true;
-  return (legMatCache = new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 1.5, color: "#5a6539", roughness: 0.65 }));
+  return (legMatCache = new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 0.8, color: "#3c4530", roughness: 0.8 }));
 };
 // A leg: upper leg out sideways, lower leg down to a splayed four-toed foot.
 function GatorLeg({ at, side, front }: { at: V3; side: 1 | -1; front: boolean }) {
@@ -1386,23 +1389,23 @@ export function Gator({ swimming = false }: { swimming?: boolean }) {
   });
   const mat = gatorMat();
   return (
-    <group position={[0, swimming ? -0.22 : 0, 0]} userData={{ dynamic: true }}>
+    <group position={[0, swimming ? -0.18 : 0, 0]} userData={{ dynamic: true }}>
       <StaticBatch>
         {/* body */}
-        <mesh geometry={gBody()} material={mat} position={[0, 0.17, 0]} scale={[1.15, 0.2, 0.42]} castShadow receiveShadow />
+        <mesh geometry={gBody()} material={mat} position={[0, 0.15, 0]} scale={[1.2, 0.14, 0.27]} castShadow receiveShadow />
         {/* rows of raised, keeled back osteoderms */}
         {Array.from({ length: 12 }, (_, i) =>
-          [-0.17, -0.1, -0.035, 0.035, 0.1, 0.17].map((z) => (
-            <mesh key={`${i}${z}`} geometry={gScute()} material={mat} position={[0.86 - i * 0.16, 0.335 - z * z * 1.6 - Math.pow((i - 5) / 7, 2) * 0.07, z]} scale={[0.05, 0.022, 0.022]} />
+          [-0.11, -0.065, -0.022, 0.022, 0.065, 0.11].map((z) => (
+            <mesh key={`${i}${z}`} geometry={gScute()} material={mat} position={[0.9 - i * 0.165, 0.285 - z * z * 2.4 - Math.pow((i - 5) / 7, 2) * 0.03, z]} scale={[0.05, 0.026, 0.02]} />
           )),
         )}
         {/* neck */}
-        <mesh geometry={gBody()} material={mat} position={[0.96, 0.19, 0]} scale={[0.26, 0.115, 0.24]} />
+        <mesh geometry={gBody()} material={mat} position={[1.0, 0.17, 0]} scale={[0.26, 0.1, 0.2]} />
         {[0, 1, 2].map((i) => (
-          <mesh key={i} geometry={gScute()} material={mat} position={[1.0 + i * 0.08, 0.35, (i % 2 ? 1 : -1) * 0.07]} scale={[0.035, 0.03, 0.03]} />
+          <mesh key={i} geometry={gScute()} material={mat} position={[1.02 + i * 0.08, 0.28, (i % 2 ? 1 : -1) * 0.06]} scale={[0.035, 0.03, 0.03]} />
         ))}
         {/* head: both jaws hinge at the back of the skull */}
-        <group position={[1.1, 0.21, 0]}>
+        <group position={[1.14, 0.18, 0]}>
           <group ref={upper} userData={{ dynamic: true }}>
             <mesh geometry={gUpper()} material={mat} position={[0.34, 0.01, 0]} scale={[0.46, 0.13, 0.2]} castShadow />
             {/* pale palate, upper teeth */}
@@ -1449,12 +1452,12 @@ export function Gator({ swimming = false }: { swimming?: boolean }) {
           </group>
         </group>
         {/* legs, splayed out to the sides */}
-        <GatorLeg at={[0.55, 0.15, 0.25]} side={1} front />
-        <GatorLeg at={[0.55, 0.15, -0.25]} side={-1} front />
-        <GatorLeg at={[-0.6, 0.15, 0.25]} side={1} front={false} />
-        <GatorLeg at={[-0.6, 0.15, -0.25]} side={-1} front={false} />
+        <GatorLeg at={[0.62, 0.13, 0.16]} side={1} front />
+        <GatorLeg at={[0.62, 0.13, -0.16]} side={-1} front />
+        <GatorLeg at={[-0.68, 0.13, 0.16]} side={1} front={false} />
+        <GatorLeg at={[-0.68, 0.13, -0.16]} side={-1} front={false} />
         {/* tail: chained segments that sway */}
-        <group ref={tail} position={[-1.0, 0.16, 0]} userData={{ dynamic: true }}>
+        <group ref={tail} position={[-1.08, 0.14, 0]} userData={{ dynamic: true }}>
           <StaticBatch>
             <TailSegment k={0} />
           </StaticBatch>
@@ -1470,12 +1473,12 @@ export function TailSegment({ k }: { k: number }) {
   const mat = gatorMat();
   return (
     <group position={[k === 0 ? 0 : -0.3, 0, 0]}>
-      <mesh geometry={gBody()} material={mat} position={[-0.16, 0, 0]} scale={[0.24, 0.15 * s, 0.19 * s]} castShadow />
+      <mesh geometry={gBody()} material={mat} position={[-0.16, 0, 0]} scale={[0.24, 0.12 * s, 0.14 * s]} castShadow />
       {/* double crest of upright scutes, merging into one toward the tip */}
       {(k < 3 ? [-0.05, 0.05] : [0]).map((z) => (
-        <mesh key={z} position={[-0.16, 0.14 * s, z * s]} scale={[1, 1, 0.35]}>
+        <mesh key={z} position={[-0.16, 0.115 * s, z * s]} scale={[1, 1, 0.35]}>
           <coneGeometry args={[0.04 * s + 0.01, 0.07 * s + 0.02, 4]} />
-          <meshStandardMaterial color="#323b20" roughness={0.7} />
+          <meshStandardMaterial color="#20261a" roughness={0.8} />
         </mesh>
       ))}
       <TailSegment k={k + 1} />
