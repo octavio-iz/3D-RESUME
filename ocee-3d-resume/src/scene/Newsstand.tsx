@@ -22,22 +22,30 @@ const atlasMaterial = (() => {
   };
 })();
 
-// A plane showing tile `i` of the atlas.
+// A plane showing the photo of tile `i` of the atlas, without the name,
+// "T-SHIRT" label and price under it (Ocee, Dec 21). Each tile is 256 px;
+// its photo sits 8 px in, 240 × 188 px.
+const PHOTO_W = 240, PHOTO_H = 188, PAD = 8, CELL = 256, ATLAS = 1024;
+export const PHOTO_ASPECT = PHOTO_H / PHOTO_W;
 function tileGeometry(i: number, w: number) {
-  return cached(`tile${i}|${w}`, () => {
-    const g = new THREE.PlaneGeometry(w, w);
-    const u0 = (i % 4) / 4, v1 = 1 - Math.floor(i / 4) / 4;
+  return cached(`photo${i}|${w}`, () => {
+    const g = new THREE.PlaneGeometry(w, w * PHOTO_ASPECT);
+    const cx = (i % 4) * CELL + PAD, cy = Math.floor(i / 4) * CELL + PAD;
     const uv = g.getAttribute("uv") as THREE.BufferAttribute;
-    for (let k = 0; k < uv.count; k++) uv.setXY(k, u0 + uv.getX(k) * 0.25, v1 - 0.25 + uv.getY(k) * 0.25);
+    for (let k = 0; k < uv.count; k++) {
+      const x = uv.getX(k), y = uv.getY(k);
+      uv.setXY(k, (cx + x * PHOTO_W) / ATLAS, 1 - (cy + (1 - y) * PHOTO_H) / ATLAS);
+    }
     return g;
   });
 }
 
 export function ProductCard({ i, p, w = 0.3, r = [0, 0, 0] }: { i: number; p: V3; w?: number; r?: V3 }) {
+  const h = w * PHOTO_ASPECT;
   return (
     <group position={p} rotation={r}>
-      {/* thin board behind the photo card */}
-      <Box p={[0, 0, -0.012]} s={[w + 0.02, w + 0.02, 0.015]} c="#1f3d2b" sharp />
+      {/* thin board behind the photo */}
+      <Box p={[0, 0, -0.012]} s={[w + 0.02, h + 0.02, 0.015]} c="#1f3d2b" sharp />
       <mesh geometry={tileGeometry(i, w)} material={atlasMaterial()} />
     </group>
   );
@@ -114,7 +122,7 @@ export function Pigeon({ p, ry = 0 }: { p: V3; ry?: number }) {
 
 const rows: { i: number; x: number; y: number; z: number; r: number }[] = [];
 // Tees clipped up across the top of the opening, like magazines on a wire.
-for (let k = 0; k < 7; k++) rows.push({ i: [0, 1, 2, 3, 4, 5, 6][k], x: -0.96 + k * 0.32, y: 2.0, z: 0.09, r: (k % 2 ? 1 : -1) * 0.05 });
+for (let k = 0; k < 7; k++) rows.push({ i: [0, 1, 2, 3, 4, 5, 6][k], x: -0.96 + k * 0.32, y: 2.0 + (0.29 - 0.29 * PHOTO_ASPECT) / 2, z: 0.09, r: (k % 2 ? 1 : -1) * 0.05 });
 
 export function ProductDisplay() {
   return (

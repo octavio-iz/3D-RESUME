@@ -19,11 +19,14 @@ export type ResumeEntry = {
 };
 
 // href "" means no link yet: the card shows without being clickable.
-export type Work = { title: string; description: string; tags: string[]; href: string };
+// detail: the second line on the projects sheet; thumb: its picture (in public/thumbs)
+export type Work = { title: string; description: string; detail: string; thumb: string; tags: string[]; href: string };
 
 export type Copy = {
   profile: {
     name: string;
+    // the big title on the opening view (Ocee, Dec 21: "about Octavio")
+    heading: string;
     title: string;
     // the small "scroll" prompt under the title
     hint: string;
@@ -48,6 +51,14 @@ export type Copy = {
     newTab: string;
     langLabel: string;
     credit: string;
+    // the prompt under the projects block on the last stop
+    keepScrolling: string;
+    // the link label on the right of each project row
+    open: string;
+    // read out while the 3D loads
+    loading: string;
+    // the short scroll prompt at the bottom of the screen
+    scroll: string;
     quick: string;
     resume: string;
     contact: string;
@@ -58,19 +69,22 @@ export type Copy = {
 const links = {
   email: "mailto:ocizaurralde@icloud.com",
   linkedin: "https://www.linkedin.com/in/oizaurra/",
-  // GitHub dropped for now (Ocee's call)
+  // GitHub back as an icon in the top bar (Ocee, Dec 21)
+  github: "https://github.com/octavio-iz",
 };
 
 const en: Copy = {
   profile: {
     name: "Octavio Izaurralde",
+    heading: "about Octavio",
     title: "Sustainability · Climate data · Brand storytelling",
     hint: "Scroll to walk through my story in 3D.",
-    location: "Miami, FL · English and Spanish",
+    location: "Miami, FL",
     resumeHref: "",
     links: [
       { label: "Email", href: links.email },
       { label: "LinkedIn", href: links.linkedin },
+      { label: "GitHub", href: links.github },
     ],
   },
   resume: [
@@ -79,7 +93,7 @@ const en: Copy = {
       period: "2025 – now",
       role: "Founder, Brand & Creative Direction",
       org: "Kiosco · kiosco.us",
-      orgHref: "https://kiosco.us",
+      // no link on the kiosco card (Ocee, Dec 21)
       points: [
         "Sustainable streetwear brand: tees, caps, totes, prints and art.",
         "Sets each drop's sustainability stack: the material, print and packaging.",
@@ -126,19 +140,25 @@ const en: Copy = {
   works: [
     {
       title: "El Niño Américas",
-      description: "Public map of the 2026–27 El Niño's impacts in 17 regions, with weekly data.",
+      description: "Public map of the 2026–27 El Niño's impacts in 17 regions, in 3 languages.",
+      detail: "Updated weekly with data from NOAA, the UN and national agencies.",
+      thumb: "./thumbs/el-nino.webp",
       tags: ["Climate", "Data viz", "3 languages"],
       href: "https://octavio-iz.github.io/El-nino-americas-/",
     },
     {
       title: "Interstellar Object Tracker",
       description: "3D map of the three known interstellar objects, using NASA JPL orbit data.",
+      detail: "Shows where each one is today, and how many more the Rubin Observatory may find.",
+      thumb: "./thumbs/interstellar.webp",
       tags: ["Astronomy", "3D map", "Three.js"],
       href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
     },
     {
       title: "This 3D résumé",
       description: "This site: a scroll-driven 3D résumé set in a solarpunk kiosco house.",
+      detail: "Built with React, Three.js and TypeScript, in English and Spanish.",
+      thumb: "./thumbs/resume.webp",
       tags: ["React", "Three.js", "TypeScript"],
       href: "",
     },
@@ -160,6 +180,10 @@ const en: Copy = {
     newTab: "(opens in a new tab)",
     langLabel: "Language",
     credit: "© 2026 Kiosco Studios",
+    keepScrolling: "Keep scrolling",
+    open: "Visit",
+    loading: "Loading the 3D scene",
+    scroll: "Scroll",
   },
   meta: {
     title: "Octavio Izaurralde · Sustainability and climate data",
@@ -171,13 +195,15 @@ const en: Copy = {
 const es: Copy = {
   profile: {
     name: "Octavio Izaurralde",
+    heading: "sobre Octavio",
     title: "Sustentabilidad · Datos climáticos · Narrativa de marca",
     hint: "Deslizá para recorrer mi historia en 3D.",
-    location: "Miami, FL · Español e inglés",
+    location: "Miami, FL",
     resumeHref: "",
     links: [
       { label: "Email", href: links.email },
       { label: "LinkedIn", href: links.linkedin },
+      { label: "GitHub", href: links.github },
     ],
   },
   resume: [
@@ -186,7 +212,7 @@ const es: Copy = {
       period: "2025 – hoy",
       role: "Fundador, marca y dirección creativa",
       org: "Kiosco · kiosco.us",
-      orgHref: "https://kiosco.us",
+      // no link on the kiosco card (Ocee, Dec 21)
       points: [
         "Marca de ropa urbana sustentable: camisetas, gorras, bolsas, láminas y arte.",
         "Defino los criterios de cada colección: material, estampado y empaque.",
@@ -231,19 +257,25 @@ const es: Copy = {
   works: [
     {
       title: "El Niño Américas",
-      description: "Mapa público de los impactos de El Niño 2026–27 en 17 regiones.",
+      description: "Mapa público de los impactos de El Niño 2026–27 en 17 regiones, en 3 idiomas.",
+      detail: "Se actualiza cada semana con datos de NOAA, la ONU y agencias nacionales.",
+      thumb: "./thumbs/el-nino.webp",
       tags: ["Clima", "Visualización de datos", "3 idiomas"],
       href: "https://octavio-iz.github.io/El-nino-americas-/",
     },
     {
       title: "Rastreador de objetos interestelares",
-      description: "Mapa 3D de los tres objetos interestelares conocidos, con datos de NASA JPL.",
+      description: "Mapa 3D de los tres objetos interestelares conocidos, con datos de órbita de NASA JPL.",
+      detail: "Muestra dónde está cada uno hoy y cuántos más podría encontrar el Observatorio Rubin.",
+      thumb: "./thumbs/interstellar.webp",
       tags: ["Astronomía", "Mapa 3D", "Three.js"],
       href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
     },
     {
       title: "Este currículum 3D",
       description: "Este sitio: un currículum 3D en una casa-kiosco solarpunk.",
+      detail: "Hecho con React, Three.js y TypeScript, en inglés y español.",
+      thumb: "./thumbs/resume.webp",
       tags: ["React", "Three.js", "TypeScript"],
       href: "",
     },
@@ -265,6 +297,10 @@ const es: Copy = {
     newTab: "(se abre en una pestaña nueva)",
     langLabel: "Idioma",
     credit: "© 2026 Kiosco Studios",
+    keepScrolling: "Seguí deslizando",
+    open: "Visitar",
+    loading: "Cargando la escena 3D",
+    scroll: "Deslizá",
   },
   meta: {
     title: "Octavio Izaurralde · Sustentabilidad y datos climáticos",

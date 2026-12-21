@@ -1260,7 +1260,9 @@ function mossMat() {
 // slim (no pot belly), near-black olive back over a pale belly in two flat
 // bands, light texture so the ink outline carries the form.
 const GATOR_TOP = new THREE.Color("#2f3626");
-const GATOR_BELLY = new THREE.Color("#cfc79f");
+// a muted olive-tan belly (Ocee, Dec 21: the pale cream stood out too much
+// when the basking gator shows its side)
+const GATOR_BELLY = new THREE.Color("#6f6b4e");
 let scuteTex: THREE.CanvasTexture | null = null;
 function scutes() {
   if (scuteTex) return scuteTex;
@@ -1314,7 +1316,7 @@ function gatorShape(
     const c = new THREE.Color();
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const t = THREE.MathUtils.smoothstep(-y, -bellyFrom - 0.06, -bellyFrom + 0.06);
+      const t = THREE.MathUtils.smoothstep(-y, -bellyFrom - 0.02, -bellyFrom + 0.22);
       c.copy(GATOR_TOP).lerp(GATOR_BELLY, t);
       col.set([c.r, c.g, c.b], i * 3);
       const [nx, ny, nz] = shape(x, y, z);

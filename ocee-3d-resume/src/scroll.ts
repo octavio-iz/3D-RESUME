@@ -95,11 +95,11 @@ export function trackScroll(el: HTMLElement) {
       }
     }
     scrollState.progress = n > 1 ? progress : 0;
-    // The opening panel's light wash fades out over the first third of the
-    // swipe, so it never slides across the mural as a white flash (Dec 21).
+    // The opening panel's dark wash fades out over most of the swipe to the
+    // kiosco (Dec 21).
     // Set on the opening panel alone, and only when it changes, so the rest
     // of the page isn't restyled on every scroll frame (that slowed desktop).
-    const out = clamp01(st / Math.max(1, el.clientHeight * 0.3)).toFixed(2);
+    const out = clamp01(st / Math.max(1, el.clientHeight * 0.7)).toFixed(2);
     if (out !== heroOut) {
       heroOut = out;
       (ps[0] as HTMLElement | undefined)?.style.setProperty("--hero-out", out);
@@ -176,8 +176,13 @@ export function trackScroll(el: HTMLElement) {
     if (url !== (i ? location.hash : location.pathname + location.search + location.hash)) history.replaceState(null, "", url);
   });
   const step = (dir: 1 | -1) => {
+    const i = currentIndex();
+    // At the last section there is nowhere further down: a down swipe at the
+    // end of the projects page just stops (Ocee, Dec 21), instead of jumping
+    // back to the top of that section.
+    if (dir > 0 && i >= panels().length - 1) return;
     // Going up out of a tall section lands on the previous section's top.
-    scrollToIndex(currentIndex() + dir);
+    scrollToIndex(i + dir);
   };
 
   const onWheel = (e: WheelEvent) => {
