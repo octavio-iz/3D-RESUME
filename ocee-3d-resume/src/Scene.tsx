@@ -32,6 +32,8 @@ import {
 } from "./scene/House";
 import { FRONT, H } from "./scene/palette";
 import { StaticBatch } from "./scene/StaticBatch";
+import { GroundMarks } from "./scene/GroundMarks";
+import { Blimp } from "./scene/Blimp";
 import { SUN_POS } from "./scene/Sunflower";
 
 // Gives every material its real-world surface detail (see scene/surface.ts).
@@ -84,6 +86,8 @@ export default function Scene({ lite = false }: { lite?: boolean }) {
       <CameraRig />
       {/* roseate spoonbill gliding across the far sky (opening view) */}
       <Spoonbill />
+      {/* solarpunk airship drifting very slowly far behind the house */}
+      <Blimp />
       <SunSweep />
       {/* electric Citroën 2CV that drives by on the final (Works) view */}
       <Citroen2CV lane={[0, 0, FRONT + 4.6]} />
@@ -124,6 +128,8 @@ export default function Scene({ lite = false }: { lite?: boolean }) {
         <SolarHeater position={[1.1, H, 1.05]} />
         <Battery position={[0.27, 1.55, FRONT + 0.07]} />
         <Swamp />
+        {/* a few Moebius ink squiggles and pebbles on the sand */}
+        <GroundMarks />
       </StaticBatch>
       {!lite && (
         <Suspense fallback={null}>

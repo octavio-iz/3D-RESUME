@@ -47,9 +47,39 @@ export function ReaderAvatar({ position }: { position: V3 }) {
     if (LITE) addInkHulls(scene);
     return makeRig(scene);
   }, [scene]);
+  const b = rig.bones;
+  // a wide, flat-brimmed desert hat in a pale straw colour (Dec 21, Ocee's
+  // ask), pinned to her head bone so it moves with her nod. Built in model
+  // space at rest (head top ≈ y 1.73) and handed to the bone with attach(),
+  // which keeps where it sits. The brim tips up at the front so her face
+  // stays clear while she reads.
+  useMemo(() => {
+    if (b.Head.getObjectByName("readerHat")) return;
+    const straw = new THREE.MeshStandardMaterial({ color: "#efe2c4", roughness: 0.9 });
+    const band = new THREE.MeshStandardMaterial({ color: "#c98f5a", roughness: 0.8 });
+    const hat = new THREE.Group();
+    hat.name = "readerHat";
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.008, 40), straw);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.1, 0.085, 32), straw);
+    crown.position.y = 0.045;
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.088, 0.012, 32), straw);
+    top.position.y = 0.092;
+    const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.101, 0.101, 0.02, 32), band);
+    ribbon.position.y = 0.014;
+    for (const m of [brim, crown, top, ribbon]) {
+      m.castShadow = true;
+      hat.add(m);
+    }
+    const head = rig.restPos.get(b.Head)!;
+    hat.position.set(0, head.y + 0.15, head.z - 0.012);
+    hat.rotation.x = -0.22; // front of the brim lifted
+    scene.add(hat);
+    scene.updateMatrixWorld(true);
+    b.Head.attach(hat);
+    if (LITE) addInkHulls(hat);
+  }, [rig, b, scene]);
   // stay on the stand-in until this model's shaders are compiled
   useCompiledBeforeShow(scene);
-  const b = rig.bones;
 
   // sit the hips just above the seat, a little back from its middle
   const offset = useMemo(() => {
@@ -88,7 +118,7 @@ export function ReaderAvatar({ position }: { position: V3 }) {
   // in front of her body.
   const grip = useMemo<BookGrip>(() => ({ pinch: null }), []);
   const tmp = useMemo(() => ({ a: V(0, 0, 0), q: new THREE.Quaternion() }), []);
-  const arm = (sd: number, w: number) => {
+  const arm = (sd: number, w: number, lift = 0) => {
     const side = sd > 0 ? "Left" : "Right";
     const S = modelPos(rig, b[side + "Arm"]);
     // wrists just outside the book's side edges, a little behind its middle
@@ -109,6 +139,12 @@ export function ReaderAvatar({ position }: { position: V3 }) {
       // down onto the page and pinch it with the thumb from above
       U.lerp(V(0, -0.25, -1).normalize(), w).normalize();
       foreUp.lerp(V(0, 0.3, -1).normalize(), w).normalize();
+    }
+    // on the way to the corner and back, the hand rides up and back over the
+    // turning page in an arc (Ocee: it went through the page on the return)
+    if (lift > 0) {
+      T.add(V(sd * 0.03 * lift, 0.11 * lift, -0.06 * lift));
+      F.add(V(0, 0.5 * lift, 0)).normalize();
     }
     // never past arm's length
     const reach = (len.upper + len.fore) * 0.97;
@@ -151,7 +187,12 @@ export function ReaderAvatar({ position }: { position: V3 }) {
     if (posed.current) {
       moveHead(t);
       const w = turnWeight(t);
-      if (w > 0 || lastW.current > 0) arm(-1, w);
+      // full lift on the return (the page is falling under the hand), half on
+      // the reach; zero at both ends, so the hold and pinch poses don't move
+      const c = pageClock(t);
+      const back = c >= PAGE_RELEASE && c < PAGE_RELEASE + 0.9;
+      const lift = Math.sin(Math.PI * Math.min(1, w)) * (back ? 1 : 0.5);
+      if (w > 0 || lastW.current > 0) arm(-1, w, lift);
       lastW.current = w;
       return;
     }
