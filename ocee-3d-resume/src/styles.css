@@ -620,9 +620,6 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
   white-space: nowrap;
   pointer-events: none;
 }
-button.scroll-cue { pointer-events: auto; cursor: pointer; min-height: 36px; }
-button.scroll-cue:hover { background: var(--tint); color: #fff; }
-button.scroll-cue:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 .cue-arrow { display: inline-block; animation: cue-bob 1.8s ease-in-out infinite; }
 @keyframes cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
 @media (prefers-reduced-motion: reduce) { .cue-arrow { animation: none; } }
