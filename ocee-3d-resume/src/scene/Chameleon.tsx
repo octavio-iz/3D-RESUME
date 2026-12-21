@@ -1,4 +1,7 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { scrollState } from "../scroll";
+import { STOP_COUNT } from "./stops";
 import * as THREE from "three";
 import { Tube } from "./Primitives";
 import { FRONT, type V3 } from "./palette";
@@ -65,6 +68,85 @@ function tailGeometry() {
   return geo;
 }
 
+// Tongue strike (Ocee, Dec 21): five seconds after the camera settles on the
+// mango tree, once, the chameleon fires its tongue at a small fly: a very fast
+// shot out (about 0.07 s), a short stick, then a quick pull back that takes
+// the fly with it. It doesn't repeat.
+const MANGO_STOP = 5;
+const MOUTH = new THREE.Vector3(0, 0.15, 0.06);
+const AIM = new THREE.Vector3(0, 0.6, 0.8).normalize();
+const REACH = 0.3; // about one and a half body lengths
+const SHOOT = 0.07, STICK = 0.12, PULL = 0.3;
+
+function Tongue() {
+  const tongue = useRef<THREE.Group>(null);
+  const fly = useRef<THREE.Group>(null);
+  const tip = useRef<THREE.Mesh>(null);
+  const st = useRef({ wait: 0, t: -1, done: false });
+  const q = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), AIM), []);
+  useFrame((state, dt) => {
+    const s = st.current;
+    const tg = tongue.current, f = fly.current;
+    if (!tg || !f) return;
+    const at = Math.abs(scrollState.progress * (STOP_COUNT - 1) - MANGO_STOP) < 0.3;
+    if (!s.done && s.t < 0) {
+      s.wait = at ? s.wait + dt : 0;
+      if (s.wait >= 5) s.t = 0;
+    }
+    let len = 0;
+    if (s.t >= 0 && !s.done) {
+      s.t += dt;
+      const t = s.t;
+      if (t < SHOOT) len = REACH * (1 - (1 - t / SHOOT) ** 3);
+      else if (t < SHOOT + STICK) len = REACH;
+      else if (t < SHOOT + STICK + PULL) len = REACH * (1 - ((t - SHOOT - STICK) / PULL) ** 2);
+      else s.done = true;
+    }
+    tg.visible = len > 0.002;
+    tg.scale.set(1, Math.max(len, 0.001), 1);
+    // the sticky club at the tip
+    if (tip.current) {
+      tip.current.visible = tg.visible;
+      tip.current.position.copy(MOUTH).addScaledVector(AIM, len);
+    }
+    // the fly hovers until caught, then rides the tongue in and is gone
+    if (s.done) f.visible = false;
+    else if (s.t >= SHOOT) f.position.copy(MOUTH).addScaledVector(AIM, len + 0.012);
+    else {
+      const e = state.clock.elapsedTime;
+      f.position.copy(MOUTH).addScaledVector(AIM, REACH + 0.012);
+      f.position.x += Math.sin(e * 7) * 0.012;
+      f.position.y += Math.sin(e * 11) * 0.008;
+    }
+  });
+  return (
+    <group userData={{ dynamic: true }}>
+      <group ref={tongue} position={MOUTH.toArray() as V3} quaternion={q} visible={false}>
+        <mesh position={[0, 0.5, 0]}>
+          <cylinderGeometry args={[0.005, 0.006, 1, 6]} />
+          <meshStandardMaterial color="#e8708e" roughness={0.5} />
+        </mesh>
+      </group>
+      <mesh ref={tip} visible={false}>
+        <sphereGeometry args={[0.011, 8, 6]} />
+        <meshStandardMaterial color="#d95a7a" roughness={0.4} />
+      </mesh>
+      <group ref={fly}>
+        <mesh>
+          <sphereGeometry args={[0.009, 8, 6]} />
+          <meshStandardMaterial color="#2a1b3d" roughness={0.6} />
+        </mesh>
+        {[-1, 1].map((s) => (
+          <mesh key={s} position={[0.009 * s, 0.006, 0]} rotation={[0, 0, s * 0.5]}>
+            <planeGeometry args={[0.014, 0.008]} />
+            <meshBasicMaterial color="#dfe9f0" transparent opacity={0.7} side={THREE.DoubleSide} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  );
+}
+
 export function Chameleon() {
   const tail = useMemo(tailGeometry, []);
   // crest spikes along the back
@@ -125,6 +207,8 @@ export function Chameleon() {
           <Tube a={[0.06 * s, -0.07, 0.03]} b={[0.05 * s, -0.1, 0.003]} r={0.007} c={GREEN} metal={0} />
         </group>
       ))}
+      {/* the tongue, and the fly it goes after */}
+      <Tongue />
       {/* curled tail */}
       <mesh geometry={tail} castShadow>
         <meshStandardMaterial color={GREEN} roughness={0.7} />

@@ -205,12 +205,6 @@ export default function App() {
         <span className="label">{sound ? ui.soundOn : ui.soundOff}</span>
       </button>
       </div>
-      {/* get in touch: a small pill that stays bottom right while you scroll */}
-      {email && (
-        <a className="contact-fab" href={email.href}>
-          <span aria-hidden="true">✉</span> {ui.contact}
-        </a>
-      )}
       {/* tells screen-reader users which stop they're on */}
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {`${STOP_NAMES[active]} (${active + 1} / ${STOP_NAMES.length})`}

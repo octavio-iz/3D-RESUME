@@ -8,6 +8,7 @@ import { kioscoFocus, Sunglasses } from "./Ocee";
 import { laMonaPrint } from "./body";
 import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
+import { slimSleeves } from "./sleeves";
 import { addInkHulls } from "./Primitives";
 import { bend, makeRig, midJoint, modelPos, orient, resetRig, V } from "./avatarRig";
 
@@ -56,6 +57,8 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
         mat.needsUpdate = true;
       }
     });
+    // tee sleeves follow the arm instead of puffing out
+    slimSleeves(scene);
     // same surface detail and ink edge as the rest of the world
     tagAvatarSurfaces(scene, LITE);
     // phones: bold ink outlines (desktop gets them from the ink-line pass)
