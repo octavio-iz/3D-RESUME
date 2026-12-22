@@ -1667,7 +1667,9 @@ export function Swamp() {
         h: 0.8 + rnd() * 1.0,
       });
     }
-    return out;
+    // two clumps by the road stood right in front of the phone's opening view,
+    // behind the bio (taken out at the end, so the others keep their places)
+    return out.filter(({ p }) => Math.hypot(p[0] + 9.5, p[2] - 16) > 1.5);
   }, []);
   const pads = useMemo(() => {
     let seed = 5;

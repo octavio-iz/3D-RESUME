@@ -26,7 +26,7 @@ function RowBody({ w, open }: { w: Work; open?: string }) {
       <div className="row-text">
         <h3>{w.title}</h3>
         <p className="row-line">{w.description}</p>
-        <p className="row-line">{w.detail}</p>
+        <p className="row-line row-detail">{w.detail}</p>
         {/* skill pills (Ocee, Dec 21: back under the two lines) */}
         <div className="tags">
           {w.tags.map((t) => (
@@ -299,7 +299,7 @@ export default function App() {
         </main>
       </div>
 
-      <nav className={`stop-nav${sheetIn ? " away" : ""}`} aria-label={ui.nav}>
+      <nav className={`stop-nav${sheetIn ? " away" : ""}${active === STOP_NAMES.length - 1 ? " last" : ""}`} aria-label={ui.nav}>
         {STOP_NAMES.map((name, i) => (
           <button
             key={i}
