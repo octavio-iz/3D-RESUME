@@ -3,6 +3,7 @@ import { useLangMap } from "../lang";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { StaticBatch } from "./StaticBatch";
+import poloUrl from "../assets/polo-frame.webp";
 import { Ocee } from "./Ocee";
 import { OceeAvatar } from "./OceeAvatar";
 import { Deferred } from "./Deferred";
@@ -1273,6 +1274,17 @@ function Doormat({ p, size = [1.5, 0.94] }: { p: V3; size?: [number, number] }) 
   );
 }
 
+// One of Ocee's own polo photos (web/polo-02 in the Polo gallery), for the
+// frame on the shelf (Ocee, Dec 21). Keeps its black and white as shot.
+let poloMat: THREE.MeshStandardMaterial | null = null;
+function poloPhoto() {
+  if (poloMat) return poloMat;
+  const map = new THREE.TextureLoader().load(poloUrl);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  return (poloMat = new THREE.MeshStandardMaterial({ map, roughness: 0.8, userData: { keepColor: true } }));
+}
+
 // Tall open bookshelf: five shelves of books in mixed sizes and colours,
 // a few lying flat or leaning, a framed photo and a small cactus.
 const BOOK_COLS = ["#2a1b3d", "#ff6f61", "#2ec4b6", "#ffd166", "#24305e", "#fff6ec", "#1f3d2b", "#ff9ecf", "#8c5a3c", "#5fa8d3"];
@@ -1318,12 +1330,17 @@ function Bookshelf({ p }: { p: V3 }) {
         <Box key={i} p={b.p} s={b.s} r={[0, 0, b.r]} c={b.c} roughness={0.85} />
       ))}
       {/* framed photo + cactus */}
-      <group position={[0.25, 0.915, 0.02]} rotation={[-0.12, -0.2, 0]}>
-        <Box p={[0, 0.12, 0]} s={[0.2, 0.24, 0.02]} c="#2a1b3d" />
-        <Box p={[0, 0.12, 0.011]} s={[0.16, 0.2, 0.002]} c="#ffb38a" />
+      <group position={[0.255, 0.915, 0.05]} rotation={[-0.12, -0.12, 0]}>
+        <Box p={[0, 0.14, 0]} s={[0.35, 0.275, 0.02]} c="#2a1b3d" />
+        <mesh position={[0, 0.14, 0.0115]} material={poloPhoto()}>
+          <planeGeometry args={[0.312, 0.234]} />
+        </mesh>
       </group>
-      <Box p={[0.3, 2.07, 0]} s={[0.12, 0.12, 0.12]} c="#ff8a5c" />
-      <Leaves at={[0.3, 2.2, 0]} n={3} spread={0.05} size={0.06} color="#3ddc97" smooth />
+      {/* potted plant: a stem out of the middle of the soil, leaves round it */}
+      <Box p={[0.3, 2.065, 0]} s={[0.13, 0.12, 0.13]} c="#ff8a5c" />
+      <Box p={[0.3, 2.122, 0]} s={[0.1, 0.012, 0.1]} c="#5a3b2a" sharp />
+      <Tube a={[0.3, 2.12, 0]} b={[0.3, 2.23, 0]} r={0.008} c="#3f6b3a" metal={0} />
+      <Leaves at={[0.3, 2.24, 0]} n={5} spread={0.05} size={0.055} color="#3ddc97" smooth centred />
     </group>
   );
 }

@@ -283,6 +283,7 @@ export function Leaves({
   smooth = false,
   density = 1,
   tight = false,
+  centred = false,
   above,
 }: {
   at: V3;
@@ -294,12 +295,20 @@ export function Leaves({
   density?: number;
   /** keep every leaf close to `at` (see leafPoints) */
   tight?: boolean;
+  /** move the clump so its middle sits exactly on `at` (small potted plants) */
+  centred?: boolean;
   /** drop the clump's leaf balls whose centre is below this height (local) */
   above?: number;
 }) {
   const pts = useMemo(
-    () => leafPoints(at, n, spread, size, tight).filter((q) => above === undefined || q[1] >= above),
-    [at, n, spread, size, tight, above],
+    () => {
+      const raw = leafPoints(at, n, spread, size, tight);
+      const off = [0, 1, 2].map((k) => (centred ? raw.reduce((t, q) => t + (q[k] as number), 0) / raw.length - at[k] : 0));
+      return raw
+        .map(([x, y, z, r, d]) => [x - off[0], y - off[1], z - off[2], r, d] as const)
+        .filter((q) => above === undefined || q[1] >= above);
+    },
+    [at, n, spread, size, tight, centred, above],
   );
   const dark = useMemo(
     () => "#" + new THREE.Color(color).lerp(new THREE.Color("#0f3b2a"), 0.55).getHexString(),
