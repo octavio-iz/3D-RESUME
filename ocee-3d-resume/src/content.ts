@@ -176,11 +176,11 @@ const en: Copy = {
       href: "./kiosco/?lang=en",
     },
     {
-      title: "La Tetería design system",
-      description: "Design system for La Tetería: main logo, five logo versions, five brand colors and a usage guide.",
+      title: "La Tetería brand guidelines",
+      description: "Brand guidelines for La Tetería: main logo, five logo versions, five brand colors and usage rules.",
       detail: "It began as a logo hand-drawn in Procreate for Instagram and grew into a vector kit for its social media team.",
       thumb: "./thumbs/la-teteria.webp",
-      tags: ["Design system", "Logo design", "Vector"],
+      tags: ["Brand guidelines", "Logo design", "Vector"],
       href: "./la-teteria/?lang=en",
     },
     {
@@ -327,11 +327,11 @@ const es: Copy = {
       href: "./kiosco/?lang=es",
     },
     {
-      title: "Sistema de diseño de La Tetería",
-      description: "Sistema de diseño para La Tetería: logo principal, cinco versiones, cinco colores de marca y una guía de uso.",
+      title: "Guía de marca de La Tetería",
+      description: "Guía de marca para La Tetería: logo principal, cinco versiones, cinco colores y reglas de uso.",
       detail: "Empezó como un logo dibujado a mano en Procreate para Instagram y creció hasta ser un kit vectorial para su equipo de redes.",
       thumb: "./thumbs/la-teteria.webp",
-      tags: ["Sistema de diseño", "Diseño de logo", "Vector"],
+      tags: ["Guía de marca", "Diseño de logo", "Vector"],
       href: "./la-teteria/?lang=es",
     },
     {
