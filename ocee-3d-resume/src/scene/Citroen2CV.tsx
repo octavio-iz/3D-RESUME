@@ -7,7 +7,6 @@ import { STOP_COUNT } from "./stops";
 import type { V3 } from "./palette";
 import { canvasTexture } from "./Primitives";
 import { StaticBatch } from "./StaticBatch";
-import { updateWorkPops } from "./workPops";
 
 // An electric-converted Citroën 2CV that rolls along the street while the
 // camera sits on the final (Works) view: 1 s after arriving it drives by
@@ -322,7 +321,6 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
     [],
   );
 
-  const tmpV = new THREE.Vector3();
   const SPEED = 5.6; // m/s (~20 km/h), 75% of the first version
   const SPAN = 32; // metres from one end of the drive to the other
   useFrame((st, dt) => {
@@ -344,14 +342,6 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
     g.rotation.y = Math.PI;
     // soft body roll on the famously bouncy suspension
     g.rotation.x = Math.sin(st.clock.elapsedTime * 3.1) * 0.006;
-    // the Works cards pop up one by one as the car passes them on screen
-    let carX: number | null = null;
-    if (driving) {
-      const ndc = tmpV.copy(g.position).project(st.camera);
-      const r = st.gl.domElement.getBoundingClientRect();
-      carX = r.left + ((ndc.x + 1) / 2) * r.width;
-    }
-    updateWorkPops(atWorks, carX, dt, cyc * SPEED > SPAN + 3);
     const spin = driving ? (SPEED * dt) / 0.33 : 0;
     wheels.current.forEach((w) => w && (w.rotation.z -= spin));
     // electric motor sound: louder and higher as it passes, panned with it

@@ -67,11 +67,10 @@ main { position: relative; z-index: 1; pointer-events: none; }
   line-height: 0.95;
   text-shadow: 0 2px 24px rgba(255, 255, 255, 0.85), 0 0 2px rgba(255, 255, 255, 0.9);
 }
-.hero .eyebrow, .hint { text-shadow: 0 1px 10px rgba(255, 255, 255, 0.95); }
+.hero .eyebrow { text-shadow: 0 1px 10px rgba(255, 255, 255, 0.95); }
 /* soft white glow so the subtitle reads over bright sand or sky */
 .lead { font-size: clamp(1.1rem, 2vw, 1.5rem); color: var(--ink); margin: 0.6rem 0 1.4rem; font-weight: 500;
   text-shadow: 0 0 2px rgba(255, 255, 255, 0.95), 0 1px 12px rgba(255, 255, 255, 0.95), 0 0 26px rgba(255, 255, 255, 0.75); }
-.hint { font-size: 0.95rem; color: var(--accent); font-weight: 700; margin: 0 0 0.9rem; }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.75rem; color: var(--muted); margin: 0 0 0.4rem; font-weight: 600; }
 
 /* Cards */
@@ -96,49 +95,9 @@ main { position: relative; z-index: 1; pointer-events: none; }
 
 /* Works */
 .works { align-items: center; text-align: center; justify-content: flex-end; padding-bottom: calc(4vh + var(--safe-b)); }
-.works > h2 {
-  font-size: clamp(1.6rem, 3.5vw, 2.5rem);
-  margin: 0 0 1.2rem;
-  /* frosted pill so the heading reads over the street */
-  padding: 0.1em 0.7em;
-  border-radius: 999px;
-  background: var(--card);
-  border: 1px solid var(--card-edge);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  text-shadow: 0 2px 20px rgba(255, 255, 255, 0.9);
-}
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 1rem; width: min(960px, 100%); }
-.work { text-align: left; color: inherit; text-decoration: none; max-width: none; }
-/* only cards that link somewhere lift on hover */
-a.work:hover { transform: translateY(-4px); }
-.work:focus-visible, footer a:focus-visible, .stop-nav button:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
-/* Works cards stay hidden until the 2CV reaches them, then each fades in
-   slowly as the car passes it (scene/workPops.ts) */
-a.work { transition: transform 0.2s; }
-.works.await-car .work { transition: opacity 1.8s ease-in-out; }
-.works.await-car a.work { transition: transform 0.2s, opacity 1.8s ease-in-out; }
-.works.await-car .work:not(.passed):not(:focus-visible) { opacity: 0; transition: none; }
-.works.await-car > h2 { transition: opacity 1.8s ease-in-out; }
-.works.await-car:not(.title-in) > h2 { opacity: 0; transition: none; }
-.work h3 { margin: 0 0 0.4rem; }
-.work p { margin: 0 0 0.8rem; color: var(--muted); }
+.stop-nav button:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
 .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .tags span { font-size: 0.75rem; font-weight: 600; background: rgba(255, 255, 255, 0.75); color: var(--teal); padding: 0.2rem 0.6rem; border-radius: 999px; }
-footer {
-  margin-top: 2rem;
-  pointer-events: auto;
-  background: var(--card);
-  border: 1px solid var(--card-edge);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border-radius: 999px;
-  padding: 0.7rem 1.4rem;
-  box-shadow: 0 8px 28px rgba(20, 30, 60, 0.12);
-}
-footer nav { display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap; }
-footer a { color: var(--ink); font-weight: 700; }
-.credit { font-size: 0.78rem; color: var(--muted); margin: 0.35rem 0 0; }
 
 /* Stop navigation rail */
 .stop-nav {
@@ -189,7 +148,6 @@ footer a { color: var(--ink); font-weight: 700; }
   .card ul { font-size: 0.9rem; line-height: 1.45; }
   .stop-nav { right: calc(var(--safe-r)); }
   .stop-nav button { width: 44px; height: 44px; } /* 44px touch targets */
-  footer { border-radius: 22px; }
 }
 
 /* Film grain: a small low-alpha noise tile, jittered in steps (no blend mode) */
@@ -218,36 +176,15 @@ footer a { color: var(--ink); font-weight: 700; }
   .canvas-wrap { transition: none; }
 }
 
-/* Portrait tablets: Works sits at the bottom in three compact columns,
-   so the house stays visible above it. */
 @media (orientation: portrait) and (min-width: 641px) {
   .works { padding-bottom: calc(3vh + var(--safe-b)); }
-  .works > h2 { margin-bottom: 0.6rem; }
-  .grid { grid-template-columns: repeat(3, 1fr); gap: 0.75rem; width: calc(100% - 2.5rem); margin-right: 2.5rem; }
 }
 
-/* Phones: Works cards stack vertically again, but compact, so they fit under
-   the house instead of covering it. */
 @media (max-width: 640px) {
   .works { justify-content: flex-end; padding-bottom: calc(2.5vh + var(--safe-b)); }
-  .works > h2 { font-size: 1.45rem; margin-bottom: 0.6rem; }
-  .grid { gap: 0.5rem; }
-  .grid .work { padding: 0.7rem 0.95rem; border-radius: 16px; }
-  .grid .work h3 { font-size: 1rem; margin-bottom: 0.15rem; }
-  .grid .work p { font-size: 0.85rem; line-height: 1.35; margin-bottom: 0.4rem; }
-  /* phones: Works cards are title + two lines only, so they don't cover the scene */
-  .grid .tags { display: none; }
-  .grid .work p { margin-bottom: 0; }
-  footer { margin-top: 0.6rem; padding: 0.55rem 1rem; }
-  footer p { font-size: 0.75rem; margin: 0.2rem 0 0; }
-  .work:hover { transform: none; }
-}
-@media (max-width: 640px) and (max-height: 680px) {
-  .grid .tags { display: none; }
-  .works > h2 { font-size: 1.3rem; }
 }
 /* darker body text on the tinted glass so it stays readable over the street */
-.card ul, .work p, .credit { color: #3a2d4d; }
+.card ul { color: #3a2d4d; }
 
 /* Sound toggle: top-right pill with little equaliser bars */
 .topbar {
@@ -381,11 +318,9 @@ footer a { color: var(--ink); font-weight: 700; }
 @media print {
   html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
   .scroller { position: static !important; height: auto !important; overflow: visible !important; }
-  .poster, .canvas-wrap, .stop-nav, .topbar, .sunrays, .grain, .hint, .sr-only { display: none !important; }
+  .poster, .canvas-wrap, .stop-nav, .topbar, .sunrays, .grain, .sr-only { display: none !important; }
   .panel { min-height: 0 !important; height: auto !important; display: block !important; padding: 0.6rem 0 !important; background: none !important; }
-  .card, footer { max-width: none !important; background: #fff !important; border: 1px solid #ddd !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; break-inside: avoid; }
-  .grid { display: block !important; width: auto !important; margin: 0 !important; }
-  .grid .work { margin-bottom: 0.6rem; }
+  .card { max-width: none !important; background: #fff !important; border: 1px solid #ddd !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; break-inside: avoid; }
   a { color: #000 !important; }
 }
 
@@ -439,11 +374,11 @@ footer a { color: var(--ink); font-weight: 700; }
 @media (max-width: 640px), (pointer: coarse) and (max-width: 900px) {
   /* Blurring the live 3D behind every pill and card costs a full-screen
      re-blur each frame on iPhones: use frosted-looking solid glass instead. */
-  .card, .work, .lang, .actions, .sound, footer, .works > h2 {
+  .card, .lang, .actions, .sound {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
-  .card, .work { background: rgba(246, 250, 255, 0.9) !important; }
+  .card { background: rgba(246, 250, 255, 0.9) !important; }
   .lang, .actions, .sound { background: rgba(246, 250, 255, 0.92) !important; }
   /* the grain stays, but still (no full-screen animation), and lighter,
      since a still grain reads as specks on the walls and cards */
@@ -453,7 +388,6 @@ footer a { color: var(--ink); font-weight: 700; }
   /* hero: smaller name and subtitle */
   .hero h1 { font-size: clamp(1.9rem, 9vw, 2.4rem); }
   .lead { font-size: 0.95rem; margin: 0.4rem 0 0.9rem; }
-  .hint { font-size: 0.85rem; }
   /* stop cards: compact so the scene shows above them */
   .card { padding: 0.85rem 1rem; border-radius: 18px; }
   .card h2 { font-size: 1.12rem; line-height: 1.2; }
@@ -501,10 +435,9 @@ footer a { color: var(--ink); font-weight: 700; }
 .hero h1 { font-weight: 700; letter-spacing: -0.035em; color: var(--label); }
 .lead { font-size: clamp(1.0625rem, 1.6vw, 1.25rem); font-weight: 500; letter-spacing: -0.01em; color: var(--label); }
 .eyebrow { text-transform: none; letter-spacing: 0; font-size: 0.8125rem; font-weight: 600; color: var(--label-2); }
-.hint { font-size: 0.9375rem; font-weight: 600; color: var(--tint); }
 
 /* Cards: regular material, title-2 heading, subheadline body */
-.card, .work {
+.card {
   background: var(--material);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -516,18 +449,8 @@ footer a { color: var(--ink); font-weight: 700; }
 .org { font-size: 0.9375rem; font-weight: 600; color: var(--tint); }
 .card ul { font-size: 0.9375rem; line-height: 1.4; color: var(--label-2); }
 .card ul li::marker { color: var(--label-3); }
-.work h3 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; color: var(--label); }
-.work p { font-size: 0.9375rem; line-height: 1.35; color: var(--label-2); }
 .tags span { font-size: 0.75rem; font-weight: 500; background: var(--fill); color: var(--label-2); }
-a.work:hover { transform: translateY(-2px); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04), 0 14px 36px rgba(0, 0, 0, 0.14); }
-.works > h2 {
-  font-size: clamp(1.375rem, 2.6vw, 1.75rem); font-weight: 700; letter-spacing: -0.02em;
-  background: var(--material); border-color: var(--hairline); text-shadow: none;
-  backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
-}
-footer { background: var(--material); border-color: var(--hairline); box-shadow: var(--lift); }
-.credit { font-size: 0.75rem; color: var(--label-3); }
-.card ul, .work p, .credit { color: var(--label-2); }
+.card ul { color: var(--label-2); }
 
 /* Buttons: capsules on the same material, footnote-size semibold labels,
    a quiet fill on hover instead of a solid colour block */
@@ -551,9 +474,7 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
 .lang button[aria-pressed="true"] { background: #fff; color: var(--label); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
 
 /* Focus rings and the stop dots use the tint */
-.work:focus-visible, footer a:focus-visible, .stop-nav button:focus-visible,
-.lang button:focus-visible, .sound:focus-visible, .motion:focus-visible,
-.actions a:focus-visible, .actions button:focus-visible, .card .org a:focus-visible { outline-color: var(--tint); }
+.stop-nav button:focus-visible, .lang button:focus-visible, .sound:focus-visible, .motion:focus-visible, .actions a:focus-visible, .actions button:focus-visible, .card .org a:focus-visible { outline-color: var(--tint); }
 .stop-nav button::before { background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
 .stop-nav button[aria-current="step"]::before { background: var(--tint); box-shadow: 0 0 0 2px #fff; }
 .stop-nav button::after {
@@ -565,7 +486,7 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
 /* Phones keep the solid (no live blur) glass from the phone pass, in the
    same white, with the type scale one step down */
 @media (max-width: 640px), (pointer: coarse) and (max-width: 900px) {
-  .card, .work { background: rgba(255, 255, 255, 0.9) !important; }
+  .card { background: rgba(255, 255, 255, 0.9) !important; }
   .actions, .sound, .motion { background: rgba(255, 255, 255, 0.92) !important; }
   .lang { background: rgba(235, 235, 240, 0.95) !important; }
 }
@@ -575,40 +496,13 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
   .org { font-size: 0.875rem; }
   .card ul { font-size: 0.875rem; line-height: 1.4; }
   .eyebrow, .card .eyebrow { font-size: 0.75rem; }
-  .grid .work { border-radius: 14px; }
-  .grid .work h3 { font-size: 0.9375rem; }
-  .grid .work p { font-size: 0.8125rem; line-height: 1.35; }
   .actions a, .actions button { font-size: 0.75rem; }
   .lang button { font-size: 0.75rem; }
 }
 
-/* Get-in-touch pill, pinned bottom right (Dec 21) */
-.contact-fab {
-  position: fixed;
-  right: calc(1rem + var(--safe-r));
-  bottom: calc(1rem + var(--safe-b));
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 44px;
-  padding: 0 1rem;
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  background: var(--tint);
-  color: #fff;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-decoration: none;
-  box-shadow: var(--lift);
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-.contact-fab:hover { transform: translateY(-1px); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04), 0 14px 36px rgba(0, 0, 0, 0.16); }
-.contact-fab:focus-visible { outline: 3px solid var(--tint); outline-offset: 3px; }
 /* Works sits at the bottom: lift it clear of the pill */
 @media (min-width: 641px) { .works { padding-bottom: calc(4vh + var(--safe-b) + 60px); } }
 @media (max-width: 640px) {
-  .contact-fab { right: calc(0.75rem + var(--safe-r)); bottom: calc(0.75rem + var(--safe-b)); min-height: 40px; padding: 0 0.85rem; font-size: 0.8125rem; }
   /* the gap under the cards (Dec 21, Ocee: halved, so the scene gets more
      room); the scroll cue sits in the middle of it */
   .panel:not(.hero) { padding-bottom: calc(2vh + var(--safe-b) + 26px); }
@@ -616,9 +510,7 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
      and the heading and cards come down a little so "Projects" sits on the
      road. .panel.works so it outranks the rule above (plain .works didn't). */
   .panel.works { padding-bottom: calc(1.5vh + var(--safe-b) + 12px); }
-  .works footer { margin-top: 2.1rem; }
 }
-@media print { .contact-fab { display: none !important; } }
 
 /* Scroll cue (Ocee, Dec 21): the "scroll to walk through my story" prompt,
    kept in view at every stop, top centre, on the same glass as the buttons */
@@ -661,11 +553,6 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
   }
 }
 @media print { .scroll-cue { display: none !important; } }
-
-/* Projects heading (Ocee, Dec 21): the "Projects" label in the middle of the
-   last stop, at the same size as the project cards' titles, in its bubble */
-.works > h2 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
-@media (max-width: 640px) { .works > h2 { font-size: 1rem; } }
 
 /* ── Dark pass (Ocee, Dec 21) ─────────────────────────────────────────────
    Résumé cards: light text on dark, see-through frosted glass. */
@@ -846,7 +733,7 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
     mask-image: none;
   }
 }
-.hero h1, .hero .lead, .hero .eyebrow, .hero .hint { color: #fff; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35); }
+.hero h1, .hero .lead, .hero .eyebrow { color: #fff; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35); }
 .hero .eyebrow { color: rgba(255, 255, 255, 0.82); }
 
 /* Projects: the page ends where the sheet ends, so scrolling stops as soon

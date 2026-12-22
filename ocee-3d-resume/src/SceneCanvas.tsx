@@ -20,7 +20,8 @@ export default function SceneCanvas({ onReady }: { onReady: () => void }) {
     <Canvas
       eventSource={document.getElementById("root")!}
       eventPrefix="client"
-      shadows="soft"
+      // "soft" is gone from three.js (it falls back to this one, with a warning)
+      shadows="percentage"
       // phones draw at most 30 frames a second (see PhoneClock), which
       // leaves the main thread free for touch and scrolling; desktop runs at
       // full rate while things move and rests at half rate (DesktopClock)
