@@ -173,7 +173,10 @@ export function trackScroll(el: HTMLElement) {
   // follows the active stop so a visitor can copy a link to it.
   const slug = location.hash.slice(1);
   const start = SLUGS.indexOf(OLD_SLUGS[slug] ?? slug);
-  if (start > 0) requestAnimationFrame(() => scrollToIndex(start));
+  // Reloading always starts again at the opening view (Ocee, Dec 22); only
+  // following a link opens at its stop.
+  const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  if (start > 0 && nav?.type !== "reload") requestAnimationFrame(() => scrollToIndex(start));
   const offHash = onActiveIndex((i) => {
     if (!SLUGS[i]) return;
     const url = i ? `#${SLUGS[i]}` : location.pathname + location.search;
