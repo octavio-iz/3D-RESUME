@@ -16,6 +16,7 @@ import {
 import { donkWheel, WHEEL_R } from "./donkWheel";
 import { Driver, WHEEL_AT, type Hail } from "./Driver";
 import { Deferred } from "./Deferred";
+import { greeting } from "./greeting";
 import { AvatarErrorBoundary } from "./AvatarErrorBoundary";
 
 // An electric-converted Citroën 2CV that rolls along the street while the
@@ -334,7 +335,7 @@ export function CarBody({ wheels, hail }: { wheels?: React.MutableRefObject<THRE
 export const carShadow = { live: false };
 
 // The hello, by where the car is along the street (it drives toward -x, and the
-// kiosco stands at x -2.6): his hand goes up as the nose reaches the kiosco,
+// kiosco stands at x -1.6): his hand goes up as the nose reaches the kiosco,
 // waves past it and comes down once it's behind him. The other hand presses
 // the horn twice on the way.
 export const HORN_AT = [1, 0];
@@ -348,6 +349,10 @@ export function hailAt(x: number, out: Hail) {
   out.press = Math.max(...HORN_AT.map((h) => during(-h - 0.3, -h, -h + 0.2, -h + 0.5)));
   return out;
 }
+
+// The shopkeeper answers a moment after the first honk and keeps the hand up
+// until the car has passed the kiosco.
+const REPLY = [0.6, -4.6];
 
 export function Citroen2CV({ lane }: { lane: V3 }) {
   const ref = useRef<THREE.Group>(null);
@@ -380,6 +385,8 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
     g.position.set(lane[0] - x, lane[1] + Math.abs(Math.sin(cyc * 9)) * 0.004, lane[2]);
     g.rotation.y = Math.PI;
     hailAt(g.position.x, hail.current);
+    greeting.carX = driving ? g.position.x : null;
+    greeting.reply = driving && g.position.x < REPLY[0] && g.position.x > REPLY[1];
     if (!driving) honked.current = 0;
     else if (honked.current < HORN_AT.length && g.position.x <= HORN_AT[honked.current]) {
       honked.current++;

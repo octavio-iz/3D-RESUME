@@ -11,6 +11,7 @@ import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
 import { refreshSunShadow } from "./sunShadow";
 import { addInkHulls } from "./Primitives";
+import { greeting } from "./greeting";
 import { bend, dup, FINGERS, makeRig, midJoint, modelPos, orient, resetRig, startPose, V, v, type Rig } from "./avatarRig";
 
 // Ocee's own 3D avatar (from their model.glb, compressed to ocee-avatar.glb),
@@ -194,6 +195,8 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
   const [shown, setShown] = useState(() => !standIn || kioscoFocus() < 0.02);
   const k = useRef(0);
   const held = useRef(0);
+  const high = useRef(0); // 0 the small hello at the counter, 1 the higher one for the street
+  const turn = useRef(0);
   // true while the resting pose is already set, so a still shopkeeper costs nothing per frame
   const resting = useRef(false);
 
@@ -215,7 +218,10 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
     // stay on the counter until the next visit.
     held.current = kioscoFocus() > 0.9 ? held.current + dt : 0;
     const ph = held.current - 1;
-    const target = ph >= 0 && ph < 2 ? 1 : 0;
+    // and a wave back when the 2CV's driver greets him from the street
+    const back = greeting.reply;
+    high.current += ((back ? 1 : 0) - high.current) * Math.min(1, dt * 5);
+    const target = back || (ph >= 0 && ph < 2) ? 1 : 0;
     k.current += (target - k.current) * Math.min(1, dt * 7);
     const t = k.current * k.current * (3 - 2 * k.current);
     // the wave: the open hand sways side to side from the wrist
@@ -232,6 +238,10 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
     bend(rig, b.Spine, v(1, 0, 0), 0.06);
     bend(rig, b.Spine1, v(1, 0, 0), 0.05);
     bend(rig, b.Neck, v(1, 0, 0), -0.08);
+    // his head follows the car a little while he waves
+    const ahead = greeting.carX === null ? 0 : Math.atan2(greeting.carX - KIOSCO_X, 5.5);
+    turn.current += (ahead * 0.5 * high.current - turn.current) * Math.min(1, dt * 5);
+    bend(rig, b.Head, v(0, 1, 0), turn.current);
 
     for (const sd of [1, -1]) {
       const side = sd > 0 ? "Left" : "Right";
@@ -241,7 +251,7 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
       // hands flat on the counter ledge, or raised a little for the wave:
       // the wrist a bit below the shoulder, out to the side and forward
       const rest = v(sd * 0.21, REST_Y, 0.25);
-      const hello = dup(S).add(v(sd * 0.12, -0.08, 0.2));
+      const hello = dup(S).add(v(sd * (0.12 + 0.17 * high.current), -0.08 + 0.31 * high.current, 0.2));
       const T = v(0, 0, 0).lerpVectors(rest, hello, up);
       const pole = v(0, 0, 0).lerpVectors(v(sd, -0.25, -0.7), v(sd, -1, 0.1), up);
       const E = midJoint(S, T, geo.upper, geo.fore, pole);
@@ -288,6 +298,7 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
 // front of the tee at chest height, and the counter ledge, in model space
 const PRINT_Z = 0.178;
 const REST_Y = 1.065;
+const KIOSCO_X = -1.75; // where he stands along the street
 
 // start fetching as soon as the 3D scene's code arrives
 if (!LITE) useGLTF.preload(AVATAR_URL);
