@@ -1614,11 +1614,11 @@ export function SwimmingGator({
     body.current.rotation.z = (turned ? 0.15 : -0.15) * Math.sin(depth * Math.PI);
     body.current.visible = depth < 0.98;
     if (ripple.current) {
-      const k = (state.clock.elapsedTime * 0.6) % 1;
+      const k = (state.clock.elapsedTime * 0.3) % 1 /* half as often (Ocee, Dec 21) */;
       ripple.current.scale.setScalar(1 + k * 1.5);
       const busy = depth > 0 && depth < 1 ? 1.6 : 1;
       (ripple.current.material as THREE.MeshBasicMaterial).opacity =
-        Math.min(1, 0.5 * (1 - k) * busy) * (depth >= 1 ? 0.25 : 1);
+        0.7 * Math.min(1, 0.5 * (1 - k) * busy) /* 30% fainter (Ocee, Dec 21) */ * (depth >= 1 ? 0.25 : 1);
     }
   });
   return (
