@@ -885,10 +885,10 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
   font-weight: 400;
   letter-spacing: 0;
   line-height: 0.9;
-  font-size: clamp(3.4rem, 9vw, 6.6rem);
+  font-size: clamp(2.04rem, 5.4vw, 3.96rem); /* 60% of the first size (Ocee, Dec 22) */
 }
 /* Gochi Hand is wider than the old face: a touch smaller on phones, so it stays on one line */
-@media (max-width: 640px) { .hero h1 { font-size: clamp(2.6rem, 13vw, 3.4rem); } }
+@media (max-width: 640px) { .hero h1 { font-size: clamp(1.56rem, 7.8vw, 2.04rem); } }
 
 /* the stop dots on the right fade away as the projects sheet scrolls up */
 .stop-nav { transition: opacity 0.5s ease; }
