@@ -1,7 +1,7 @@
 # Ocee · 3D résumé
 
-A scroll-driven 3D résumé site in the style of the NextWork "3D résumé" project
-(itself based on Sen Zheng's open-source site). React + React Three Fiber + Vite + TypeScript.
+A scroll-driven 3D résumé site in the style of the NextWork "3D résumé" project.
+React + React Three Fiber + Vite + TypeScript.
 
 - **Edit your content:** `src/content.ts` (every `PLACEHOLDER` is a guess to replace).
 - **Run locally:** `npm install` then `npm run dev`.

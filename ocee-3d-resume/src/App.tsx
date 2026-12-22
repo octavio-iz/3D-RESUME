@@ -256,7 +256,7 @@ export default function App() {
             </section>
           ))}
 
-          {/* Projects (Ocee, Dec 21, after about.senbuzy.com): a dark grey
+          {/* Projects (Ocee, Dec 21): a dark grey
               sheet that pulls up from the bottom over the last view, the
               projects in rows split by hairlines, the credit at its foot */}
           <section className={`panel works${active === STOP_NAMES.length - 1 ? " rise" : ""}`} aria-label={STOP_NAMES[STOP_NAMES.length - 1]} ref={worksRef}>
