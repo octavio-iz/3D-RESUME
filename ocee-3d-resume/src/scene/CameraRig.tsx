@@ -17,6 +17,7 @@ const targetFocus = new THREE.Vector3();
 export function CameraRig() {
   const { camera, pointer, size } = useThree();
   const framed = useRef("");
+  const placed = useRef(false);
   const still = useMemo(reducedMotion, []);
 
   useFrame((st, dt) => {
@@ -52,7 +53,9 @@ export function CameraRig() {
       target.y += pointer.y * 0.2 + Math.cos(time * 0.45) * 0.03;
     }
     // clamp the frame time so a slow first frame can't make the camera jump
-    const k = still ? 1 : 1 - Math.exp(-4 * Math.min(dt, 0.05));
+    // the very first frame starts in place, wherever the link points
+    const k = still || !placed.current ? 1 : 1 - Math.exp(-4 * Math.min(dt, 0.05));
+    placed.current = true;
     const raw = p - i; // 0 at a stop, 1 at the next
     // Lens per stop (wider on portrait screens).
     const cam = camera as THREE.PerspectiveCamera;

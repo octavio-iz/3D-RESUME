@@ -95,7 +95,18 @@ const KEEP = new Set(
 );
 
 // Snaps a Three.js linear Color in place to the nearest locked pastel swatch.
+// Answers are kept: thousands of leaves share a handful of colours.
+const snapped = new Map<number, Map<number, Map<number, THREE.Color>>>();
 export function snapToPalette(c: THREE.Color, out: THREE.Color = c): THREE.Color {
+  let byG = snapped.get(c.r);
+  if (!byG) snapped.set(c.r, (byG = new Map()));
+  let byB = byG.get(c.g);
+  if (!byB) byG.set(c.g, (byB = new Map()));
+  let hit = byB.get(c.b);
+  if (!hit) byB.set(c.b, (hit = nearestSwatch(c, new THREE.Color())));
+  return out.copy(hit);
+}
+function nearestSwatch(c: THREE.Color, out: THREE.Color): THREE.Color {
   if (KEEP.has(c.getHex())) return out.copy(c);
   const [L, a, b] = rgbToOklab(c.r, c.g, c.b);
   let best = SWATCH_ENTRIES[0];

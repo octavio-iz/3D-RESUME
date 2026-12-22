@@ -157,7 +157,7 @@ export function cardsForSpheres(
   // the belly stays in the crown's own green: the teal `dark` alone goes navy
   // once the lavender shade is laid over it
   const belly = base.clone().lerp(dk, 0.35);
-  const c = new THREE.Color();
+  const [hiHex, baseHex, bellyHex] = [hi, base, belly].map((x) => "#" + x.getHexString());
   // crown centroid so normals wrap the whole canopy as one cohesive mass
   let cx = 0, cy = 0, cz = 0;
   for (const [x, y, z] of spheres) { cx += x; cy += y; cz += z; }
@@ -193,14 +193,12 @@ export function cardsForSpheres(
       tmpQ2.setFromAxisAngle(up, rnd() * Math.PI * 2);
       const q = tmpQ.clone().multiply(tmpQ2);
       // 3 crisp tone masses by crown elevation: sunlit crown top, mid foliage, shaded belly
-      if (tmpCrown.y > 0.32) c.copy(hi);
-      else if (tmpCrown.y > -0.18) c.copy(base);
-      else c.copy(belly);
+      const c = tmpCrown.y > 0.32 ? hiHex : tmpCrown.y > -0.18 ? baseHex : bellyHex;
       out.push({
         p: [px, py, pz],
         q,
         s: size * (0.82 + rnd() * 0.36),
-        c: "#" + c.getHexString(),
+        c,
       });
     }
   }

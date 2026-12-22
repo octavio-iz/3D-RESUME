@@ -130,7 +130,13 @@ const tmpQ = new THREE.Quaternion();
 const tmpE = new THREE.Euler();
 const tmpP = new THREE.Vector3();
 const tmpS = new THREE.Vector3();
-const tmpC = new THREE.Color();
+// each colour is read from its text once, not once per leaf
+const colorCache = new Map<string, THREE.Color>();
+const colorOf = (c: string) => {
+  let v = colorCache.get(c);
+  if (!v) colorCache.set(c, (v = new THREE.Color(c)));
+  return v;
+};
 export type Inst = { p: V3; s: V3 | number; r?: V3; c: string };
 export function useInstances(items: Inst[]) {
   const ref = useRef<THREE.InstancedMesh>(null);
@@ -142,11 +148,11 @@ export function useInstances(items: Inst[]) {
       tmpQ.setFromEuler(tmpE.set(...(it.r ?? [0, 0, 0])));
       typeof it.s === "number" ? tmpS.setScalar(it.s) : tmpS.set(...it.s);
       m.setMatrixAt(i, tmpM.compose(tmpP, tmpQ, tmpS));
-      m.setColorAt(i, tmpC.set(it.c));
+      m.setColorAt(i, colorOf(it.c));
     });
     m.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    m.computeBoundingSphere();
+    m.boundingSphere = null; // worked out when needed: most sets are merged first
   }, [items]);
   return ref;
 }
@@ -184,7 +190,8 @@ export function Instanced({
 
 // dark heart of a leaf clump; marked as leaf so its colour isn't snapped
 const leafCoreMat = new THREE.MeshStandardMaterial({ roughness: 1, userData: { surface: "leaf" } });
-export const leafGeometry = new THREE.IcosahedronGeometry(1, 1);
+// (phones: plain ones, since the leaf cards cover them)
+export const leafGeometry = new THREE.IcosahedronGeometry(1, LITE ? 0 : 1);
 // Smoother leaf for the house's vines and planters (higher-poly look).
 export const smoothLeafGeometry = new THREE.IcosahedronGeometry(1, 3);
 
@@ -339,11 +346,11 @@ export function Leaves({
       tmpS.setScalar(k.s);
       tmpM.compose(tmpP, k.q, tmpS);
       m.setMatrixAt(i, tmpM);
-      m.setColorAt(i, tmpC.set(k.c));
+      m.setColorAt(i, colorOf(k.c));
     });
     m.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    m.computeBoundingSphere();
+    m.boundingSphere = null; // worked out when needed: most sets are merged first
   }, [cards]);
   return (
     <group>

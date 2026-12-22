@@ -15,6 +15,9 @@ export { LITE };
 
 // Loaded lazily (its own chunk with three.js), so the page text shows right away.
 export default function SceneCanvas({ onReady }: { onReady: () => void }) {
+  // No frames until the pieces are merged and the shaders are ready: the loader
+  // covers them, and drawing 2,400 separate pieces once was a good part of the wait.
+  const [live, setLive] = useState(false);
   const [dpr, setDpr] = useState<number | [number, number]>(LITE ? [1, 1.25] : [1, 1.75]);
   return (
     <Canvas
@@ -25,7 +28,7 @@ export default function SceneCanvas({ onReady }: { onReady: () => void }) {
       // phones draw at most 30 frames a second (see PhoneClock), which
       // leaves the main thread free for touch and scrolling; desktop runs at
       // full rate while things move and rests at half rate (DesktopClock)
-      frameloop="demand"
+      frameloop={live ? "demand" : "never"}
       dpr={dpr}
       gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.94, antialias: LITE }}
       // near/far kept tight (sky dome is 90 m) so the depth buffer has the
@@ -46,18 +49,33 @@ export default function SceneCanvas({ onReady }: { onReady: () => void }) {
     >
       {/* any device that can't hold the frame rate drops to 1x pixels */}
       <PerformanceMonitor onDecline={() => setDpr(1)} />
-      {LITE ? <PhoneClock /> : <DesktopClock />}
+      {live && (LITE ? <PhoneClock /> : <DesktopClock />)}
       <Scene lite={LITE} />
-      {/* shows the scene once every shader is compiled (or after 4 s) */}
+      {live && <FirstFrames onDrawn={onReady} />}
+      {/* starts drawing once every shader is compiled (or after 4 s) */}
       <WarmUp
         onDone={() => {
           refreshSunShadow();
-          onReady();
+          setLive(true);
         }}
         lite={LITE}
       />
     </Canvas>
   );
+}
+
+// Lifts the loader once the first two frames are on screen.
+function FirstFrames({ onDrawn }: { onDrawn: () => void }) {
+  const { invalidate } = useThree();
+  const cb = useRef(onDrawn);
+  const drawn = useRef(0);
+  useEffect(() => invalidate(), [invalidate]);
+  useFrame(() => {
+    const need = LITE ? 1 : 2;
+    if (++drawn.current < need) invalidate();
+    else if (drawn.current === need) requestAnimationFrame(() => cb.current());
+  });
+  return null;
 }
 
 // Desktop: every display frame while the visitor scrolls or moves the mouse (and on the kiosk

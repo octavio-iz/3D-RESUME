@@ -1,7 +1,28 @@
 import { useEffect, useRef } from "react";
 import { useThree } from "@react-three/fiber";
-import type * as THREE from "three";
+import * as THREE from "three";
+import { LITE } from "../lite";
 import { surfaceAll } from "./surface";
+
+// Starts compiling every shader under `root` as it will really be drawn, and
+// resolves when they're ready.
+// - Pieces already merged into a batch (on layer 31, never drawn) are left out.
+// - Desktop draws through the effects, into an offscreen picture with its own
+//   colour format, and that changes the shaders. Compiled for the page instead,
+//   none of them were used, and the real ones were compiled during the first
+//   frame.
+let offscreen: THREE.WebGLRenderTarget | null = null;
+function compileDrawn(gl: THREE.WebGLRenderer, root: THREE.Object3D, camera: THREE.Camera, scene: THREE.Scene) {
+  const drawn: THREE.Object3D[] = [];
+  root.traverse((o) => o.layers.test(camera.layers) && drawn.push(o));
+  const list = new THREE.Group();
+  list.traverse = (cb) => drawn.forEach(cb);
+  const before = gl.getRenderTarget();
+  if (!LITE) gl.setRenderTarget((offscreen ??= new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })));
+  const ready = gl.compileAsync(list, camera, scene);
+  gl.setRenderTarget(before);
+  return ready;
+}
 
 // Compiles every shader in the scene while the poster still covers it, so
 // the first visit to each stop doesn't stall on a compile. Off-screen pieces
@@ -18,14 +39,14 @@ export function WarmUp({ onDone, lite, maxMs = 4000 }: { onDone: () => void; lit
     const done = () => {
       if (finished) return;
       finished = true;
-      requestAnimationFrame(() => cb.current());
+      cb.current();
     };
     const cap = window.setTimeout(done, maxMs);
     // after StaticBatch has merged (it runs on a 0 ms timer) so the merged
     // materials are the ones compiled
     const start = window.setTimeout(() => {
       surfaceAll(scene, lite);
-      gl.compileAsync(scene, camera).then(done, done);
+      compileDrawn(gl, scene, camera, scene).then(done, done);
     }, 30);
     return () => {
       window.clearTimeout(cap);
@@ -46,7 +67,7 @@ export function useCompiledBeforeShow(root: THREE.Object3D, maxMs = 2000) {
   if (!entry) {
     const e = { done: false, promise: Promise.resolve() };
     e.promise = Promise.race([
-      gl.compileAsync(root, camera, scene).then(() => undefined, () => undefined),
+      compileDrawn(gl, root, camera, scene).then(() => undefined, () => undefined),
       new Promise<void>((r) => window.setTimeout(r, maxMs)),
     ]).then(() => {
       e.done = true;

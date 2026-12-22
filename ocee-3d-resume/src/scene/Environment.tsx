@@ -1460,7 +1460,8 @@ export function Gator({ swimming = false }: { swimming?: boolean }) {
   const mat = gatorMat();
   return (
     <group position={[0, swimming ? -0.18 : 0, 0]} userData={{ dynamic: true }}>
-      <StaticBatch>
+      {/* always far across the water: an outline there is under a pixel */}
+      <StaticBatch outline={false}>
         {/* body */}
         <mesh geometry={gBody()} material={mat} position={[0, 0.15, 0]} scale={[1.2, 0.14, 0.27]} castShadow receiveShadow />
         {/* rows of raised, keeled back osteoderms */}
@@ -1528,7 +1529,7 @@ export function Gator({ swimming = false }: { swimming?: boolean }) {
         <GatorLeg at={[-0.68, 0.13, -0.16]} side={-1} front={false} />
         {/* tail: chained segments that sway */}
         <group ref={tail} position={[-1.08, 0.14, 0]} userData={{ dynamic: true }}>
-          <StaticBatch>
+          <StaticBatch outline={false}>
             <TailSegment k={0} />
           </StaticBatch>
         </group>
