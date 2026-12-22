@@ -1,24 +1,19 @@
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import * as THREE from "three";
 import {
   EffectComposer,
   SSAO,
   Bloom,
-  Vignette,
   DepthOfField,
-  ChromaticAberration,
 } from "@react-three/postprocessing";
 import { BlendFunction, type DepthOfFieldEffect, type EffectComposer as Composer } from "postprocessing";
 import { cameraFocus } from "./CameraRig";
 import { LigneClaire } from "./LigneClaire";
-import { PaletteLut } from "./PaletteLut";
-
-const CA_OFFSET = new THREE.Vector2(0.0005, 0.0005);
+import { FinishPass } from "./FinishPass";
 
 // Desktop-only finishing pass: ambient occlusion (soft shading where things
 // meet), rack focus on whatever the camera looks at, a gentle bloom on the
-// neon and string lights, a hair of lens fringe at the edges, and a vignette.
+// neon and string lights, then the finishing touches (see FinishPass).
 export default function Effects() {
   const dof = useRef<DepthOfFieldEffect>(null);
   // Auto-focus: the effect measures the distance to this point every frame
@@ -34,7 +29,16 @@ export default function Effects() {
   // the canvas, drew a blocky dark band across the sand.
   const composer = useRef<Composer>(null);
   useEffect(() => {
-    composer.current?.setSize(size.width, size.height);
+    const c = composer.current;
+    if (!c) return;
+    // Only the scene itself needs smoothed (4x) edges. The effects after it
+    // paint flat rectangles, and smoothing those too cost more than all the
+    // effects together.
+    if (c.outputBuffer.samples) {
+      c.outputBuffer.samples = 0;
+      c.outputBuffer.dispose();
+    }
+    c.setSize(size.width, size.height);
   }, [viewport.dpr, size]);
   useFrame(() => {
     if (!dof.current) return;
@@ -64,14 +68,7 @@ export default function Effects() {
       <LigneClaire strength={0.7} />
       <DepthOfField ref={dof} focusRange={4} bokehScale={1.76} height={480} />
       <Bloom luminanceThreshold={0.85} luminanceSmoothing={0.25} intensity={0.52} mipmapBlur />
-      <ChromaticAberration
-        blendFunction={BlendFunction.NORMAL}
-        offset={CA_OFFSET}
-        radialModulation
-        modulationOffset={0.45}
-      />
-      <PaletteLut strength={0.85} />
-      <Vignette offset={0.22} darkness={0.42} />
+      <FinishPass />
     </EffectComposer>
   );
 }

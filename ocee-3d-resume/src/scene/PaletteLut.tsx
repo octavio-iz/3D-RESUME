@@ -1,6 +1,4 @@
-import { forwardRef, useEffect, useMemo } from "react";
 import * as THREE from "three";
-import { useThree } from "@react-three/fiber";
 import { BlendFunction, Effect, EffectAttribute } from "postprocessing";
 import { FRONT, snapToPalette } from "./palette";
 
@@ -36,7 +34,7 @@ void mainImage( const in vec4 inputColor, const in vec2 uv, const in float depth
 }
 `;
 
-function buildMoebiusLut(): THREE.Data3DTexture {
+export function buildMoebiusLut(): THREE.Data3DTexture {
   const data = new Uint8Array(SIZE * SIZE * SIZE * 4);
   const c = new THREE.Color();
   const snapped = new THREE.Color();
@@ -83,7 +81,7 @@ function buildMoebiusLut(): THREE.Data3DTexture {
   return tex;
 }
 
-class PaletteLutEffect extends Effect {
+export class PaletteLutEffect extends Effect {
   constructor(
     lut: THREE.Data3DTexture,
     strength: number,
@@ -106,14 +104,3 @@ class PaletteLutEffect extends Effect {
       .value.multiplyMatrices(this.view.matrixWorld, this.view.projectionMatrixInverse);
   }
 }
-
-export const PaletteLut = forwardRef<PaletteLutEffect, { strength?: number }>(function PaletteLut(
-  { strength = 0.85 },
-  ref,
-) {
-  const lut = useMemo(buildMoebiusLut, []);
-  const camera = useThree((s) => s.camera);
-  const effect = useMemo(() => new PaletteLutEffect(lut, strength, camera), [lut, strength, camera]);
-  useEffect(() => () => lut.dispose(), [lut]);
-  return <primitive ref={ref} object={effect} dispose={null} />;
-});
