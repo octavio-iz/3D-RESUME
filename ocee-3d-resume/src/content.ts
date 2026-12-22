@@ -42,7 +42,8 @@ export type Copy = {
     intro: string;
     goTo: (name: string) => string;
     nav: string;
-    sound: string;
+    // keyboard only: jumps past the top buttons
+    skip: string;
     soundOn: string;
     soundOff: string;
     motion: string;
@@ -197,7 +198,7 @@ const en: Copy = {
     intro: "Intro",
     goTo: (n) => `Go to ${n}`,
     nav: "Section navigation",
-    sound: "Sound",
+    skip: "Skip to content",
     soundOn: "Sound on",
     soundOff: "Sound off",
     motion: "Motion",
@@ -338,7 +339,7 @@ const es: Copy = {
     intro: "Inicio",
     goTo: (n) => `Ir a ${n}`,
     nav: "Navegación por secciones",
-    sound: "Sonido",
+    skip: "Saltar al contenido",
     soundOn: "Sonido sí",
     soundOff: "Sonido no",
     motion: "Movimiento",

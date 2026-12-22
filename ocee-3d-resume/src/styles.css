@@ -983,3 +983,15 @@ a.row { scroll-margin: calc(5.6rem + var(--safe-t)) 0 1.5rem; }
   .row .tags span { background: none !important; border-color: #999 !important; }
   .sheet > h2 { break-after: avoid; }
 }
+
+/* keyboard: "Skip to content" shows only while it has the focus */
+.skip {
+  position: fixed; left: 50%; top: calc(0.8rem + var(--safe-t)); z-index: 5;
+  transform: translate(-50%, -200%);
+  padding: 0.7rem 1.1rem; border-radius: 999px;
+  background: #fff; color: var(--label); font-size: 0.875rem; font-weight: 600; text-decoration: none;
+}
+.skip:focus { transform: translate(-50%, 0); outline: 3px solid var(--tint); outline-offset: 2px; }
+main:focus { outline: none; }
+/* the stop dots come back while the keyboard is on them */
+.stop-nav.away:focus-within { opacity: 1; }

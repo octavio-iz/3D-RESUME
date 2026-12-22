@@ -61,6 +61,7 @@ export default function App() {
   const [active, setActive] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
   const worksRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   // last stop: the "keep scrolling" fade shows until the visitor scrolls
   // into the projects sheet
   const [sheetIn, setSheetIn] = useState(false);
@@ -139,8 +140,89 @@ export default function App() {
         </ErrorBoundary>
       </div>
 
+      {/* keyboard visitors: the first Tab offers a way past the buttons. Hidden
+          until focused. It doesn't use a hash, since those name the stops. */}
+      <a
+        className="skip"
+        href="#content"
+        onClick={(e) => {
+          e.preventDefault();
+          mainRef.current?.focus({ preventScroll: true });
+        }}
+      >
+        {ui.skip}
+      </a>
+      {/* the buttons come before the page in the code, so Tab reaches them
+          first; on screen they are pinned to the top either way */}
+      {/* quick links for visitors who want the essentials in one click */}
+      <nav className="actions" aria-label={ui.quick}>
+        <button type="button" onClick={() => goToStop(STOP_NAMES.length - 1)}>
+          {ui.works}
+        </button>
+        {profile.resumeHref && (
+          <a href={profile.resumeHref} target="_blank" rel="noopener noreferrer">
+            {ui.resume}
+            <span className="sr-only"> {ui.newTab}</span>
+          </a>
+        )}
+        {/* icons instead of words (Ocee, Dec 21): LinkedIn, GitHub, mail */}
+        {linkedin && (
+          <a className="icon-link" href={linkedin.href} target="_blank" rel="noopener noreferrer" aria-label={`LinkedIn ${ui.newTab}`} title="LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" /></svg>
+          </a>
+        )}
+        {github && (
+          <a className="icon-link" href={github.href} target="_blank" rel="noopener noreferrer" aria-label={`GitHub ${ui.newTab}`} title="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3" /></svg>
+          </a>
+        )}
+        {email && (
+          <a className="icon-link" href={email.href} aria-label={ui.contact} title={ui.contact}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.75" y="5" width="18.5" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="m3.5 6.5 8.5 6.6 8.5-6.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </a>
+        )}
+      </nav>
+      <div className="topbar">
+      <div className="lang" role="group" aria-label={ui.langLabel}>
+        {(["en", "es"] as const).map((l) => (
+          <button
+            key={l}
+            type="button"
+            lang={l}
+            aria-pressed={lang === l}
+            aria-label={l === "en" ? "English" : "Español"}
+            onClick={(e) => {
+              e.stopPropagation();
+              pickLang(l);
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            {l.toUpperCase()}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        className={`sound${sound ? " on" : ""}`}
+        // named by the words it shows (phones show only the bars)
+        aria-label={sound ? ui.soundOn : ui.soundOff}
+        onClick={(e) => {
+          e.stopPropagation();
+          toggleSound();
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <span className="bars" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="label">{sound ? ui.soundOn : ui.soundOff}</span>
+      </button>
+      </div>
       <div className="scroller" ref={scroller}>
-        <main>
+        <main ref={mainRef} tabIndex={-1}>
           <section className="panel hero" aria-label={STOP_NAMES[0]}>
             <p className="eyebrow">{profile.location}</p>
             <h1>{profile.heading}</h1>
@@ -225,73 +307,6 @@ export default function App() {
         </div>
       )}
       <div className={`top-shade${underBar ? " on" : ""}`} aria-hidden="true" />
-      {/* quick links for visitors who want the essentials in one click */}
-      <nav className="actions" aria-label={ui.quick}>
-        <button type="button" onClick={() => goToStop(STOP_NAMES.length - 1)}>
-          {ui.works}
-        </button>
-        {profile.resumeHref && (
-          <a href={profile.resumeHref} target="_blank" rel="noopener noreferrer">
-            {ui.resume}
-            <span className="sr-only"> {ui.newTab}</span>
-          </a>
-        )}
-        {/* icons instead of words (Ocee, Dec 21): LinkedIn, GitHub, mail */}
-        {linkedin && (
-          <a className="icon-link" href={linkedin.href} target="_blank" rel="noopener noreferrer" aria-label={`LinkedIn ${ui.newTab}`} title="LinkedIn">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" /></svg>
-          </a>
-        )}
-        {github && (
-          <a className="icon-link" href={github.href} target="_blank" rel="noopener noreferrer" aria-label={`GitHub ${ui.newTab}`} title="GitHub">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3" /></svg>
-          </a>
-        )}
-        {email && (
-          <a className="icon-link" href={email.href} aria-label={ui.contact} title={ui.contact}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.75" y="5" width="18.5" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="m3.5 6.5 8.5 6.6 8.5-6.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </a>
-        )}
-      </nav>
-      <div className="topbar">
-      <div className="lang" role="group" aria-label={ui.langLabel}>
-        {(["en", "es"] as const).map((l) => (
-          <button
-            key={l}
-            type="button"
-            lang={l}
-            aria-pressed={lang === l}
-            aria-label={l === "en" ? "English" : "Español"}
-            onClick={(e) => {
-              e.stopPropagation();
-              pickLang(l);
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            {l.toUpperCase()}
-          </button>
-        ))}
-      </div>
-      <button
-        type="button"
-        className={`sound${sound ? " on" : ""}`}
-        aria-pressed={sound}
-        aria-label={ui.sound}
-        onClick={(e) => {
-          e.stopPropagation();
-          toggleSound();
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-      >
-        <span className="bars" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className="label">{sound ? ui.soundOn : ui.soundOff}</span>
-      </button>
-      </div>
       {/* tells screen-reader users which stop they're on */}
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {`${STOP_NAMES[active]} (${active + 1} / ${STOP_NAMES.length})`}
