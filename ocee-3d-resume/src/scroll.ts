@@ -35,8 +35,11 @@ export function goToStop(index: number) {
   goTo(index);
 }
 
-// One slug per stop, in order: hero, five résumé stops, Works.
-export const SLUGS = ["intro", "kiosk", "door", "solar", "garden", "mango", "works"];
+// One slug per stop, in order: hero, four résumé stops, Works. Keep in step
+// with `resume` in content.ts, or links open and show the wrong stop.
+export const SLUGS = ["intro", "kiosk", "door", "solar", "mango", "works"];
+// the garden stop was merged into the roof one: its old links open there
+const OLD_SLUGS: Record<string, string> = { garden: "solar" };
 
 const LOCK_MS = 850; // time for one smooth move between stops
 export const reducedMotion = () =>
@@ -168,7 +171,8 @@ export function trackScroll(el: HTMLElement) {
 
   // A link for each stop (#works, #solar…): opens there, and the address
   // follows the active stop so a visitor can copy a link to it.
-  const start = SLUGS.indexOf(location.hash.slice(1));
+  const slug = location.hash.slice(1);
+  const start = SLUGS.indexOf(OLD_SLUGS[slug] ?? slug);
   if (start > 0) requestAnimationFrame(() => scrollToIndex(start));
   const offHash = onActiveIndex((i) => {
     if (!SLUGS[i]) return;
