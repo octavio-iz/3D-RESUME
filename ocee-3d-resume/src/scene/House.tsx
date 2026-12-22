@@ -3,6 +3,7 @@ import { useLangMap } from "../lang";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { StaticBatch } from "./StaticBatch";
+import diplomaUrl from "../assets/diploma-frame.webp";
 import poloUrl from "../assets/polo-frame.webp";
 import { Ocee } from "./Ocee";
 import { OceeAvatar } from "./OceeAvatar";
@@ -1297,9 +1298,12 @@ function Bookshelf({ p }: { p: V3 }) {
     shelves.forEach((y, row) => {
       let x = -0.4;
       const end = row === 2 ? 0.05 : 0.4; // leave room for the photo
+      // the top row has 0.255 m under the top board (the others 0.365), so
+      // its books are shorter and none pokes through
+      const fit = row === 4 ? 0.7 : 1;
       while (x < end) {
         const w = 0.025 + rnd() * 0.03;
-        const h = 0.22 + rnd() * 0.12;
+        const h = (0.22 + rnd() * 0.12) * fit;
         const c = BOOK_COLS[Math.floor(rnd() * BOOK_COLS.length)];
         if (rnd() < 0.08 && x < end - 0.25) {
           // a short stack lying flat
@@ -1312,7 +1316,7 @@ function Bookshelf({ p }: { p: V3 }) {
         x += w + 0.003;
       }
       // a leaning book at the end of the row
-      if (row !== 2) out.push({ p: [0.43, 0.13 + y, 0], s: [0.03, 0.27, 0.2], r: -0.35, c: BOOK_COLS[row + 2] });
+      if (row !== 2) out.push({ p: [0.43, 0.13 * fit + y, 0], s: [0.03, 0.27 * fit, 0.2], r: -0.35, c: BOOK_COLS[row + 2] });
     });
     return out;
   }, []);
@@ -1345,38 +1349,17 @@ function Bookshelf({ p }: { p: V3 }) {
   );
 }
 
-// Original framed poster for the studio: abstract sun arc over waves in the
-// Kiosco palette, no text.
-function usePosterTexture() {
-  return useMemo(
-    () =>
-      canvasTexture(400, 280, (g) => {
-        g.fillStyle = "#fdf3e4";
-        g.fillRect(0, 0, 400, 280);
-        // sun arc rings
-        const rings = ["#ff8a5c", "#ffb38a", "#ffd166"];
-        rings.forEach((c, i) => {
-          g.fillStyle = c;
-          g.beginPath();
-          g.arc(200, 170, 110 - i * 30, Math.PI, 0);
-          g.fill();
-        });
-        // three bands of waves
-        const waves = ["#2ec4b6", "#5fd3c6", "#1f8a92"];
-        waves.forEach((c, i) => {
-          g.fillStyle = c;
-          g.beginPath();
-          const y0 = 170 + i * 30;
-          g.moveTo(0, y0);
-          for (let x = 0; x <= 400; x += 10) g.lineTo(x, y0 + Math.sin(x / 32 + i * 1.3) * 7);
-          g.lineTo(400, 280);
-          g.lineTo(0, 280);
-          g.closePath();
-          g.fill();
-        });
-      }),
-    [],
-  );
+// Ocee's ASU diploma, for the frame above the computer (Ocee, Dec 22). A
+// photo of the paper, straightened and evenly lit. The file is only 72 px wide
+// on purpose: Ocee wants the small text and signatures unreadable even when
+// the image is opened by itself, so don't swap in a sharper one.
+let diplomaMat: THREE.MeshStandardMaterial | null = null;
+function diploma() {
+  if (diplomaMat) return diplomaMat;
+  const map = new THREE.TextureLoader().load(diplomaUrl);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  return (diplomaMat = new THREE.MeshStandardMaterial({ map, roughness: 0.8, userData: { keepColor: true } }));
 }
 
 // A round spot of light that fades smoothly to nothing at its edge.
@@ -1409,7 +1392,6 @@ const WASH = {
 // A small studio behind the front door: desk, computer, chair, lamp, plant.
 export function Studio() {
   const screen = usePitchforkScreen();
-  const poster = usePosterTexture();
   const x0 = DOOR_X + 0.5; // desk centre, nudged right so it frames in the doorway
   const zb = STUDIO_BACK; // back wall of the studio
   const cx = (STUDIO_L + STUDIO_R) / 2;
@@ -1465,11 +1447,10 @@ export function Studio() {
         c="#cfcfd6"
         metalness={0.6}
       />
-      {/* framed poster above the desk */}
-      <Box p={[x0, 1.85, zb + 0.02]} s={[0.66, 0.48, 0.02]} c="#ffffff" />
-      <mesh position={[x0, 1.85, zb + 0.0315]}>
-        <planeGeometry args={[0.56, 0.392]} />
-        <meshStandardMaterial map={poster} roughness={0.8} />
+      {/* framed diploma above the desk */}
+      <Box p={[x0, 1.85, zb + 0.02]} s={[0.61, 0.49, 0.02]} c="#ffffff" />
+      <mesh position={[x0, 1.85, zb + 0.0315]} material={diploma()}>
+        <planeGeometry args={[0.52, 0.402]} />
       </mesh>
       {/* keyboard + mug */}
       <Box p={[x0, 0.775, zb + 0.42]} s={[0.46, 0.02, 0.14]} c="#ffffff" />
