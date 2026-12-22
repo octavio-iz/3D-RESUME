@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Niño Américas · Octavio Izaurralde</title>
+<meta name="description" content="Public map of the 2026–27 El Niño's impacts in 17 regions, in 3 languages. Updated weekly with data from NOAA, the UN and national agencies.">
+<link rel="canonical" href="https://octavio-iz.github.io/3D-RESUME/el-nino-americas/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://octavio-iz.github.io/3D-RESUME/el-nino-americas/">
+<meta property="og:title" content="El Niño Américas · Octavio Izaurralde">
+<meta property="og:description" content="Public map of the 2026–27 El Niño's impacts in 17 regions, in 3 languages. Updated weekly with data from NOAA, the UN and national agencies.">
+<meta property="og:image" content="https://octavio-iz.github.io/3D-RESUME/el-nino-americas/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/webp" href="../thumbs/el-nino.webp">
+<link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(../fonts/dm-sans.woff2) format("woff2")}
+:root{color-scheme:light;--accent:#1d5d9b;--accent-hover:#164878;--tint:#e8f1fa;--ink:#181c24;--dim:#4b5565;--surface:#f7f9fc;--line:#e3e8f0}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(14px + env(safe-area-inset-top)) max(20px,4vw) 14px;border-bottom:1px solid var(--line)}
+a{color:inherit}
+header a{text-decoration:none;font-weight:500;display:inline-flex;align-items:center;min-height:44px}
+header a:hover{text-decoration:underline;text-underline-offset:4px}
+.lang{display:flex}
+.lang button{font:inherit;font-size:15px;min-width:44px;min-height:44px;border:0;background:none;color:var(--dim);cursor:pointer}
+.lang button[aria-pressed="true"]{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+main{width:100%;max-width:1160px;margin:0 auto;padding:clamp(28px,5vw,56px) max(20px,4vw) clamp(56px,7vw,96px)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,64px);align-items:center}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tags span{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--tint);color:var(--ink)}
+h1{margin:0 0 14px;font-size:clamp(34px,4.8vw,54px);line-height:1.04;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+h2{margin:0 0 18px;font-size:clamp(21px,2.2vw,26px);line-height:1.2;font-weight:600;letter-spacing:-.015em}
+p{margin:0 0 14px;max-width:56ch}
+.lead{font-size:clamp(17px,1.5vw,19px);line-height:1.5;color:var(--dim);margin-bottom:24px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;text-decoration:none}
+.cta:hover{background:var(--accent-hover)}
+.frame{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0f1218;box-shadow:0 8px 28px rgba(18,28,45,.08)}
+.frame img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.triad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:clamp(40px,6vw,64px)}
+.card{padding:22px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.card p{margin:0;font-size:15px;line-height:1.55;color:#2f3948}
+.sec{margin-top:clamp(44px,6vw,72px)}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
+.sec-head h2{margin:0}
+.hint{font-size:13px;color:var(--dim)}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.view{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}
+.view:hover{border-color:var(--accent);box-shadow:0 6px 20px rgba(18,28,45,.07)}
+.view img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#0f1218}
+.view .body{padding:14px 16px 16px}
+.view b{display:block;font-size:15px;font-weight:600;margin-bottom:4px}
+.view span{display:block;font-size:14px;line-height:1.45;color:var(--dim)}
+.hood{padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--line)}
+dl{margin:0;border-top:1px solid var(--line)}
+dl div{display:grid;grid-template-columns:10em minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:600;font-size:15px}
+dd{margin:0;font-size:15px;color:var(--dim);line-height:1.5}
+dialog{max-width:min(1040px,94vw);padding:0;border:1px solid rgba(255,255,255,.15);border-radius:12px;background:#11141c;color:#fff}
+dialog::backdrop{background:rgba(8,10,16,.82)}
+.lb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.12);font-size:14px}
+.lb-top button{font:inherit;min-height:36px;padding:0 12px;border:0;border-radius:6px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+.lb-top button:hover{background:rgba(255,255,255,.22)}
+dialog img{display:block;width:100%;max-height:74vh;object-fit:contain;background:#000}
+.lb-cap{margin:0;padding:12px 16px;font-size:14px;color:rgba(255,255,255,.8);max-width:none}
+@media(max-width:840px){
+  .hero,.triad,.views{grid-template-columns:minmax(0,1fr)}
+  dl div{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a id="back" href="../#works"><span aria-hidden="true">←&nbsp;</span><span data-t="back">Projects</span></a>
+  <div class="lang" role="group" aria-label="Language" id="lang">
+    <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+    <button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <div class="tags" id="tags"></div>
+      <h1 data-t="title">El Niño Américas</h1>
+      <p class="lead" data-t="lead"></p>
+      <a class="cta" id="cta" href="https://octavio-iz.github.io/El-nino-americas-/" target="_blank" rel="noopener noreferrer"><span data-t="cta"></span></a>
+    </div>
+    <div class="frame">
+      <img src="./hero-1200.webp" srcset="./hero-640.webp 640w, ./hero-1200.webp 1200w" sizes="(max-width: 840px) 92vw, 620px" width="1200" height="750" fetchpriority="high" data-alt="heroAlt" alt="">
+    </div>
+  </section>
+
+  <section class="triad" aria-label="Project summary">
+    <div class="card">
+      <p class="kicker" data-t="probK"></p>
+      <p data-t="probP"></p>
+    </div>
+    <div class="card">
+      <p class="kicker" data-t="appK"></p>
+      <p data-t="appP"></p>
+    </div>
+    <div class="card">
+      <p class="kicker" data-t="outK"></p>
+      <p data-t="outP"></p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2 data-t="viewsH"></h2>
+      <span class="hint" data-t="viewsHint"></span>
+    </div>
+    <div class="views" id="views"></div>
+  </section>
+
+  <section class="sec hood">
+    <h2 data-t="hoodH"></h2>
+    <dl id="specs"></dl>
+  </section>
+</main>
+
+<dialog id="lb">
+  <div class="lb-top">
+    <b id="lb-title"></b>
+    <button type="button" id="lb-close" data-t="close">Close</button>
+  </div>
+  <img id="lb-img" src="" alt="">
+  <p class="lb-cap" id="lb-cap"></p>
+</dialog>
+
+<script>
+// Facts checked against src/content.ts and live El Niño Américas app (Dec 22, 2026).
+const T = {
+  en: {
+    back: "Projects", group: "Language", newTab: "(opens in a new tab)", close: "Close",
+    title: "El Niño Américas",
+    tags: ["Climate", "Data viz", "3 languages"],
+    lead: "Public map of the 2026–27 El Niño's impacts in 17 regions, in 3 languages. Updated weekly with data from NOAA, the UN and national agencies.",
+    cta: "Open live map ↗",
+    heroAlt: "El Niño Américas hazard map showing the 2026–27 peak-phase NOAA strength meter, warm equatorial Pacific contours, and 17 regional impacts across the Americas",
+    probK: "Problem",
+    probP: "El Niño forecasts and national disaster bulletins sit scattered across technical PDFs, agencies and languages, making it hard to see where impacts are hitting right now versus what is still an outlook.",
+    appK: "Approach",
+    appP: "Built one public map across 17 Americas regions where visitors can switch between physical hazard and who is most at risk (hazard tier × INFORM vulnerability), alongside NOAA forecast tracking, plain-language explainers and weekly news.",
+    outK: "What shipped",
+    outP: "A trilingual public dashboard updated weekly with primary data from NOAA, the UN and national agencies — turning complex ocean-atmosphere signals into a scannable regional picture.",
+    viewsH: "Key views",
+    viewsHint: "Click any view to enlarge",
+    views: [
+      ["risk", "Who's most at risk", "Ranks all 17 regions by hazard tier multiplied by INFORM vulnerability so moderate hazards in vulnerable places stand out alongside extreme floods.", "Vulnerability map mode of El Niño Américas ranking regions by hazard multiplied by INFORM vulnerability"],
+      ["explained", "Pacific cross-section explainer", "Interactive slice through the equatorial Pacific from Indonesia to South America showing how warm surface water shifts trade winds and jet streams.", "Explained tab showing an equatorial Pacific cross-section diagram comparing normal and El Niño conditions"],
+      ["history", "History & NOAA forecast data", "Plots the 2026–27 three-month RONI curve and NOAA's likely range against past major events (1982–83, 1997–98, 2015–16) alongside sourced economic impacts.", "History and data chart comparing the 2026–27 El Niño RONI strength curve against 1982–83, 1997–98 and 2015–16"],
+    ],
+    hoodH: "Under the hood",
+    specs: [
+      ["Coverage", "17 regions across North America, Central America & the Caribbean, and South America"],
+      ["Update cadence", "Updated weekly during the 2026–27 event"],
+      ["Primary sources", "NOAA (RONI & seasonal outlooks), UN (FAO, WFP, INFORM vulnerability), and national meteorological and emergency agencies"],
+      ["Core views", "Hazard map, Who's most at risk ranking, This week news feed, Pacific cross-section explainer, History & data comparisons"],
+      ["Languages", "3 languages"],
+      ["Live site", '<a href="https://octavio-iz.github.io/El-nino-americas-/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px">octavio-iz.github.io/El-nino-americas-/</a>'],
+    ],
+  },
+  es: {
+    back: "Proyectos", group: "Idioma", newTab: "(se abre en una pestaña nueva)", close: "Cerrar",
+    title: "El Niño Américas",
+    tags: ["Clima", "Visualización de datos", "3 idiomas"],
+    lead: "Mapa público de los impactos de El Niño 2026–27 en 17 regiones, en 3 idiomas. Se actualiza cada semana con datos de NOAA, la ONU y agencias nacionales.",
+    cta: "Abrir mapa en vivo ↗",
+    heroAlt: "Mapa de amenazas de El Niño Américas con el indicador de fuerza de NOAA, contornos cálidos del Pacífico ecuatorial y las 17 regiones de las Américas",
+    probK: "Problema",
+    probP: "Los pronósticos de El Niño y los boletines nacionales quedan dispersos en PDFs técnicos, agencias e idiomas, lo que dificulta distinguir qué está ocurriendo hoy de lo que todavía es pronóstico.",
+    appK: "Enfoque",
+    appP: "Armé un mapa público de 17 regiones donde se puede alternar entre amenaza física y quiénes corren más riesgo (nivel de amenaza × vulnerabilidad INFORM), junto al seguimiento de NOAA, explicaciones claras y noticias semanales.",
+    outK: "Qué se publicó",
+    outP: "Un tablero público en 3 idiomas que se actualiza cada semana con fuentes primarias de NOAA, la ONU y agencias nacionales, traduciendo señales oceánicas en un panorama regional claro.",
+    viewsH: "Vistas clave",
+    viewsHint: "Tocá cualquier vista para ampliarla",
+    views: [
+      ["risk", "Quiénes corren más riesgo", "Ordena las 17 regiones multiplicando el nivel de amenaza por la vulnerabilidad INFORM, para que sequías en zonas vulnerables pesen junto a inundaciones extremas.", "Vista de vulnerabilidad de El Niño Américas ordenando las regiones por amenaza por vulnerabilidad INFORM"],
+      ["explained", "Corte del Pacífico ecuatorial", "Un corte interactivo desde Indonesia hasta Sudamérica que explica en lenguaje simple cómo el agua cálida altera los vientos alisios y las corrientes en chorro.", "Sección Explicado con el diagrama de corte del Pacífico ecuatorial comparando un año normal y El Niño"],
+      ["history", "Historia y pronóstico NOAA", "Grafica el índice RONI 2026–27 y el rango probable de NOAA frente a eventos históricos (1982–83, 1997–98, 2015–16) con impactos económicos documentados.", "Gráfico histórico que compara la curva RONI 2026–27 con 1982–83, 1997–98 y 2015–16"],
+    ],
+    hoodH: "Por dentro",
+    specs: [
+      ["Cobertura", "17 regiones entre Norteamérica, Centroamérica, el Caribe y Sudamérica"],
+      ["Frecuencia", "Actualización semanal durante el evento 2026–27"],
+      ["Fuentes primarias", "NOAA (índice RONI y pronósticos), ONU (FAO, WFP, índice INFORM) y agencias meteorológicas y de emergencia nacionales"],
+      ["Vistas", "Mapa de amenazas, ranking de riesgo, noticias de la semana, corte del Pacífico en lenguaje simple, historia y datos"],
+      ["Idiomas", "3 idiomas"],
+      ["Sitio en vivo", '<a href="https://octavio-iz.github.io/El-nino-americas-/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px">octavio-iz.github.io/El-nino-americas-/</a>'],
+    ],
+  },
+};
+
+const $ = (id) => document.getElementById(id);
+let lang = "en";
+
+function firstLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "en" || q === "es") return q;
+  try { const s = localStorage.getItem("lang"); if (s === "en" || s === "es") return s; } catch {}
+  return (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
+}
+
+function show(l) {
+  lang = l;
+  const t = T[l];
+  document.documentElement.lang = l;
+  document.title = t.title + " · Octavio Izaurralde";
+  document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t[e.dataset.t]; });
+  document.querySelectorAll("[data-alt]").forEach((e) => { e.alt = t[e.dataset.alt]; });
+  $("tags").innerHTML = t.tags.map((x) => `<span>${x}</span>`).join("");
+  $("views").innerHTML = t.views.map(([pic, name, desc, alt], i) => `
+    <button type="button" class="view" data-i="${i}">
+      <img src="./${pic}-1200.webp" srcset="./${pic}-640.webp 640w, ./${pic}-1200.webp 1200w" sizes="(max-width: 840px) 92vw, 360px" width="1200" height="750" loading="lazy" decoding="async" alt="${alt}">
+      <div class="body"><b>${name}</b><span>${desc}</span></div>
+    </button>`).join("");
+  $("specs").innerHTML = t.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  $("cta").setAttribute("aria-label", t.cta + " " + t.newTab);
+  $("lang").setAttribute("aria-label", t.group);
+  $("back").href = "../?lang=" + l + "#works";
+  document.querySelectorAll("#lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+}
+
+$("views").addEventListener("click", (e) => {
+  const btn = e.target.closest(".view");
+  if (!btn) return;
+  const [pic, name, desc, alt] = T[lang].views[+btn.dataset.i];
+  $("lb-title").textContent = name;
+  $("lb-img").src = `./${pic}-1200.webp`;
+  $("lb-img").alt = alt;
+  $("lb-cap").textContent = desc;
+  $("lb").showModal();
+});
+$("lb-close").addEventListener("click", () => $("lb").close());
+$("lb").addEventListener("click", (e) => { if (e.target === $("lb")) $("lb").close(); });
+
+$("lang").addEventListener("click", (e) => {
+  const l = e.target.dataset.lang;
+  if (!l) return;
+  try { localStorage.setItem("lang", l); } catch {}
+  history.replaceState(null, "", "?lang=" + l);
+  show(l);
+});
+
+show(firstLang());
+</script>
+</body>
+</html>

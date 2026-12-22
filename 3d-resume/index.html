@@ -14,71 +14,75 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f7cfc2">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/webp" href="../thumbs/resume.webp">
-<link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(dm-sans.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(../fonts/dm-sans.woff2) format("woff2")}
 /* colors are swatches from the scene's own palette (src/scene/palette.ts) */
-:root{color-scheme:light;--blush:#f7cfc2;--indigo:#282c4e;--aqua:#32c4b4;--ink:#1e1a33;--dim:#57536b;--line:#e4dfe6}
+:root{color-scheme:light;--accent:#282c4e;--accent-hover:#3a3f6e;--tint:#f7cfc2;--ink:#1e1a33;--dim:#545068;--surface:#f8f7fa;--line:#e4dfe8}
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
-.top{background:var(--blush)}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(14px + env(safe-area-inset-top)) max(20px,4vw) 14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(14px + env(safe-area-inset-top)) max(20px,4vw) 14px;border-bottom:1px solid var(--line)}
 a{color:inherit}
 header a{text-decoration:none;font-weight:500;display:inline-flex;align-items:center;min-height:44px}
 header a:hover{text-decoration:underline;text-underline-offset:4px}
 .lang{display:flex}
-.lang button{font:inherit;font-size:15px;min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);cursor:pointer}
-.lang button[aria-pressed="true"]{font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
-.wrap{width:100%;max-width:1240px;margin:0 auto;padding-inline:max(20px,4vw)}
-.intro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:end;gap:clamp(24px,6vw,96px);padding-block:clamp(24px,4vw,56px) clamp(32px,4vw,56px)}
-h1{margin:0;font-size:clamp(44px,8vw,104px);line-height:.98;font-weight:700;letter-spacing:-.035em;text-wrap:balance}
-h2{margin:0 0 20px;font-size:clamp(24px,2.6vw,32px);line-height:1.15;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
-p{margin:0 0 12px;max-width:58ch}
-.intro p{font-size:clamp(18px,1.6vw,20px);line-height:1.45}
-.go{display:inline-flex;align-items:center;min-height:48px;margin-top:12px;padding:0 22px;border-radius:6px;background:var(--ink);color:#fff;font-weight:500;text-decoration:none}
-.go:hover{background:#3a3459}
-img{display:block;width:100%;height:auto}
-.wide{object-fit:cover;max-height:78vh}
-.sec{padding-block:clamp(56px,7vw,96px)}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,6vw,96px)}
-dl{margin:0;border-top:1px solid var(--line)}
-dl div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
-dt{font-weight:600}
-dd{margin:0}
-.walk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,3vw,40px) clamp(16px,2vw,28px)}
+.lang button{font:inherit;font-size:15px;min-width:44px;min-height:44px;border:0;background:none;color:var(--dim);cursor:pointer}
+.lang button[aria-pressed="true"]{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+main{width:100%;max-width:1160px;margin:0 auto;padding:clamp(28px,5vw,56px) max(20px,4vw) clamp(56px,7vw,96px)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,64px);align-items:center}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tags span{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--tint);color:var(--ink)}
+h1{margin:0 0 14px;font-size:clamp(34px,4.8vw,54px);line-height:1.04;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+h2{margin:0 0 18px;font-size:clamp(21px,2.2vw,26px);line-height:1.2;font-weight:600;letter-spacing:-.015em}
+p{margin:0 0 14px;max-width:58ch}
+.lead{font-size:clamp(17px,1.5vw,19px);line-height:1.5;color:var(--dim);margin-bottom:24px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;text-decoration:none}
+.cta:hover{background:var(--accent-hover)}
+.frame{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:0 8px 28px rgba(30,26,51,.09)}
+.frame img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.triad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:clamp(40px,6vw,64px)}
+.card{padding:22px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.card p{margin:0;font-size:15px;line-height:1.55;color:#332f48}
+.sec{margin-top:clamp(44px,6vw,72px)}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
+.sec-head h2{margin:0}
+.hint{font-size:13px;color:var(--dim)}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.view{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}
+.view:hover{border-color:var(--accent);box-shadow:0 6px 20px rgba(30,26,51,.08)}
+.view img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:var(--surface)}
+.view .body{padding:14px 16px 16px}
+.view b{display:block;font-size:15px;font-weight:600;margin-bottom:4px}
+.view span{display:block;font-size:14px;line-height:1.45;color:var(--dim)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:16px}
 figure{margin:0}
-figure img{border-radius:6px;background:var(--line)}
-figcaption{margin:12px 0 0;font-size:15px;line-height:1.45;color:var(--dim)}
-figcaption b{display:block;color:var(--ink);font-weight:600}
-.dark{background:var(--indigo);color:#fff;--line:#4a4f7a;--dim:#c9cbe2}
-.dark a:focus-visible,.dark button:focus-visible{outline-color:#fff}
-.look{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
-.look figure img{aspect-ratio:4/3}
-.steps{display:grid;gap:4px;margin-top:20px}
-.steps button{font:inherit;text-align:left;color:inherit;background:none;border:0;border-radius:6px;padding:14px 16px;cursor:pointer}
-.steps button:hover{background:#343960}
-.steps button[aria-pressed="true"]{background:#fff;color:var(--ink)}
-.steps b{display:block;font-weight:600}
-.steps span{display:block;font-size:15px;line-height:1.45}
-.ink{display:flex;margin-top:clamp(32px,4vw,56px);border-radius:6px;overflow:hidden;height:56px;border:1px solid #6b70a0}
+.pair img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+figcaption{margin-top:8px;font-size:14px;color:var(--dim)}
+.ink{display:flex;margin-top:20px;border-radius:8px;overflow:hidden;height:28px;border:1px solid var(--line)}
 .ink i{flex:1}
-.cap{margin-top:12px;font-size:15px;color:var(--dim)}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,28px);margin-top:28px}
-.pair img{aspect-ratio:3/2;object-fit:cover}
-@media(max-width:760px){
-  .intro,.split,.look{grid-template-columns:minmax(0,1fr)}
-  .intro{gap:20px;padding-top:12px}
-  .wide{aspect-ratio:4/3;max-height:none;object-position:66% 50%}
+.hood{padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--line)}
+dl{margin:0;border-top:1px solid var(--line)}
+dl div{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:600;font-size:15px}
+dd{margin:0;font-size:15px;color:var(--dim);line-height:1.5}
+dialog{max-width:min(1040px,94vw);padding:0;border:1px solid rgba(255,255,255,.15);border-radius:12px;background:#161526;color:#fff}
+dialog::backdrop{background:rgba(12,10,22,.82)}
+.lb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.12);font-size:14px}
+.lb-top button{font:inherit;min-height:36px;padding:0 12px;border:0;border-radius:6px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+.lb-top button:hover{background:rgba(255,255,255,.22)}
+dialog img{display:block;width:100%;max-height:74vh;object-fit:contain;background:#000}
+.lb-cap{margin:0;padding:12px 16px;font-size:14px;color:rgba(255,255,255,.8);max-width:none}
+@media(max-width:840px){
+  .hero,.triad,.views,.pair{grid-template-columns:minmax(0,1fr)}
   dl div{grid-template-columns:minmax(0,1fr);gap:2px}
 }
-@media(max-width:560px){.walk,.pair{grid-template-columns:minmax(0,1fr)}.ink{height:40px}}
 </style>
 </head>
 <body>
-<div class="top">
 <header>
   <a id="back" href="../#works"><span aria-hidden="true">←&nbsp;</span><span data-t="back">Projects</span></a>
   <div class="lang" role="group" aria-label="Language" id="lang">
@@ -86,254 +90,204 @@ figcaption b{display:block;color:var(--ink);font-weight:600}
     <button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
   </div>
 </header>
-<div class="wrap intro">
-  <h1 data-t="h1">This 3D résumé</h1>
-  <div>
-    <p data-t="lead">A scroll-driven résumé set in a solarpunk kiosco house. You walk around the house, and each part of it holds a part of the résumé.</p>
-    <a class="go" id="go" href="../"><span data-t="go">Walk through it</span></a>
-  </div>
-</div>
-</div>
 <main>
-<img class="wide" src="./opening-2000.webp" srcset="./opening-900.webp 900w, ./opening-2000.webp 2000w" sizes="(max-width: 760px) 134vw, 100vw" width="2000" height="1125" fetchpriority="high" data-alt="openingAlt" alt="">
-
-<section class="wrap sec split">
-  <div>
-    <h2 data-t="ideaH"></h2>
-    <p data-t="idea1"></p>
-    <p data-t="idea2"></p>
-  </div>
-  <div>
-    <p data-t="sysP"></p>
-    <dl id="systems"></dl>
-  </div>
-</section>
-
-<section class="wrap" style="padding-bottom:clamp(56px,7vw,96px)">
-  <h2 data-t="walkH"></h2>
-  <p data-t="walkP" style="margin-bottom:28px"></p>
-  <div class="walk" id="walk"></div>
-</section>
-
-<div class="dark">
-<section class="wrap sec">
-  <div class="look">
-    <figure><img id="layer" src="./look-3-1400.webp" srcset="./look-3-700.webp 700w, ./look-3-1400.webp 1400w" sizes="(max-width: 760px) 92vw, 720px" width="1400" height="1050" loading="lazy" alt=""></figure>
+  <section class="hero">
     <div>
-      <h2 data-t="lookH"></h2>
-      <p data-t="lookP"></p>
-      <div class="steps" id="steps" role="group"></div>
+      <div class="tags" id="tags"></div>
+      <h1 data-t="title">This 3D résumé</h1>
+      <p class="lead" data-t="lead"></p>
+      <a class="cta" id="go" href="../"><span data-t="cta"></span></a>
     </div>
-  </div>
-  <div class="ink" id="ink" aria-hidden="true"></div>
-  <p class="cap" data-t="inkP"></p>
-</section>
-</div>
+    <div class="frame">
+      <img src="./opening-2000.webp" srcset="./opening-900.webp 900w, ./opening-2000.webp 2000w" sizes="(max-width: 840px) 92vw, 620px" width="2000" height="1125" fetchpriority="high" data-alt="heroAlt" alt="">
+    </div>
+  </section>
 
-<section class="wrap sec split">
-  <div>
-    <h2 data-t="buildH"></h2>
-    <p data-t="build1"></p>
-    <p data-t="build2"></p>
-  </div>
-  <dl id="build"></dl>
-</section>
+  <section class="triad" aria-label="Project summary">
+    <div class="card">
+      <p class="kicker" data-t="probK"></p>
+      <p data-t="probP"></p>
+    </div>
+    <div class="card">
+      <p class="kicker" data-t="appK"></p>
+      <p data-t="appP"></p>
+    </div>
+    <div class="card">
+      <p class="kicker" data-t="outK"></p>
+      <p data-t="outP"></p>
+    </div>
+  </section>
 
-<img class="wide" src="./street-2000.webp" srcset="./street-900.webp 900w, ./street-2000.webp 2000w" sizes="(max-width: 760px) 160vw, 100vw" width="2000" height="938" loading="lazy" decoding="async" data-alt="streetAlt" alt="" style="object-position:50% 40%">
+  <section class="sec">
+    <div class="sec-head">
+      <h2 data-t="viewsH"></h2>
+      <span class="hint" data-t="viewsHint"></span>
+    </div>
+    <div class="views" id="views"></div>
+  </section>
 
-<section class="wrap sec">
-  <h2 data-t="nowH"></h2>
-  <p data-t="nowP"></p>
-  <div class="pair">
-    <figure><img src="./first.webp" width="690" height="460" loading="lazy" decoding="async" data-alt="firstAlt" alt=""><figcaption data-t="firstC"></figcaption></figure>
-    <figure><img src="./now-1200.webp" srcset="./now-600.webp 600w, ./now-1200.webp 1200w" sizes="(max-width: 560px) 92vw, 600px" width="1200" height="800" loading="lazy" decoding="async" data-alt="nowAlt" alt=""><figcaption data-t="nowC"></figcaption></figure>
-  </div>
-</section>
+  <section class="sec">
+    <h2 data-t="nowH"></h2>
+    <p style="color:var(--dim)" data-t="nowP"></p>
+    <div class="pair">
+      <figure>
+        <img src="./first.webp" width="690" height="460" loading="lazy" decoding="async" data-alt="firstAlt" alt="">
+        <figcaption data-t="firstC"></figcaption>
+      </figure>
+      <figure>
+        <img src="./now-1200.webp" srcset="./now-600.webp 600w, ./now-1200.webp 1200w" sizes="(max-width: 840px) 92vw, 560px" width="1200" height="800" loading="lazy" decoding="async" data-alt="nowAlt" alt="">
+        <figcaption data-t="nowC"></figcaption>
+      </figure>
+    </div>
+    <div class="ink" id="ink" aria-hidden="true"></div>
+    <p style="font-size:14px;color:var(--dim);margin-top:8px" data-t="inkP"></p>
+  </section>
 
-<section class="wrap" style="padding-bottom:clamp(56px,7vw,96px)">
-  <div class="split">
-    <h2 data-t="credH"></h2>
-    <dl id="credits"></dl>
-  </div>
-</section>
+  <section class="sec hood">
+    <h2 data-t="hoodH"></h2>
+    <dl id="specs"></dl>
+  </section>
 </main>
+
+<dialog id="lb">
+  <div class="lb-top">
+    <b id="lb-title"></b>
+    <button type="button" id="lb-close" data-t="close">Close</button>
+  </div>
+  <img id="lb-img" src="" alt="">
+  <p class="lb-cap" id="lb-cap"></p>
+</dialog>
+
 <script>
-// Technical facts were checked against src/ on Dec 22, 2026. If the scene, the
-// stops or the stack change, check the lines here too. The pictures are
-// captures of the live scene with the page text hidden; "first" is from the
-// first day's preview.
+// Technical facts checked against src/ (Dec 22, 2026).
+const INK = ["#fff4e6","#cfdbe8","#f7cfc2","#e6d2ae","#ffd066","#f48262","#f25e94","#b086e8","#5eaee6","#32c4b4","#44cc8c","#2c7e54","#8ea660","#a67a54","#586480","#282c4e"];
 const T = {
   en: {
-    back: "Projects", group: "Language",
-    h1: "This 3D résumé",
+    back: "Projects", group: "Language", close: "Close",
+    title: "This 3D résumé",
+    tags: ["React", "Three.js", "TypeScript"],
     lead: "A scroll-driven résumé set in a solarpunk kiosco house. You walk around the house, and each part of it holds a part of the résumé.",
-    go: "Walk through it",
-    openingAlt: "The scene from the street: a pink corner house with a Kiosco counter, solar panels on the roof, palms, a vegetable garden and bikes, on sand beside a swamp",
-    ideaH: "The idea",
-    idea1: "The setting is a house like the ones in Córdoba, Argentina, with a kiosco for a front: the small shop that sells to the street through a window. Here the shop is Kiosco, Octavio's own brand.",
-    idea2: "The house is old and its systems are new, a solarpunk retrofit. It stands on a sandy island in Miami colors that fades into an Everglades swamp.",
-    sysP: "Octavio's work is about making invisible systems visible. On this house, the systems that keep it running are all where you can see them:",
-    systems: [
-      ["Energy", "Solar panels on the roof and over the shop sign, a wind turbine, and a battery on the front wall that shows its charge"],
-      ["Water", "A solar water heater, a rain chain that runs down to a barrel, and a free refill station on the counter"],
-      ["Food", "A community garden with raised beds, and a mango tree over the bench"],
-      ["Waste", "Recycling bins and a compost box beside the door"],
-      ["Transport", "A bike rack, and a Citroën 2CV converted to electric"],
+    cta: "Walk through it",
+    heroAlt: "The scene from the street: a pink corner house with a Kiosco counter, solar panels on the roof, palms, a vegetable garden and bikes, on sand beside a swamp",
+    probK: "Problem",
+    probP: "A flat résumé hides the thread linking sustainability strategy, brand direction and creative technology — and rarely lets you see the systems a designer cares about.",
+    appK: "Approach",
+    appP: "Modeled an entire Córdoba-meets-Miami solarpunk kiosco house in code (React Three Fiber + custom shaders), putting energy, water, food, waste and transport in plain view across four camera stops.",
+    outK: "What shipped",
+    outP: "A bilingual EN/ES 3D portfolio with a locked 16-color illustrated shader look, static batching, a lighter 30 fps phone mode, browser-synthesized audio, keyboard navigation and reduced-motion support.",
+    viewsH: "Key views",
+    viewsHint: "Click any view to enlarge",
+    views: [
+      ["kiosco", "The kiosco", "Octavio's own brand at the counter, with real Kiosco tees clipped across the window, a mate set and a spinning turntable.", "The Kiosco counter, with a shopkeeper in white sunglasses, tees on a line, a mate and a turntable"],
+      ["roof", "Roof & visible systems", "Solar PV, wind turbine, solar water heater, rain catchment, compost and raised garden beds — every system keeping the house running is visible.", "The house from above: solar panels, a water tank and a wind turbine on the roof, a garden beside it, and the swamp around"],
+      ["look-3", "Flat color & ink look", "Custom shader ramp snaps sunlight into three flat tones, cools shade toward lavender, locks plain colors to 16 swatches and draws ink lines over depth and creases.", "Close-up of the kiosco showing flat cel shading, lavender shade, cross-hatching and crisp dark ink outlines"],
     ],
-    walkH: "One scroll, one stop",
-    walkP: "Each swipe moves the camera to the next part of the house. What you see there matches what the card says.",
-    walk: [
-      ["kiosco", "The kiosco", "The brand Octavio founded, with its real products hanging over the counter.", "The Kiosco counter, with a shopkeeper in white sunglasses, tees on a line, a mate and a turntable"],
-      ["door", "The front door", "Opens onto a studio, for education and tools.", "A small studio with a desk, a lamp, a screen and a full bookshelf with a framed polo photo"],
-      ["roof", "The roof and the garden", "Climate, data and design, looking down on the solar panels and the vegetable beds.", "The house from above: solar panels, a water tank and a wind turbine on the roof, a garden beside it, and the swamp around"],
-      ["mango", "The mango tree", "Other interests, with someone reading in the shade.", "A person in a wide hat reading on a green bench under a mango tree, with a tall bike beside them"],
-    ],
-    lookH: "The drawn look",
-    lookP: "It contains flat color, clean ink lines and lavender shadows. It is made live, in layers, on top of an ordinary 3D scene. Pick a layer to see it.",
-    steps: [
-      ["The model", "Shapes, materials and one midday sun.", "The kiosco counter as a plain 3D render with soft shading"],
-      ["The palette", "Colors snap to the closest of 16 set swatches.", "The same counter with its colors pulled into a pastel palette"],
-      ["The drawing", "Sunlight falls in three flat tones, shade turns lavender with pen hatching, and edges get an ink line.", "The same counter with flat light, lavender shadows, pen hatching and ink outlines"],
-    ],
-    inkP: "The 16 swatches. A few things keep their own colors, such as the leaves, the water, the mangoes and the Kiosco lettering.",
-    buildH: "How it is built",
-    build1: "Nearly everything in the scene is written in code, from the house and the garden to the murals, the 2CV and the alligators. There is no 3D editor file behind it.",
-    build2: "The exceptions are two avatars, which are 3D models posed in code, and a few pictures: Kiosco's products, sign and tee print, and a polo photo on the studio shelf.",
-    build: [
-      ["Stack", "React, TypeScript, Three.js through React Three Fiber, and Vite. It is a static site on GitHub Pages."],
-      ["Camera", "Six stops, each with its own position, lens and focus point. The camera eases between them as you scroll."],
-      ["Shading", "One shader patch gives every surface its grain, flat light and hatching. On computers, a second pass draws the ink lines from depth, surface angle and color."],
-      ["Speed", "Hundreds of small pieces are merged into a few large ones, so there is less to draw. Shaders are prepared before the scene is shown."],
-      ["Phones", "A lighter version of the same scene: at most 30 frames a second, simpler lighting, and ink outlines built into the shapes."],
-      ["Sound", "Off until you turn it on. A lo-fi beat, the sea and the 2CV's motor are all synthesized in the browser, with a different melody at each stop."],
-      ["Languages", "English and Spanish, including the signs inside the scene."],
-      ["Access", "It works with the keyboard, announces each stop to screen readers, and cuts between stops when a device asks for less motion."],
-    ],
-    streetAlt: "The house seen from across the street as a dark blue Citroën 2CV drives past",
     nowH: "From the first house to this one",
-    nowP: "The scene changed through many small rounds, each one checked at phone and computer sizes. The sun left the sky, the mural and sign were redrawn, and the smooth toy look became a drawn one.",
-    firstC: "First day, December 19, 2026", nowC: "December 22, 2026",
-    firstAlt: "An early version of the house: smooth shapes, a pink Kiosco sign, a sunrise mural and a low-detail tree",
-    nowAlt: "The current house: an aqua Kiosco sign, a new mural of a garden city, a shopkeeper at the counter and a fuller mango tree",
-    credH: "Credits",
-    credits: [
-      ["Concept and direction", "Octavio Izaurralde: concept, art direction and creative direction"],
-      ["Code", "Written with AI assistance, directed and reviewed by Octavio"],
+    nowP: "The scene changed across many small rounds, each reviewed at phone and desktop size. The smooth toy-like first build evolved into an illustrated house with a new mural, teal sign and fuller foliage.",
+    firstC: "First day, December 19, 2026",
+    nowC: "December 22, 2026",
+    firstAlt: "An early version of the house: smooth shapes, a pink Kiosco sign, a sunrise mural and a simple tree",
+    nowAlt: "The current house: a teal Kiosco sign, a garden-city mural, someone at the counter and a fuller mango tree",
+    inkP: "The 16 locked swatches every plain surface snaps to when StaticBatch merges the scene.",
+    hoodH: "Under the hood",
+    specs: [
+      ["Stack", "React 18, React Three Fiber, Three.js, TypeScript and Vite — no external 3D scene downloads; the house, garden, trees, swamp and passing 2CV are modeled in code"],
+      ["Visible systems", "Energy (solar PV, wind turbine, front-wall battery), Water (solar heater, rain chain & barrel, free refill station), Food (raised beds, mango tree), Waste (recycling bins, compost), Transport (bikes, electric 2CV)"],
+      ["Performance", "StaticBatch merges hundreds of plain meshes into per-cell batches; WarmUp compiles shaders before lifting the poster"],
+      ["Phones", "Lighter mode of the same scene: up to 30 fps on demand, sky light probe instead of reflection map, and inverted-hull ink outlines baked into meshes"],
+      ["Sound", "Off by default until switched on; lo-fi beat, ocean and 2CV motor are synthesized in the browser with Web Audio"],
+      ["Accessibility", "EN/ES including in-scene signs, keyboard navigation, screen-reader stop announcements and reduced-motion jumps"],
+      ["Credits", "Concept, art direction and creative direction by Octavio Izaurralde; code written with AI assistance under Octavio's direction and review"],
     ],
   },
   es: {
-    back: "Proyectos", group: "Idioma",
-    h1: "Este currículum 3D",
-    lead: "Un currículum que se recorre deslizando, en una casa-kiosco solarpunk. Caminás alrededor de la casa, y cada parte guarda una parte del currículum.",
-    go: "Recorrelo",
-    openingAlt: "La escena desde la calle: una casa rosa en esquina con el mostrador de Kiosco, paneles solares en el techo, palmeras, una huerta y bicicletas, sobre arena junto a un pantano",
-    ideaH: "La idea",
-    idea1: "El lugar es una casa como las de Córdoba, Argentina, con un kiosco al frente: el negocio chico que vende a la calle por una ventana. Acá el negocio es Kiosco, la marca de Octavio.",
-    idea2: "La casa es vieja y sus sistemas son nuevos, una renovación solarpunk. Está en una isla de arena con colores de Miami que se pierde en un pantano de los Everglades.",
-    sysP: "El trabajo de Octavio busca hacer visibles los sistemas invisibles. En esta casa, los sistemas que la hacen funcionar están todos a la vista:",
-    systems: [
-      ["Energía", "Paneles solares en el techo y sobre el cartel, una turbina eólica y una batería en el frente que muestra su carga"],
-      ["Agua", "Un termotanque solar, una cadena de lluvia que baja a un barril y agua gratis para recargar en el mostrador"],
-      ["Comida", "Una huerta comunitaria con canteros elevados y un árbol de mango sobre el banco"],
-      ["Residuos", "Tachos de reciclaje y una compostera al lado de la puerta"],
-      ["Transporte", "Un bicicletero y un Citroën 2CV convertido a eléctrico"],
+    back: "Proyectos", group: "Idioma", close: "Cerrar",
+    title: "Este currículum 3D",
+    tags: ["React", "Three.js", "TypeScript"],
+    lead: "Este sitio: un currículum 3D en una casa-kiosco solarpunk. Recorrés la casa y cada parte guarda una parte de la historia.",
+    cta: "Recorrer el sitio",
+    heroAlt: "La escena desde la calle: una casa rosa en esquina con un mostrador de Kiosco, paneles solares en el techo, palmeras, huerta y bicicletas, sobre arena junto a un pantano",
+    probK: "Problema",
+    probP: "Un currículum plano oculta el hilo que une la estrategia en sustentabilidad, la dirección de marca y la tecnología creativa, y rara vez deja ver los sistemas en acción.",
+    appK: "Enfoque",
+    appP: "Modelé en código una casa-kiosco solarpunk entre Córdoba y Miami con React Three Fiber y shaders propios, dejando a la vista sus sistemas de energía, agua, comida, residuos y transporte en cuatro paradas.",
+    outK: "Qué se publicó",
+    outP: "Un portfolio 3D bilingüe EN/ES con paleta fija de 16 colores y líneas de tinta, agrupado estático, modo liviano a 30 fps en teléfonos, audio sintetizado en el navegador y accesibilidad por teclado.",
+    viewsH: "Vistas clave",
+    viewsHint: "Tocá cualquier vista para ampliarla",
+    views: [
+      ["kiosco", "El kiosco", "La marca que fundó Octavio en el mostrador, con camisetas reales colgadas en la ventana, mate, termo y tocadiscos.", "El mostrador de Kiosco, con quien atiende con lentes blancos, camisetas colgadas, mate y tocadiscos"],
+      ["roof", "Techo y sistemas visibles", "Paneles solares, turbina eólica, termotanque solar, recolección de lluvia, compost y huerta elevada: todos los sistemas que sostienen la casa están a la vista.", "La casa desde arriba: paneles solares, tanque de agua y turbina eólica en el techo, huerta al costado y pantano alrededor"],
+      ["look-3", "Color plano y líneas de tinta", "El shader lleva la luz a tres tonos planos, enfría la sombra a lavanda, fija los colores lisos en 16 tonos y dibuja tinta sobre bordes y pliegues.", "Primer plano del kiosco mostrando sombreado plano, sombras lavanda, achurado y contornos de tinta"],
     ],
-    walkH: "Un deslizamiento, una parada",
-    walkP: "Cada deslizamiento lleva la cámara a la siguiente parte de la casa. Lo que ves ahí acompaña lo que dice la tarjeta.",
-    walk: [
-      ["kiosco", "El kiosco", "La marca que fundó Octavio, con sus productos reales colgados sobre el mostrador.", "El mostrador de Kiosco, con una persona que atiende con anteojos de sol blancos, camisetas colgadas, un mate y una bandeja de vinilos"],
-      ["door", "La puerta", "Se abre a un estudio, para la educación y las herramientas.", "Un estudio chico con escritorio, lámpara, pantalla y una biblioteca llena con una foto de polo enmarcada"],
-      ["roof", "El techo y la huerta", "Clima, datos y diseño, con los paneles solares y los canteros vistos desde arriba.", "La casa desde arriba: paneles solares, un tanque de agua y una turbina en el techo, una huerta al lado y el pantano alrededor"],
-      ["mango", "El mango", "Otros intereses, con alguien que lee a la sombra.", "Una persona con sombrero ancho lee en un banco verde bajo un mango, con una bicicleta alta al lado"],
-    ],
-    lookH: "El aspecto dibujado",
-    lookP: "Contiene color plano, líneas de tinta limpias y sombras lavanda. Se hace en vivo, por capas, sobre una escena 3D común. Elegí una capa para verla.",
-    steps: [
-      ["El modelo", "Formas, materiales y un solo sol de mediodía.", "El mostrador del kiosco como un render 3D simple, con sombreado suave"],
-      ["La paleta", "Los colores pasan al más cercano de 16 tonos fijos.", "El mismo mostrador con los colores llevados a una paleta pastel"],
-      ["El dibujo", "La luz del sol cae en tres tonos planos, la sombra se vuelve lavanda con trama de pluma y los bordes llevan línea de tinta.", "El mismo mostrador con luz plana, sombras lavanda, trama de pluma y contornos de tinta"],
-    ],
-    inkP: "Los 16 tonos. Algunas cosas conservan su propio color, como las hojas, el agua, los mangos y las letras de Kiosco.",
-    buildH: "Cómo está hecho",
-    build1: "Casi todo en la escena está escrito en código, de la casa y la huerta a los murales, el 2CV y los caimanes. No hay un archivo de un editor 3D detrás.",
-    build2: "Las excepciones son dos avatares, que son modelos 3D con la pose hecha en código, y algunas imágenes: los productos, el cartel y la estampa de Kiosco, y una foto de polo en la biblioteca del estudio.",
-    build: [
-      ["Tecnología", "React, TypeScript, Three.js con React Three Fiber, y Vite. Es un sitio estático en GitHub Pages."],
-      ["Cámara", "Seis paradas, cada una con su posición, su lente y su punto de foco. La cámara pasa suavemente de una a otra mientras deslizás."],
-      ["Sombreado", "Un mismo ajuste de shader le da a cada superficie su grano, su luz plana y su trama. En computadoras, una segunda pasada dibuja las líneas de tinta a partir de la profundidad, el ángulo y el color."],
-      ["Velocidad", "Cientos de piezas chicas se unen en unas pocas grandes, así hay menos que dibujar. Los shaders se preparan antes de mostrar la escena."],
-      ["Teléfonos", "Una versión más liviana de la misma escena: hasta 30 cuadros por segundo, luz más simple y contornos de tinta incluidos en las formas."],
-      ["Sonido", "Apagado hasta que lo prendés. Un ritmo lo-fi, el mar y el motor del 2CV se sintetizan en el navegador, con una melodía distinta en cada parada."],
-      ["Idiomas", "Inglés y español, también en los carteles de la escena."],
-      ["Accesibilidad", "Funciona con el teclado, anuncia cada parada a los lectores de pantalla y pasa de una parada a otra sin animación si el dispositivo pide menos movimiento."],
-    ],
-    streetAlt: "La casa vista desde enfrente mientras pasa un Citroën 2CV azul oscuro",
     nowH: "De la primera casa a esta",
-    nowP: "La escena cambió en muchas rondas chicas, cada una revisada en tamaño de teléfono y de computadora. El sol salió del cielo, el mural y el cartel se dibujaron de nuevo, y el aspecto liso de juguete pasó a ser un dibujo.",
-    firstC: "Primer día, 19 de diciembre de 2026", nowC: "22 de diciembre de 2026",
+    nowP: "La escena cambió en muchas rondas chicas, cada una revisada en tamaño de teléfono y de computadora. El aspecto liso del primer día evolucionó hacia un dibujo con mural nuevo, cartel turquesa y follaje más lleno.",
+    firstC: "Primer día, 19 de diciembre de 2026",
+    nowC: "22 de diciembre de 2026",
     firstAlt: "Una versión temprana de la casa: formas lisas, un cartel de Kiosco rosa, un mural con un amanecer y un árbol simple",
     nowAlt: "La casa actual: un cartel de Kiosco turquesa, un mural nuevo de una ciudad jardín, alguien en el mostrador y un mango más frondoso",
-    credH: "Créditos",
-    credits: [
-      ["Concepto y dirección", "Octavio Izaurralde: concepto, dirección de arte y dirección creativa"],
-      ["Código", "Escrito con asistencia de IA, con dirección y revisión de Octavio"],
+    inkP: "Los 16 colores fijos a los que se ajustan las superficies lisas al unir la escena en StaticBatch.",
+    hoodH: "Por dentro",
+    specs: [
+      ["Stack", "React 18, React Three Fiber, Three.js, TypeScript y Vite — sin descargas de escenas 3D externas; la casa, huerta, árboles, pantano y el 2CV se modelan en código"],
+      ["Sistemas visibles", "Energía (paneles, eólica, batería), Agua (termotanque solar, lluvia a barril, recarga gratis), Comida (huerta, mango), Residuos (reciclaje, compost), Transporte (bicis, 2CV eléctrico)"],
+      ["Rendimiento", "StaticBatch agrupa cientos de piezas en pocos bloques por zona; WarmUp compila shaders antes de mostrar la escena"],
+      ["Teléfonos", "Versión liviana de la misma escena: hasta 30 fps bajo demanda, sonda de luz simplificada y contornos de tinta integrados"],
+      ["Sonido", "Apagado hasta que lo prendés; ritmo lo-fi, mar y motor del 2CV sintetizados en el navegador con Web Audio"],
+      ["Accesibilidad", "EN/ES incluso en los carteles de la escena, navegación por teclado, anuncios para lectores de pantalla y modo sin movimiento"],
+      ["Créditos", "Concepto, dirección de arte y dirección creativa por Octavio Izaurralde; código escrito con asistencia de IA bajo dirección y revisión de Octavio"],
     ],
   },
 };
-// same values as the swatches in src/scene/palette.ts
-const INK = ["#fff4e6","#cfdbe8","#f7cfc2","#e6d2ae","#ffd066","#f48262","#f25e94","#b086e8","#5eaee6","#32c4b4","#44cc8c","#2c7e54","#8ea660","#a67a54","#586480","#282c4e"];
+
 const $ = (id) => document.getElementById(id);
 $("ink").innerHTML = INK.map((c) => `<i style="background:${c}"></i>`).join("");
-const rows = (list) => list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
-$("walk").innerHTML = T.en.walk.map(([pic]) => `<figure><img src="./${pic}-1200.webp" srcset="./${pic}-640.webp 640w, ./${pic}-1200.webp 1200w" sizes="(max-width: 560px) 92vw, 600px" width="1200" height="750" loading="lazy" decoding="async"><figcaption><b></b><span></span></figcaption></figure>`).join("");
-$("steps").innerHTML = T.en.steps.map((_, i) => `<button type="button" data-i="${i}"><b></b><span></span></button>`).join("");
-let lang = "en", layer = 2;
-function showLayer(i) {
-  layer = i;
-  const im = $("layer");
-  im.srcset = `./look-${i + 1}-700.webp 700w, ./look-${i + 1}-1400.webp 1400w`;
-  im.src = `./look-${i + 1}-1400.webp`;
-  im.alt = T[lang].steps[i][2];
-  [...$("steps").children].forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
-}
-$("steps").addEventListener("click", (e) => {
-  const b = e.target.closest("button");
-  if (b) showLayer(+b.dataset.i);
-});
-// same order as the résumé: ?lang= in the link, the last pick, the browser
+let lang = "en";
+
 function firstLang() {
   const q = new URLSearchParams(location.search).get("lang");
   if (q === "en" || q === "es") return q;
   try { const s = localStorage.getItem("lang"); if (s === "en" || s === "es") return s; } catch {}
   return (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
 }
+
 function show(l) {
-  const t = T[l];
   lang = l;
+  const t = T[l];
   document.documentElement.lang = l;
-  document.title = t.h1 + " · Octavio Izaurralde";
+  document.title = t.title + " · Octavio Izaurralde";
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t[e.dataset.t]; });
   document.querySelectorAll("[data-alt]").forEach((e) => { e.alt = t[e.dataset.alt]; });
-  $("systems").innerHTML = rows(t.systems);
-  $("build").innerHTML = rows(t.build);
-  $("credits").innerHTML = rows(t.credits);
-  [...$("walk").children].forEach((f, i) => {
-    const [, name, line, alt] = t.walk[i];
-    f.querySelector("img").alt = alt;
-    f.querySelector("b").textContent = name;
-    f.querySelector("span").textContent = line;
-  });
-  [...$("steps").children].forEach((b, i) => {
-    b.querySelector("b").textContent = t.steps[i][0];
-    b.querySelector("span").textContent = t.steps[i][1];
-  });
-  $("steps").setAttribute("aria-label", t.lookH);
-  showLayer(layer);
+  $("tags").innerHTML = t.tags.map((x) => `<span>${x}</span>`).join("");
+  $("views").innerHTML = t.views.map(([pic, name, desc, alt], i) => {
+    const hi = pic === "look-3" ? "./look-3-1400.webp" : `./${pic}-1200.webp`;
+    const lo = pic === "look-3" ? "./look-3-700.webp 700w, ./look-3-1400.webp 1400w" : `./${pic}-640.webp 640w, ./${pic}-1200.webp 1200w`;
+    return `
+      <button type="button" class="view" data-i="${i}" data-hi="${hi}">
+        <img src="${hi}" srcset="${lo}" sizes="(max-width: 840px) 92vw, 360px" width="1200" height="750" loading="lazy" decoding="async" alt="${alt}">
+        <div class="body"><b>${name}</b><span>${desc}</span></div>
+      </button>`;
+  }).join("");
+  $("specs").innerHTML = t.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   $("lang").setAttribute("aria-label", t.group);
   $("back").href = "../?lang=" + l + "#works";
   $("go").href = "../?lang=" + l;
   document.querySelectorAll("#lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
 }
+
+$("views").addEventListener("click", (e) => {
+  const btn = e.target.closest(".view");
+  if (!btn) return;
+  const [, name, desc, alt] = T[lang].views[+btn.dataset.i];
+  $("lb-title").textContent = name;
+  $("lb-img").src = btn.dataset.hi;
+  $("lb-img").alt = alt;
+  $("lb-cap").textContent = desc;
+  $("lb").showModal();
+});
+$("lb-close").addEventListener("click", () => $("lb").close());
+$("lb").addEventListener("click", (e) => { if (e.target === $("lb")) $("lb").close(); });
+
 $("lang").addEventListener("click", (e) => {
   const l = e.target.dataset.lang;
   if (!l) return;
@@ -341,6 +295,7 @@ $("lang").addEventListener("click", (e) => {
   history.replaceState(null, "", "?lang=" + l);
   show(l);
 });
+
 show(firstLang());
 </script>
 </body>
