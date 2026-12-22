@@ -31,10 +31,13 @@ export function CameraRig() {
     // picture up so the props sit above the cards at the bottom.
     const f = THREE.MathUtils.clamp((1 - size.width / size.height) / 0.54, 0, 1);
     const key = `${size.width}x${size.height}`;
-    if (framed.current !== key) {
+    const o = 0.3 * f;
+    // a change of pixel density resets the camera's aspect, which would squeeze
+    // the picture sideways, so the framing is put back then too
+    const reset = o > 0 && Math.abs((camera as THREE.PerspectiveCamera).aspect - size.width / (size.height * (1 + o))) > 1e-4;
+    if (framed.current !== key || reset) {
       framed.current = key;
       const cam = camera as THREE.PerspectiveCamera;
-      const o = 0.3 * f;
       if (o > 0) cam.setViewOffset(size.width, size.height * (1 + o), 0, size.height * o, size.width, size.height);
       else cam.clearViewOffset();
       cam.updateProjectionMatrix();

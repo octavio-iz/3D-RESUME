@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { scrollState } from "../scroll";
 import { carSound, honk } from "../audio";
 import { STOP_COUNT } from "./stops";
+import { LITE } from "../lite";
 import type { V3 } from "./palette";
 import { canvasTexture } from "./Primitives";
 import { StaticBatch } from "./StaticBatch";
@@ -68,6 +69,8 @@ const WHEELS: V3[] = [
   [REAR_AXLE, WHEEL_R, 0.63],
   [REAR_AXLE, WHEEL_R, -0.63],
 ];
+// Phones draw the shadows once and keep them, so there the car casts none (a
+// frozen one would stay on the road); the soft patch under it does the job.
 const LAMP: V3 = [1.56, 0.835, 0.52];
 
 function buildParts() {
@@ -170,9 +173,9 @@ export function CarBody({ wheels, hail }: { wheels?: React.MutableRefObject<THRE
       {/* the body moves as one piece: merge its static parts (wheels spin, so they stay out) */}
       <group position={[0, LIFT, 0]}>
       <StaticBatch>
-        {parts.body.map((g, i) => <mesh key={i} geometry={g} material={mats.body} castShadow />)}
+        {parts.body.map((g, i) => <mesh key={i} geometry={g} material={mats.body} castShadow={!LITE} />)}
         {parts.arches.map((g, i) => <mesh key={i} geometry={g} material={mats.lining} />)}
-        <mesh geometry={parts.cloth} material={mats.soft} castShadow />
+        <mesh geometry={parts.cloth} material={mats.soft} castShadow={!LITE} />
         {parts.glass.map((g, i) => <mesh key={i} geometry={g} material={mats.glass} />)}
         {parts.seals.map((g, i) => <mesh key={i} geometry={g} material={mats.seal} />)}
         {parts.chrome.map((g, i) => <mesh key={i} geometry={g} material={mats.chrome} />)}
@@ -245,7 +248,7 @@ export function CarBody({ wheels, hail }: { wheels?: React.MutableRefObject<THRE
               <mesh position={[-0.06, -0.1, 0]} material={mats.chrome}>
                 <cylinderGeometry args={[0.012, 0.016, 0.07, 10]} />
               </mesh>
-              <mesh geometry={parts.bucket} material={mats.accent} castShadow />
+              <mesh geometry={parts.bucket} material={mats.accent} castShadow={!LITE} />
               <mesh position={[0.006, 0, 0]} rotation={[0, Math.PI / 2, 0]} material={mats.chrome}>
                 <torusGeometry args={[0.092, 0.011, 8, 32]} />
               </mesh>
@@ -314,7 +317,7 @@ export function CarBody({ wheels, hail }: { wheels?: React.MutableRefObject<THRE
         return (
           <group key={i} position={p} ref={(g) => { if (g && wheels) wheels.current[i] = g; }}>
             <group rotation={[0, p[2] > 0 ? 0 : Math.PI, 0]}>
-              <mesh geometry={w.tyre} material={mats.tyre} castShadow />
+              <mesh geometry={w.tyre} material={mats.tyre} castShadow={!LITE} />
               <mesh geometry={w.metal} material={mats.rim} />
               <mesh geometry={w.paint} material={mats.body} />
               <mesh geometry={w.dark} material={mats.seal} />
@@ -334,13 +337,15 @@ export const carShadow = { live: false };
 // kiosco stands at x -2.6): his hand goes up as the nose reaches the kiosco,
 // waves past it and comes down once it's behind him. The other hand presses
 // the horn twice on the way.
-export const HORN_AT = [1.4, -0.6];
+export const HORN_AT = [1, 0];
 export function hailAt(x: number, out: Hail) {
   const ss = THREE.MathUtils.smoothstep;
-  out.up = ss(-x, -4.6, -2.4) * (1 - ss(-x, 4, 6));
-  out.look = ss(-x, -3.2, -1.2) * (1 - ss(-x, 2.2, 4.2)); // about a second
-  out.reach = ss(-x, -4, -2) * (1 - ss(-x, 1.8, 3.6));
-  out.press = Math.max(...HORN_AT.map((h) => ss(-x, -h - 0.5, -h) * (1 - ss(-x, -h + 0.7, -h + 1.2))));
+  // eases in from metre a to b along the drive, and out again from c to d
+  const during = (a: number, b: number, c: number, d: number) => ss(-x, a, b) * (1 - ss(-x, c, d));
+  out.up = during(-3.4, -1.8, 3.4, 5);
+  out.look = during(-1.6, -0.5, 0.9, 2.1); // about a second
+  out.reach = during(-2.8, -1.6, 0.8, 2);
+  out.press = Math.max(...HORN_AT.map((h) => during(-h - 0.3, -h, -h + 0.2, -h + 0.5)));
   return out;
 }
 
@@ -352,8 +357,8 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
   const hail = useRef<Hail>({ up: 0, look: 0, reach: 0, press: 0 });
   const honked = useRef(0);
 
-  const SPEED = 5.6; // m/s (~20 km/h), 75% of the first version
-  const SPAN = 32; // metres from one end of the drive to the other
+  const SPEED = 2.8; // m/s (~10 km/h), half the earlier 5.6 (Ocee, Dec 22)
+  const span = useRef(32); // metres from one end of the drive to the other
   useFrame((st, dt) => {
     const g = ref.current;
     if (!g) return;
@@ -363,6 +368,9 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
     // one pass, 1 s after arriving on the view; it only drives by again
     // after you leave the view and come back (held resets to 0)
     const cyc = held.current - 1; // starts 1 s after arriving (Ocee's ask)
+    // starts just out of sight, so a narrow screen doesn't wait for a slow car
+    if (cyc < 0) span.current = 13 * (st.camera as THREE.PerspectiveCamera).aspect + 10;
+    const SPAN = span.current;
     const driving = cyc >= 0 && cyc * SPEED < SPAN;
     g.visible = driving;
     carShadow.live = driving;
@@ -379,8 +387,7 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
     }
     // soft body roll on the famously bouncy suspension
     g.rotation.x = Math.sin(st.clock.elapsedTime * 3.1) * 0.006;
-    const spin = driving ? (SPEED * dt) / WHEEL_R : 0;
-    wheels.current.forEach((w) => w && (w.rotation.z -= spin));
+    if (driving) wheels.current.forEach((w) => w && (w.rotation.z = (-cyc * SPEED) / WHEEL_R));
     // electric motor sound: louder and higher as it passes, panned with it
     const cam = st.camera.position;
     const dx = g.position.x - cam.x;

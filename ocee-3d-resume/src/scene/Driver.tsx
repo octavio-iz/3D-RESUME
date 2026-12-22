@@ -41,7 +41,7 @@ function bucketHat() {
     hat.add(row);
   }
   hat.scale.z = 1.1; // heads are longer than they are wide
-  hat.traverse((o) => (o.castShadow = true));
+  hat.traverse((o) => (o.castShadow = !LITE));
   return hat;
 }
 

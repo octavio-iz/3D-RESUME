@@ -79,6 +79,7 @@ function copyFigure(file: THREE.Object3D): Figure {
   const worn: THREE.Object3D[] = [];
   scene.traverse((o) => o.name === WORN && worn.push(o));
   worn.forEach((o) => o.removeFromParent());
+  if (LITE) scene.traverse((o) => (o.castShadow = false)); // see Citroen2CV.tsx
   const f = { scene, rig: makeRig(scene) };
   driver.set(file, f);
   return f;
