@@ -10,12 +10,12 @@ export type Stop = { pos: [number, number, number]; look: [number, number, numbe
 
 export const STOPS: Stop[] = [
   { pos: [-12.5, 3.3, 12.5], look: [-4.0, 2.4, -0.4], mlook: [-1.6, 1.4, 0.6], fov: 50 }, // hero: three-quarter view of the mural wall
-  { pos: [-3.55, 1.85, 7.15], look: [-2.6, 1.6, FRONT], mlook: [-1.6, 1.82, FRONT], fov: 40 }, // kiosco: far enough back for the whole sign
+  { pos: [-3.6, 1.85, 7.5], look: [-2.6, 1.68, FRONT], mlook: [-1.6, 1.82, FRONT], fov: 40 }, // kiosco: far enough back for the whole sign
   { pos: [1.0, 1.45, 4.02], look: [1.125, 1.25, 1.3], mlook: [1.3, 1.32, 1.3], fov: 34 }, // door: it opens onto the studio
   // roof + garden in one view (trial): high and looking down, the garden near
   // the middle and the rooftop (solar, turbine) to its right, clear of the card
   { pos: [-11.6, 10.0, 11.2], look: [-6.6, 1.8, -1.0], mlook: [-3.6, 2.2, -1.0], fov: 50 },
-  { pos: [5.6, 2.0, 9.6], look: [3.4, 1.55, 3.8], mlook: [4.3, 1.5, 3.8], fov: 38 }, // mango tree + bench, from the right so the side wall shows
+  { pos: [5.7, 2.0, 9.95], look: [3.4, 1.43, 3.8], mlook: [4.3, 1.5, 3.8], fov: 38 }, // mango tree + bench, from the right so the side wall shows
   { pos: [0, 7.8, 21.5], look: [0, -2.0, 0], mlook: [0, -0.8, 0], fov: 44, focus: [-0.5, 1.6, FRONT] }, // works: house high on screen, cards below
 ];
 
