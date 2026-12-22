@@ -338,6 +338,7 @@ export const HORN_AT = [1.4, -0.6];
 export function hailAt(x: number, out: Hail) {
   const ss = THREE.MathUtils.smoothstep;
   out.up = ss(-x, -4.6, -2.4) * (1 - ss(-x, 4, 6));
+  out.look = ss(-x, -3.2, -1.2) * (1 - ss(-x, 2.2, 4.2)); // about a second
   out.reach = ss(-x, -4, -2) * (1 - ss(-x, 1.8, 3.6));
   out.press = Math.max(...HORN_AT.map((h) => ss(-x, -h - 0.5, -h) * (1 - ss(-x, -h + 0.7, -h + 1.2))));
   return out;
@@ -348,7 +349,7 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
   const wheels = useRef<THREE.Group[]>([]);
   const held = useRef(0);
   const prevX = useRef(-99);
-  const hail = useRef<Hail>({ up: 0, reach: 0, press: 0 });
+  const hail = useRef<Hail>({ up: 0, look: 0, reach: 0, press: 0 });
   const honked = useRef(0);
 
   const SPEED = 5.6; // m/s (~20 km/h), 75% of the first version

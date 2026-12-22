@@ -12,8 +12,9 @@ import { bend, dup, FINGERS, midJoint, modelPos, orient, resetRig, startPose, v 
 // sitting in the left front seat with the window down. Passing the kiosco, the
 // left hand goes up out of the window while the right one presses the horn.
 
-/** The hello, each 0 to 1: left hand raised, right hand over the horn, horn pressed. */
-export type Hail = { up: number; reach: number; press: number };
+/** The hello, each 0 to 1: left hand raised, glance at the kiosco,
+ *  right hand over the horn, horn pressed. */
+export type Hail = { up: number; look: number; reach: number; press: number };
 
 // In the car's own metres, facing +x, driver on the left (-z).
 const HIPS: V3 = [-0.02, 0.63, -0.32];
@@ -89,9 +90,9 @@ export function Driver({ hail }: { hail?: React.MutableRefObject<Hail> }) {
   useFrame((st) => {
     // nothing to do while the car is parked out of sight, or he hasn't moved
     for (let o: THREE.Object3D | null = root.current; o; o = o.parent) if (!o.visible) return;
-    const { up = 0, reach = 0, press = 0 } = hail?.current ?? {};
+    const { up = 0, look = 0, reach = 0, press = 0 } = hail?.current ?? {};
     const sway = up > 0 ? Math.sin(st.clock.elapsedTime * 9) * 0.32 * up : 0;
-    const now = `${up},${reach},${press},${sway}`;
+    const now = `${up},${look},${reach},${press},${sway}`;
     if (now === seen.current) return;
     seen.current = now;
 
@@ -101,11 +102,11 @@ export function Driver({ hail }: { hail?: React.MutableRefObject<Hail> }) {
     const car = (x: number, y: number, z: number) => v(at[2] - z, y - at[1], x - at[0]).divideScalar(SIZE);
     bend(rig, b.Spine, v(1, 0, 0), -0.1);
     bend(rig, b.Neck, v(1, 0, 0), 0.1);
-    // for the hello he leans toward his window to reach over the roof, and
-    // looks across the car at the kiosco, on the passenger side
+    // for the hello he leans toward his window to reach over the roof,
+    // with a brief, slight glance at the kiosco on the passenger side
     bend(rig, b.Spine1, v(0, 0, 1), -0.16 * up);
     bend(rig, b.LeftShoulder, v(0, 0, 1), 0.35 * up);
-    bend(rig, b.Head, v(0, 1, 0), -0.65 * up);
+    bend(rig, b.Head, v(0, 1, 0), -0.38 * look);
     for (const sd of [1, -1]) {
       const side = sd > 0 ? "Left" : "Right";
       // knees up, feet at the pedals (all below the window line)
