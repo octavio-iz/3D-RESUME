@@ -141,20 +141,22 @@ const en: Copy = {
   ],
   works: [
     {
+      // the page is public/el-nino-americas/index.html: keep its facts in step
       title: "El Niño Américas",
       description: "Public map of the 2026–27 El Niño's impacts in 17 regions, in 3 languages. Updated weekly with data from NOAA, the UN and national agencies.",
       detail: "Each region is coloured by hazard or by who is most at risk, and the event's strength is tracked against NOAA's forecast. Weekly news, plain-language explainers and the history and data sit alongside the map.",
       thumb: "./thumbs/el-nino.webp",
       tags: ["Climate", "Data viz", "3 languages"],
-      href: "https://octavio-iz.github.io/El-nino-americas-/",
+      href: "./el-nino-americas/?lang=en",
     },
     {
+      // the page is public/interstellar/index.html: keep its facts in step
       title: "Interstellar Object Tracker",
       description: "3D map of the three known interstellar objects, using NASA JPL orbit data. Shows where each one is today, and how many more the Rubin Observatory may find.",
       detail: "A watchlist gives each object's speed and distance from the Sun today, plus two candidate interstellar meteors. A timeline covers the three discoveries from 2017 to 2025, with data, news and sources views.",
       thumb: "./thumbs/interstellar.webp",
       tags: ["Astronomy", "3D map", "Three.js"],
-      href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
+      href: "./interstellar/?lang=en",
     },
     {
       // the page is public/kiosco/index.html: keep its words in step
@@ -289,7 +291,7 @@ const es: Copy = {
       detail: "Cada región se colorea por amenaza o por quiénes corren más riesgo, y la fuerza del evento se sigue frente al pronóstico de NOAA. Junto al mapa hay noticias semanales, explicaciones en lenguaje simple y la historia y los datos.",
       thumb: "./thumbs/el-nino.webp",
       tags: ["Clima", "Visualización de datos", "3 idiomas"],
-      href: "https://octavio-iz.github.io/El-nino-americas-/",
+      href: "./el-nino-americas/?lang=es",
     },
     {
       title: "Rastreador de objetos interestelares",
@@ -297,7 +299,7 @@ const es: Copy = {
       detail: "Una lista da la velocidad y la distancia al Sol de cada objeto hoy, más dos meteoros interestelares candidatos. Una línea de tiempo recorre los tres descubrimientos de 2017 a 2025, con vistas de datos, noticias y fuentes.",
       thumb: "./thumbs/interstellar.webp",
       tags: ["Astronomía", "Mapa 3D", "Three.js"],
-      href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
+      href: "./interstellar/?lang=es",
     },
     {
       title: "Kiosco",
