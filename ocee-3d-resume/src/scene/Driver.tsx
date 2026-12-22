@@ -61,6 +61,22 @@ export function Driver({ hail }: { hail?: React.MutableRefObject<Hail> }) {
     scene.updateMatrixWorld(true);
     b.Head.attach(hat);
     if (LITE) addInkHulls(hat);
+    // the avatar file stops at the tee (the counter hides the rest), so he
+    // gets dark trousers: from the street you can look down onto his lap
+    const denim = new THREE.MeshStandardMaterial({ color: "#2b3350", roughness: 0.95, userData: { surface: "fabric" } });
+    for (const side of ["Left", "Right"])
+      for (const [from, to, r0, r1] of [["UpLeg", "Leg", 0.105, 0.082], ["Leg", "Foot", 0.082, 0.07]] as const) {
+        const p = rig.restPos.get(b[side + from])!, q = rig.restPos.get(b[side + to])!;
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, p.distanceTo(q), 16), denim);
+        const knee = new THREE.Mesh(new THREE.SphereGeometry(r1, 16, 10), denim);
+        leg.position.copy(p).lerp(q, 0.5);
+        leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().sub(q).normalize());
+        knee.position.copy(q);
+        scene.add(leg, knee);
+        scene.updateMatrixWorld(true);
+        b[side + from].attach(leg);
+        b[side + from].attach(knee);
+      }
   }, [rig, b, scene]);
   // the avatar faces +z, so he's turned a quarter to face +x
   const at = useMemo<V3>(() => {
@@ -106,12 +122,12 @@ export function Driver({ hail }: { hail?: React.MutableRefObject<Hail> }) {
       let curl: number;
       if (sd > 0) {
         // left arm resting on the window's edge, elbow out over the door and
-        // the hand hanging down outside; for the hello the elbow stays put and
+        // the hand hanging out loosely, wrist nearly straight; for the hello the elbow stays put and
         // the forearm comes up, open palm turned out to the street and waving
         const turn = 0.8;
         const palm = v(Math.sin(turn), 0, Math.cos(turn));
-        T.copy(car(0.33, 1.085, -0.735)).lerp(car(0.27, 1.275, -0.79), up);
-        F.set(0.3, -0.75, 0.6).lerp(v(0.12, 1, 0.05), up).normalize().applyAxisAngle(palm, sway);
+        T.copy(car(0.31, 1.085, -0.765)).lerp(car(0.27, 1.275, -0.79), up);
+        F.set(0.42, -0.32, 0.85).lerp(v(0.12, 1, 0.05), up).normalize().applyAxisAngle(palm, sway);
         thumb.lerp(v(-Math.cos(turn), 0, Math.sin(turn)), up).applyAxisAngle(palm, sway);
         pole.set(1, -0.15, -0.6).lerp(v(0.3, -1, 0.1), up);
         curl = 0.28 - 0.21 * up;
