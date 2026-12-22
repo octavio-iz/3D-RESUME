@@ -11,7 +11,7 @@
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "DM Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--ink);
   -webkit-text-size-adjust: 100%;
 }
@@ -367,7 +367,7 @@ footer a { color: var(--ink); font-weight: 700; }
   transform: translate(6px, -50%);
   padding: 0.25rem 0.6rem; border-radius: 999px;
   background: rgba(255, 255, 255, 0.9); color: var(--ink);
-  font: 600 0.78rem/1.2 system-ui, sans-serif; white-space: nowrap;
+  font: 600 0.78rem/1.2 "DM Sans Variable", system-ui, sans-serif; white-space: nowrap;
   box-shadow: 0 4px 14px rgba(20, 30, 60, 0.15);
   opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s;
 }
@@ -492,7 +492,7 @@ footer a { color: var(--ink); font-weight: 700; }
   --material: rgba(255, 255, 255, 0.72);
   --hairline: rgba(255, 255, 255, 0.7);
   --lift: 0 1px 1px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.1);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+  font-family: "DM Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
   color: var(--label);
   -webkit-font-smoothing: antialiased;
 }
@@ -557,7 +557,7 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
 .stop-nav button::before { background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
 .stop-nav button[aria-current="step"]::before { background: var(--tint); box-shadow: 0 0 0 2px #fff; }
 .stop-nav button::after {
-  font: 600 0.8125rem/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  font: 600 0.8125rem/1.2 "DM Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
   background: var(--material); color: var(--label); box-shadow: var(--lift);
   backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
 }
@@ -636,7 +636,7 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
   box-shadow: var(--lift);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+  font-family: "DM Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--tint);
@@ -879,15 +879,16 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
   }
 }
 
-/* "about Octavio" in a handwritten face */
+/* "about Octavio" in a handwritten face (Gochi Hand has one weight, 400) */
 .hero h1 {
-  font-family: "Caveat", "Bradley Hand", "Segoe Print", cursive;
-  font-weight: 700;
+  font-family: "Gochi Hand", "Bradley Hand", "Segoe Print", cursive;
+  font-weight: 400;
   letter-spacing: 0;
   line-height: 0.9;
   font-size: clamp(3.4rem, 9vw, 6.6rem);
 }
-@media (max-width: 640px) { .hero h1 { font-size: clamp(3rem, 15vw, 3.8rem); } }
+/* Gochi Hand is wider than the old face: a touch smaller on phones, so it stays on one line */
+@media (max-width: 640px) { .hero h1 { font-size: clamp(2.6rem, 13vw, 3.4rem); } }
 
 /* the stop dots on the right fade away as the projects sheet scrolls up */
 .stop-nav { transition: opacity 0.5s ease; }
@@ -933,15 +934,20 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
    three-word line, so a calmer size and a readable measure */
 .hero .lead { max-width: 34rem; font-size: clamp(1rem, 1.35vw, 1.2rem); line-height: 1.45; font-weight: 500; margin: 0.7rem 0 0; }
 @media (max-width: 640px) { .hero .lead { font-size: 0.95rem; line-height: 1.42; margin-top: 0.5rem; } }
+/* phones on their side: a wider measure keeps the bio at three lines, clear of the scroll prompt */
+@media (max-height: 480px) and (min-width: 641px) { .hero .lead { max-width: 37rem; } }
+
+/* DM Sans is a little wide: phones keep project titles on one line */
+@media (max-width: 640px) { .row-text h3 { font-size: 0.98rem; letter-spacing: -0.02em; } }
 
 /* a project with no picture yet gets a plain tile with its name */
 .row-thumb-empty {
   display: grid; place-items: center; padding: 0.5rem; text-align: center;
-  font-family: "Caveat", "Bradley Hand", cursive; font-weight: 700; font-size: 1.35rem; line-height: 1;
+  font-weight: 600; font-size: 1.05rem; line-height: 1.15;
   color: rgba(255, 255, 255, 0.85);
   background: linear-gradient(135deg, #2b2d33, #3a3027);
 }
-@media (max-width: 640px) { .row-thumb-empty { font-size: 0.95rem; } }
+@media (max-width: 640px) { .row-thumb-empty { font-size: 0.8rem; } }
 
 /* ── Readability pass (Ocee, Dec 21) ─────────────────────────────────────
    Everything below reaches a contrast of 4.5 to 1 against what sits behind. */
