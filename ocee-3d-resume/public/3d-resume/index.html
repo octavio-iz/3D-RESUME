@@ -16,11 +16,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f7cfc2">
 <link rel="icon" type="image/webp" href="../thumbs/resume.webp">
+<link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(dm-sans.woff2) format("woff2")}
 /* colours are swatches from the scene's own palette (src/scene/palette.ts) */
 :root{color-scheme:light;--blush:#f7cfc2;--indigo:#282c4e;--aqua:#32c4b4;--ink:#1e1a33;--dim:#57536b;--line:#e4dfe6}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
 .top{background:var(--blush)}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(14px + env(safe-area-inset-top)) max(20px,4vw) 14px}
 a{color:inherit}
