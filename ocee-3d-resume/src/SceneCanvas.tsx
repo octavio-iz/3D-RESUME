@@ -4,14 +4,16 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
 import Scene from "./Scene";
-import { onScrollMove, scrollState } from "./scroll";
-import { motionPaused, onMotionChange } from "./motion";
+import { onScrollMove, reducedMotion, scrollState } from "./scroll";
 import { carShadow } from "./scene/Citroen2CV";
 import { WarmUp } from "./scene/WarmUp";
 import { refreshSunShadow, takeSunShadow } from "./scene/sunShadow";
 
 import { LITE } from "./lite";
 export { LITE };
+
+// visitors whose system asks for reduced motion: no frames unless they scroll
+const still = reducedMotion();
 
 // Loaded lazily (its own chunk with three.js), so the page text shows right away.
 export default function SceneCanvas({ onReady }: { onReady: () => void }) {
@@ -107,19 +109,16 @@ function DesktopClock() {
       raf = requestAnimationFrame(tick);
       if (document.hidden) return;
       const scrolling = t - movedAt < 2000;
-      busy.current = scrolling || (!motionPaused() && (scrollState.activeIndex === 1 || scrollState.activeIndex === STOP_COUNT - 1));
-      // motion paused: draw only while the visitor scrolls or moves the mouse
-      if (motionPaused() && !busy.current) return;
+      busy.current = scrolling || (!still && (scrollState.activeIndex === 1 || scrollState.activeIndex === STOP_COUNT - 1));
+      // reduced motion: draw only while the visitor scrolls or moves the mouse
+      if (still && !busy.current) return;
       // at rest, asking from outside the render loop on every display frame
       // lands a render every other frame: half rate
       if (!busy.current) invalidate();
     };
     raf = requestAnimationFrame(tick);
     invalidate();
-    // un-pausing wakes the loop again
-    const offMotion = onMotionChange(() => moved());
     return () => {
-      offMotion();
       offScroll();
       window.removeEventListener("pointermove", moved);
       cancelAnimationFrame(raf);
@@ -147,8 +146,8 @@ function PhoneClock() {
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
       const scrolling = t - movedAt < 2000;
-      // motion paused: no frames unless the visitor is scrolling
-      if (motionPaused() && !scrolling) return;
+      // reduced motion: no frames unless the visitor is scrolling
+      if (still && !scrolling) return;
       const busy = scrolling || scrollState.activeIndex === 1 || scrollState.activeIndex === STOP_COUNT - 1;
       if (document.hidden || t - last < (busy ? 32 : 64)) return;
       last = t;

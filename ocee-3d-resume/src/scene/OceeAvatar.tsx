@@ -10,7 +10,7 @@ import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
 import { refreshSunShadow } from "./sunShadow";
 import { addInkHulls } from "./Primitives";
-import { bend, makeRig, midJoint, modelPos, orient, resetRig, V } from "./avatarRig";
+import { bend, dup, FINGERS, makeRig, midJoint, modelPos, orient, resetRig, startPose, V, v } from "./avatarRig";
 
 // Ocee's own 3D avatar (from their model.glb, compressed to ocee-avatar.glb),
 // posed in code: leaning on the counter, hands flat, and the same shaka
@@ -19,9 +19,6 @@ import { bend, makeRig, midJoint, modelPos, orient, resetRig, V } from "./avatar
 // On the hosted preview the models are stored as artifact assets (set at
 // build time); everywhere else they sit next to index.html.
 const AVATAR_URL: string = import.meta.env.VITE_OCEE_GLB || "./ocee-avatar.glb";
-const FINGERS = ["Index", "Middle", "Ring", "Pinky"] as const;
-
-const tmp = { S: V(0, 0, 0), T: V(0, 0, 0), P: V(0, 0, 0), F: V(0, 0, 0) };
 
 export function OceeAvatar({ position, standIn }: { position: V3; standIn?: ReactNode }) {
   const { scene } = useGLTF(AVATAR_URL);
@@ -152,47 +149,48 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
       resting.current = true;
     } else resting.current = false;
 
+    startPose();
     resetRig(rig);
     // lean in a little over the counter, head level again
-    bend(rig, b.Spine, V(1, 0, 0), 0.06);
-    bend(rig, b.Spine1, V(1, 0, 0), 0.05);
-    bend(rig, b.Neck, V(1, 0, 0), -0.08);
+    bend(rig, b.Spine, v(1, 0, 0), 0.06);
+    bend(rig, b.Spine1, v(1, 0, 0), 0.05);
+    bend(rig, b.Neck, v(1, 0, 0), -0.08);
 
     for (const sd of [1, -1]) {
       const side = sd > 0 ? "Left" : "Right";
       const up = sd < 0 ? t : 0; // his right arm (−x) waves
       const arm = b[side + "Arm"], fore = b[side + "ForeArm"], hand = b[side + "Hand"];
-      const S = modelPos(rig, arm, tmp.S);
+      const S = modelPos(rig, arm);
       // hands flat on the counter ledge, or raised a little for the wave:
       // the wrist a bit below the shoulder, out to the side and forward
-      const rest = V(sd * 0.21, REST_Y, 0.25);
-      const hello = S.clone().add(V(sd * 0.12, -0.08, 0.2));
-      const T = tmp.T.lerpVectors(rest, hello, up);
-      const pole = tmp.P.lerpVectors(V(sd, -0.25, -0.7), V(sd, -1, 0.1), up);
+      const rest = v(sd * 0.21, REST_Y, 0.25);
+      const hello = dup(S).add(v(sd * 0.12, -0.08, 0.2));
+      const T = v(0, 0, 0).lerpVectors(rest, hello, up);
+      const pole = v(0, 0, 0).lerpVectors(v(sd, -0.25, -0.7), v(sd, -1, 0.1), up);
       const E = midJoint(S, T, geo.upper, geo.fore, pole);
-      const f0 = V(sd, 0, 0), u0 = V(0, 0, 1);
-      orient(rig, arm, f0, u0, E.clone().sub(S), V(-sd * 0.4, 0, 1));
-      const thumbIn = V(-sd, 0, 0);
+      const f0 = v(sd, 0, 0), u0 = v(0, 0, 1);
+      orient(rig, arm, f0, u0, dup(E).sub(S), v(-sd * 0.4, 0, 1));
+      const thumbIn = v(-sd, 0, 0);
       const E2 = modelPos(rig, fore);
-      const foreDir = T.clone().sub(E2).normalize();
-      const foreUp = thumbIn.clone().addScaledVector(foreDir, -thumbIn.dot(foreDir)).normalize();
+      const foreDir = dup(T).sub(E2).normalize();
+      const foreUp = dup(thumbIn).addScaledVector(foreDir, -thumbIn.dot(foreDir)).normalize();
       orient(rig, fore, f0, u0, foreDir, foreUp);
       // hand: fingers forward along the counter, or up with the palm to the
       // street for the wave (thumb toward the middle of his body), swaying
       // side to side about the palm's facing direction
-      const helloF = V(0, 1, 0.12).normalize();
-      tmp.F.lerpVectors(V(sd * 0.25, -0.06, 1), helloF, up).normalize();
-      const handUp = thumbIn.clone();
+      const helloF = v(0, 1, 0.12).normalize();
+      const F = v(0, 0, 0).lerpVectors(v(sd * 0.25, -0.06, 1), helloF, up).normalize();
+      const handUp = dup(thumbIn);
       if (sd < 0 && up > 0) {
-        const palm = V(0, 0, 1);
-        tmp.F.applyAxisAngle(palm, wave);
+        const palm = v(0, 0, 1);
+        F.applyAxisAngle(palm, wave);
         handUp.applyAxisAngle(palm, wave);
-        handUp.addScaledVector(tmp.F, -handUp.dot(tmp.F)).normalize();
+        handUp.addScaledVector(F, -handUp.dot(F)).normalize();
       }
-      orient(rig, hand, f0, u0, tmp.F, handUp);
+      orient(rig, hand, f0, u0, F, handUp);
       // fingers: relaxed on the counter, a touch more curl toward the pinky;
       // nearly straight and open for the wave
-      const curlAxis = V(0, 0, -sd);
+      const curlAxis = v(0, 0, -sd);
       FINGERS.forEach((f, fi) => {
         const base = 0.16 + fi * 0.05;
         const c = base + up * (0.06 - base);

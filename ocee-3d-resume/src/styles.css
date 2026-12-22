@@ -1,154 +1,60 @@
+/* One place per part of the page: base, scene, top bar, text and cards,
+   projects, scroll prompts, loading, print. Phone rules sit right under the
+   part they change; print comes last so it wins. */
+
+/* ── Base ──────────────────────────────────────────────────────────────── */
 :root {
-  --ink: #2a1b3d;
-  --muted: #4f4360;
-  /* frosted aqua glass from the palette: aqua tile → sky blue */
-  --card: linear-gradient(145deg, rgba(255, 252, 247, 0.84), rgba(232, 247, 248, 0.74));
-  --card-edge: rgba(255, 255, 255, 0.78);
-  --accent: #b51d56;
-  --teal: #0f7f73;
-  --aqua: #d6f5f1;
+  --label: #1d1d1f; /* text on light glass */
+  --label-soft: #3a3a40;
+  --tint: #0f7f73; /* the teal: focus rings, the current stop */
+  --mint: #7fe3d3; /* its light version, on dark */
+  --sheet: #1f2023; /* the projects sheet */
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-solid: rgba(255, 255, 255, 0.92); /* phones: no live blur */
+  --glass-blur: blur(24px) saturate(180%);
+  --hairline: rgba(255, 255, 255, 0.7);
+  --hairline-dark: rgba(255, 255, 255, 0.14);
+  --lift: 0 1px 1px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.1);
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
-  font-family: "DM Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: var(--ink);
+  font-family: "DM Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+  color: var(--label);
+  -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; overflow: hidden; }
-/* Sky-coloured backdrop while the 3D scene loads (and if WebGL is unavailable) */
+/* Sky-coloured backdrop if the 3D can't run */
 body { background: linear-gradient(#3f8fe8, #bfe6ff 55%, #ffe8cf); overscroll-behavior: none; }
 
+/* Visually hidden, still read by screen readers */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* keyboard: focus rings, and "Skip to content", which shows only while it
+   has the focus */
+.stop-nav button:focus-visible, .sound:focus-visible, .card .org a:focus-visible { outline: 3px solid var(--tint); outline-offset: 3px; }
+.actions a:focus-visible, .actions button:focus-visible, .lang button:focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; }
+.card .org a:focus-visible { border-radius: 4px; }
+main:focus { outline: none; }
+.skip {
+  position: fixed; left: 50%; top: calc(0.8rem + var(--safe-t)); z-index: 5;
+  transform: translate(-50%, -200%);
+  padding: 0.7rem 1.1rem; border-radius: 999px;
+  background: #fff; color: var(--label); font-size: 0.875rem; font-weight: 600; text-decoration: none;
+}
+.skip:focus { transform: translate(-50%, 0); outline: 3px solid var(--tint); outline-offset: 2px; }
+
+/* ── Scene and the layers over it ──────────────────────────────────────── */
 .poster { position: fixed; inset: 0; z-index: 0; }
 .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .canvas-wrap { position: fixed; inset: 0; z-index: 0; opacity: 0; transition: opacity 0.6s ease; }
 .canvas-wrap.ready { opacity: 1; }
-.scroller { position: fixed; inset: 0; z-index: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-main { position: relative; z-index: 1; pointer-events: none; }
-
-.panel {
-  min-height: 100vh;
-  min-height: 100dvh;
-  min-height: var(--sh, 100dvh); /* the scroller's own height, set in scroll.ts */
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: calc(8vh + var(--safe-t)) calc(6vw + var(--safe-r) + 2rem) calc(8vh + var(--safe-b)) calc(6vw + var(--safe-l));
-}
-
-/* Hero */
-.hero {
-  align-items: flex-start;
-  justify-content: flex-end;
-  padding-bottom: calc(5.5vh + var(--safe-b));
-  position: relative;
-  isolation: isolate;
-}
-/* soft light wash in the bottom-left so the name reads over the scene. It
-   lives on its own layer that fades out at the panel's foot (Dec 21, Ocee):
-   ending at full strength, it showed as a hard white edge while you
-   scrolled on to the next stop */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: calc(1 - var(--hero-out, 0));
-  background: radial-gradient(ellipse 60% 55% at 0% 100%, rgba(244, 249, 255, 0.84), rgba(244, 249, 255, 0) 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
-}
-.hero h1 {
-  font-size: clamp(2.4rem, 6.5vw, 5rem);
-  margin: 0;
-  letter-spacing: -0.04em;
-  line-height: 0.95;
-  text-shadow: 0 2px 24px rgba(255, 255, 255, 0.85), 0 0 2px rgba(255, 255, 255, 0.9);
-}
-.hero .eyebrow { text-shadow: 0 1px 10px rgba(255, 255, 255, 0.95); }
-/* soft white glow so the subtitle reads over bright sand or sky */
-.lead { font-size: clamp(1.1rem, 2vw, 1.5rem); color: var(--ink); margin: 0.6rem 0 1.4rem; font-weight: 500;
-  text-shadow: 0 0 2px rgba(255, 255, 255, 0.95), 0 1px 12px rgba(255, 255, 255, 0.95), 0 0 26px rgba(255, 255, 255, 0.75); }
-.eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.75rem; color: var(--muted); margin: 0 0 0.4rem; font-weight: 600; }
-
-/* Cards */
-.card {
-  pointer-events: auto;
-  background: var(--card);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid var(--card-edge);
-  border-radius: 20px;
-  /* smaller cards (Dec 20): less glass over the scene, bullets kept to two lines */
-  padding: 1.2rem 1.4rem;
-  max-width: 360px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 14px 40px rgba(20, 30, 60, 0.14);
-}
-.card h2 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; line-height: 1.15; }
-.org { margin: 0.2rem 0 0.6rem; color: var(--accent); font-weight: 700; }
-.card ul { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
-.card li + li { margin-top: 0.3rem; }
-
-/* Works */
-.works { align-items: center; text-align: center; justify-content: flex-end; padding-bottom: calc(4vh + var(--safe-b)); }
-.stop-nav button:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
-.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.tags span { font-size: 0.75rem; font-weight: 600; background: rgba(255, 255, 255, 0.75); color: var(--teal); padding: 0.2rem 0.6rem; border-radius: 999px; }
-
-/* Stop navigation rail */
-.stop-nav {
-  position: fixed;
-  right: calc(1.25rem + var(--safe-r));
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-.stop-nav button {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-}
-.stop-nav button::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 0 1.5px rgba(42, 27, 61, 0.35);
-  transition: transform 0.2s, background 0.2s;
-}
-.stop-nav button:hover::before { transform: scale(1.3); }
-.stop-nav button[aria-current="step"]::before { background: var(--accent); box-shadow: 0 0 0 2px #fff; transform: scale(1.35); }
-
-/* Phones and narrow screens: cards sit at the bottom, scene shows above */
-@media (max-width: 640px) {
-  .panel { justify-content: flex-end; padding: calc(6vh + var(--safe-t)) calc(1rem + var(--safe-r) + 2.1rem) calc(4vh + var(--safe-b)) calc(1rem + var(--safe-l)); }
-  .hero { padding-bottom: calc(8vh + var(--safe-b)); }
-  /* phones: a wash across the lower half behind the name, faded out again
-     at the foot so no hard edge shows while you swipe */
-  .hero::before {
-    background: linear-gradient(to bottom, transparent 45%, rgba(250, 250, 250, 0.86) 62%, rgba(250, 250, 250, 0.86) 84%);
-    -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
-  }
-  .card { max-width: none; padding: 0.95rem 1.1rem; }
-  .card h2 { font-size: 1.25rem; }
-  .card ul { font-size: 0.9rem; line-height: 1.45; }
-  .stop-nav { right: calc(var(--safe-r)); }
-  .stop-nav button { width: 44px; height: 44px; } /* 44px touch targets */
-}
+@media (prefers-reduced-motion: reduce) { .canvas-wrap { transition: none; } }
 
 /* Film grain: a small low-alpha noise tile, jittered in steps (no blend mode) */
 .grain {
@@ -169,108 +75,12 @@ main { position: relative; z-index: 1; pointer-events: none; }
   83% { transform: translate3d(-19px, 67px, 0); }
   100% { transform: translate3d(0, 0, 0); }
 }
-/* Motion button paused (or reduced motion): grain holds still */
-.still .grain { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .grain { animation: none; }
-  .canvas-wrap { transition: none; }
+@media (max-width: 640px), (pointer: coarse) and (max-width: 900px) {
+  /* still (no full-screen animation), and lighter, since a still grain reads
+     as specks on the walls and cards */
+  .grain { animation: none; opacity: 0.5; }
 }
-
-@media (orientation: portrait) and (min-width: 641px) {
-  .works { padding-bottom: calc(3vh + var(--safe-b)); }
-}
-
-@media (max-width: 640px) {
-  .works { justify-content: flex-end; padding-bottom: calc(2.5vh + var(--safe-b)); }
-}
-/* darker body text on the tinted glass so it stays readable over the street */
-.card ul { color: #3a2d4d; }
-
-/* Sound toggle: top-right pill with little equaliser bars */
-.topbar {
-  position: fixed;
-  top: calc(1rem + var(--safe-t));
-  right: calc(1rem + var(--safe-r));
-  z-index: 3;
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-.lang {
-  display: flex;
-  padding: 3px;
-  min-height: 44px;
-  border: 1px solid var(--card-edge);
-  border-radius: 999px;
-  background: var(--card);
-  backdrop-filter: blur(14px) saturate(1.3);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-}
-.lang button {
-  min-width: 40px;
-  padding: 0 0.6rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  color: var(--muted);
-  transition: background 0.2s, color 0.2s;
-}
-.lang button[aria-pressed="true"] { background: var(--teal); color: #fff; }
-.lang button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
-.sound {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.5rem 0.85rem;
-  min-height: 44px;
-  border: 1px solid var(--card-edge);
-  border-radius: 999px;
-  background: var(--card);
-  backdrop-filter: blur(14px) saturate(1.3);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-}
-.motion {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 0.85rem;
-  min-height: 44px;
-  border: 1px solid var(--card-edge);
-  border-radius: 999px;
-  background: var(--card);
-  backdrop-filter: blur(14px) saturate(1.3);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-}
-.motion .icon { color: var(--teal); font-size: 0.7rem; letter-spacing: -0.1em; }
-.motion:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
-/* phones: icon only, so the top bar still fits beside the language switch */
-@media (max-width: 640px) { .motion .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
-.sound:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
-.sound .bars { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
-.sound .bars i { width: 3px; height: 4px; background: var(--teal); border-radius: 2px; }
-.sound.on .bars i { animation: eq 0.77s ease-in-out infinite alternate; }
-.sound.on .bars i:nth-child(2) { animation-delay: -0.3s; }
-.sound.on .bars i:nth-child(3) { animation-delay: -0.55s; }
-.sound.on .bars i:nth-child(4) { animation-delay: -0.15s; }
-@keyframes eq { from { height: 3px; } to { height: 12px; } }
-@media (prefers-reduced-motion: reduce) { .sound.on .bars i { animation: none; height: 9px; } }
+@media (prefers-reduced-motion: reduce) { .grain { animation: none; } }
 
 /* Overhead sun shafts shown while the camera travels between stops. */
 .sunrays {
@@ -290,55 +100,51 @@ main { position: relative; z-index: 1; pointer-events: none; }
   filter: blur(6px);
 }
 
-/* Visually hidden, still read by screen readers */
-.sr-only {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
-}
-
-/* Stop names beside the dot nav on hover / keyboard focus */
-.stop-nav button { position: relative; }
-.stop-nav button::after {
-  content: attr(data-label);
-  position: absolute; right: 100%; top: 50%;
-  transform: translate(6px, -50%);
-  padding: 0.25rem 0.6rem; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9); color: var(--ink);
-  font: 600 0.78rem/1.2 "DM Sans Variable", system-ui, sans-serif; white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(20, 30, 60, 0.15);
-  opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s;
-}
-.stop-nav button:hover::after, .stop-nav button:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
-@media (hover: none) { .stop-nav button::after { display: none; } }
-
-.card .org a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.card .org a:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 4px; }
-
-/* Printing (Cmd+P / Save as PDF) gives a plain one-column résumé */
-@media print {
-  html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
-  .scroller { position: static !important; height: auto !important; overflow: visible !important; }
-  .poster, .canvas-wrap, .stop-nav, .topbar, .sunrays, .grain, .sr-only { display: none !important; }
-  .panel { min-height: 0 !important; height: auto !important; display: block !important; padding: 0.6rem 0 !important; background: none !important; }
-  .card { max-width: none !important; background: #fff !important; border: 1px solid #ddd !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; break-inside: avoid; }
-  a { color: #000 !important; }
-}
-
-/* Quick links, top left: Works, Résumé (once linked), LinkedIn, Contact */
-.actions {
-  position: fixed;
-  top: calc(1rem + var(--safe-t));
-  left: calc(1rem + var(--safe-l, 0px));
-  z-index: 3;
+/* ── Scrolling: one panel per stop ─────────────────────────────────────── */
+.scroller { position: fixed; inset: 0; z-index: 1; overflow-y: auto; overscroll-behavior: contain; overscroll-behavior-y: none; -webkit-overflow-scrolling: touch; }
+main { position: relative; z-index: 1; pointer-events: none; }
+.panel {
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-height: var(--sh, 100dvh); /* the scroller's own height, set in scroll.ts */
   display: flex;
-  align-items: center;
-  padding: 3px;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(8vh + var(--safe-t)) calc(6vw + var(--safe-r) + 2rem) calc(8vh + var(--safe-b)) calc(6vw + var(--safe-l));
+}
+@media (max-width: 640px) {
+  /* cards sit at the bottom, the scene shows above; the scroll prompt sits
+     in the gap under them */
+  .panel { justify-content: flex-end; padding: calc(6vh + var(--safe-t)) calc(1rem + var(--safe-r) + 2.1rem) calc(2vh + var(--safe-b) + 26px) calc(1rem + var(--safe-l)); }
+}
+/* Touch screens: native one-stop-per-swipe snapping (see scroll.ts). A
+   section taller than the screen (the projects) still scrolls freely inside,
+   as scroll snapping allows for oversized sections. */
+.scroller.snap { scroll-snap-type: y mandatory; }
+.scroller.snap .panel { scroll-snap-align: start; scroll-snap-stop: always; }
+/* the end of the projects sheet is a resting point of its own, so a swipe
+   down at the very end stays there instead of snapping back up to the top of
+   the section (Ocee, Dec 21) */
+.scroller.snap .works .sheet { scroll-snap-align: end; }
+
+/* ── Top bar: links on the left, language and sound on the right ───────── */
+.actions, .topbar { position: fixed; top: calc(1rem + var(--safe-t)); z-index: 3; display: flex; align-items: center; }
+.actions { left: calc(1rem + var(--safe-l)); padding: 3px; }
+.topbar { right: calc(1rem + var(--safe-r)); gap: 0.5rem; }
+/* capsules of light frosted glass */
+.actions, .lang, .sound {
   min-height: 44px;
-  border: 1px solid var(--card-edge);
+  border: 1px solid var(--hairline);
   border-radius: 999px;
-  background: var(--card);
-  backdrop-filter: blur(14px) saturate(1.3);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  background: var(--glass);
+  box-shadow: var(--lift);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+.actions a, .actions button, .lang button, .sound {
+  font-family: inherit; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0;
+  color: var(--label);
+  cursor: pointer;
 }
 .actions a, .actions button {
   display: flex;
@@ -348,291 +154,301 @@ main { position: relative; z-index: 1; pointer-events: none; }
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.02em;
   text-decoration: none;
-  cursor: pointer;
   white-space: nowrap;
   transition: background 0.2s, color 0.2s;
 }
-.actions a:hover, .actions button:hover { background: var(--teal); color: #fff; }
-.actions a:focus-visible, .actions button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
-@media (max-width: 640px) {
-  .actions { left: calc(0.6rem + var(--safe-l, 0px)); top: calc(0.6rem + var(--safe-t)); }
-  .actions a, .actions button { padding: 0 0.5rem; font-size: 0.78rem; }
-  .topbar { right: calc(0.6rem + var(--safe-r)); top: calc(0.6rem + var(--safe-t)); gap: 0.35rem; }
-  .sound .label { display: none; }
-  .lang button { min-width: 34px; padding: 0 0.4rem; }
+.actions a:hover, .actions button:hover { background: rgba(118, 118, 128, 0.12); }
+.actions a.icon-link { width: 38px; padding: 0; justify-content: center; }
+.actions a.icon-link svg { width: 17px; height: 17px; display: block; }
+/* language switch: its own light track, so ES never fades into the tree, the
+   Kiosco sign or the dark projects sheet, and a white thumb */
+.lang { display: flex; padding: 3px; background: rgba(232, 232, 238, 0.86); }
+.lang button {
+  min-width: 40px;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--label-soft);
+  transition: background 0.2s, color 0.2s;
 }
-@media print { .actions { display: none !important; } }
-
-/* ── Phone pass (Ocee, Dec 20): lighter, smaller, nothing overlapping ───── */
+.lang button[aria-pressed="true"] { background: #fff; color: var(--label); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
+/* sound toggle with little equaliser bars */
+.sound { display: flex; align-items: center; gap: 0.45rem; padding: 0.5rem 0.85rem; line-height: 1; }
+.sound .bars { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+.sound .bars i { width: 3px; height: 4px; background: var(--tint); border-radius: 2px; }
+.sound.on .bars i { animation: eq 0.77s ease-in-out infinite alternate; }
+.sound.on .bars i:nth-child(2) { animation-delay: -0.3s; }
+.sound.on .bars i:nth-child(3) { animation-delay: -0.55s; }
+.sound.on .bars i:nth-child(4) { animation-delay: -0.15s; }
+@keyframes eq { from { height: 3px; } to { height: 12px; } }
+@media (prefers-reduced-motion: reduce) { .sound.on .bars i { animation: none; height: 9px; } }
 @media (max-width: 640px), (pointer: coarse) and (max-width: 900px) {
   /* Blurring the live 3D behind every pill and card costs a full-screen
-     re-blur each frame on iPhones: use frosted-looking solid glass instead. */
-  .card, .lang, .actions, .sound {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  .card { background: rgba(246, 250, 255, 0.9) !important; }
-  .lang, .actions, .sound { background: rgba(246, 250, 255, 0.92) !important; }
-  /* the grain stays, but still (no full-screen animation), and lighter,
-     since a still grain reads as specks on the walls and cards */
-  .grain { animation: none; opacity: 0.5; }
+     re-blur each frame on iPhones: nearly solid glass instead. */
+  .actions, .lang, .sound { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .actions, .sound { background: var(--glass-solid); }
+  .lang { background: rgba(235, 235, 240, 0.95); }
 }
 @media (max-width: 640px) {
-  /* hero: smaller name and subtitle */
-  .hero h1 { font-size: clamp(1.9rem, 9vw, 2.4rem); }
-  .lead { font-size: 0.95rem; margin: 0.4rem 0 0.9rem; }
-  /* stop cards: compact so the scene shows above them */
-  .card { padding: 0.85rem 1rem; border-radius: 18px; }
-  .card h2 { font-size: 1.12rem; line-height: 1.2; }
-  .card .eyebrow { font-size: 0.68rem; margin-bottom: 0.25rem; }
-  .org { margin: 0.15rem 0 0.45rem; font-size: 0.86rem; }
-  .card ul { font-size: 0.84rem; line-height: 1.42; padding-left: 1rem; }
-  .card li + li { margin-top: 0.15rem; }
-  /* top bar: tighter pills */
-  .actions a, .actions button { padding: 0 0.42rem; font-size: 0.74rem; min-height: 34px; }
+  .actions, .topbar { top: calc(0.6rem + var(--safe-t)); }
+  .actions { left: calc(0.6rem + var(--safe-l)); }
+  .topbar { right: calc(0.6rem + var(--safe-r)); gap: 0.35rem; }
+  .actions a, .actions button { min-height: 34px; padding: 0 0.42rem; font-size: 0.75rem; }
+  .actions a.icon-link { width: 40px; } /* easier to tap */
+  .actions a.icon-link svg { width: 16px; height: 16px; }
   .lang { min-height: 40px; }
-  .lang button { min-width: 30px; padding: 0 0.3rem; font-size: 0.74rem; }
+  .lang button { min-width: 30px; padding: 0 0.3rem; font-size: 0.75rem; }
+  .sound .label { display: none; }
 }
-/* very narrow phones (and the in-app viewer): language + sound drop to a
-   second row on the right so they never sit on the links */
-@media (max-width: 350px) {
-  .topbar { top: calc(0.6rem + var(--safe-t) + 46px); }
+/* very narrow phones: language and sound drop to a second row on the right,
+   so they never sit on the links */
+@media (max-width: 350px) { .topbar { top: calc(0.6rem + var(--safe-t) + 46px); } }
+/* once the projects sheet reaches the top buttons, a strip of its own grey
+   sits behind them, so the project text doesn't run under them */
+.top-shade {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 2;
+  height: calc(5.6rem + var(--safe-t));
+  background: linear-gradient(to bottom, var(--sheet) 72%, rgba(31, 32, 35, 0));
+  pointer-events: none; opacity: 0; transition: opacity 0.25s ease;
 }
+.top-shade.on { opacity: 1; }
 
-/* Touch screens: native one-stop-per-swipe snapping (see scroll.ts). A
-   section taller than the screen (Works on phones) still scrolls freely
-   inside, as scroll snapping allows for oversized sections. */
-.scroller.snap { scroll-snap-type: y mandatory; }
-.scroller.snap .panel { scroll-snap-align: start; scroll-snap-stop: always; }
-
-/* ── Apple HIG pass (Ocee, Dec 21): text, buttons and cards only ─────────
-   Matches the dashboards: the system font, Apple's type scale, label colours
-   in place of custom inks, frosted "regular material" panels, one tint
-   colour (the teal) for what you can press, segmented controls and capsule
-   buttons. The 3D scene is untouched. */
-:root {
-  --label: #1d1d1f;
-  --label-2: rgba(60, 60, 67, 0.78);
-  --label-3: rgba(60, 60, 67, 0.6);
-  --fill: rgba(118, 118, 128, 0.12);
-  --tint: #0f7f73;
-  --material: rgba(255, 255, 255, 0.72);
-  --hairline: rgba(255, 255, 255, 0.7);
-  --lift: 0 1px 1px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.1);
-  font-family: "DM Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
-  color: var(--label);
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Hero: large title, title-3 subtitle */
-.hero h1 { font-weight: 700; letter-spacing: -0.035em; color: var(--label); }
-.lead { font-size: clamp(1.0625rem, 1.6vw, 1.25rem); font-weight: 500; letter-spacing: -0.01em; color: var(--label); }
-.eyebrow { text-transform: none; letter-spacing: 0; font-size: 0.8125rem; font-weight: 600; color: var(--label-2); }
-
-/* Cards: regular material, title-2 heading, subheadline body */
-.card {
-  background: var(--material);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--hairline);
-  border-radius: 20px;
-  box-shadow: var(--lift);
-}
-.card h2 { font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--label); }
-.org { font-size: 0.9375rem; font-weight: 600; color: var(--tint); }
-.card ul { font-size: 0.9375rem; line-height: 1.4; color: var(--label-2); }
-.card ul li::marker { color: var(--label-3); }
-.tags span { font-size: 0.75rem; font-weight: 500; background: var(--fill); color: var(--label-2); }
-.card ul { color: var(--label-2); }
-
-/* Buttons: capsules on the same material, footnote-size semibold labels,
-   a quiet fill on hover instead of a solid colour block */
-.actions, .lang, .sound, .motion {
-  background: var(--material);
-  border-color: var(--hairline);
-  box-shadow: var(--lift);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-}
-.actions a, .actions button, .sound, .motion {
-  font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; color: var(--label);
-}
-.actions a:hover, .actions button:hover { background: var(--fill); color: var(--label); }
-.sound .bars i, .sound.on .bars i { background: var(--tint); }
-.motion .icon { color: var(--tint); }
-
-/* Language switch as a segmented control: grey track, white thumb */
-.lang { background: var(--fill); }
-.lang button { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; color: var(--label-2); }
-.lang button[aria-pressed="true"] { background: #fff; color: var(--label); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
-
-/* Focus rings and the stop dots use the tint */
-.stop-nav button:focus-visible, .lang button:focus-visible, .sound:focus-visible, .motion:focus-visible, .actions a:focus-visible, .actions button:focus-visible, .card .org a:focus-visible { outline-color: var(--tint); }
-.stop-nav button::before { background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
-.stop-nav button[aria-current="step"]::before { background: var(--tint); box-shadow: 0 0 0 2px #fff; }
-.stop-nav button::after {
-  font: 600 0.8125rem/1.2 "DM Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
-  background: var(--material); color: var(--label); box-shadow: var(--lift);
-  backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
-}
-
-/* Phones keep the solid (no live blur) glass from the phone pass, in the
-   same white, with the type scale one step down */
-@media (max-width: 640px), (pointer: coarse) and (max-width: 900px) {
-  .card { background: rgba(255, 255, 255, 0.9) !important; }
-  .actions, .sound, .motion { background: rgba(255, 255, 255, 0.92) !important; }
-  .lang { background: rgba(235, 235, 240, 0.95) !important; }
-}
-@media (max-width: 640px) {
-  .card { border-radius: 16px; }
-  .card h2 { font-size: 1.1875rem; }
-  .org { font-size: 0.875rem; }
-  .card ul { font-size: 0.875rem; line-height: 1.4; }
-  .eyebrow, .card .eyebrow { font-size: 0.75rem; }
-  .actions a, .actions button { font-size: 0.75rem; }
-  .lang button { font-size: 0.75rem; }
-}
-
-/* Works sits at the bottom: lift it clear of the pill */
-@media (min-width: 641px) { .works { padding-bottom: calc(4vh + var(--safe-b) + 60px); } }
-@media (max-width: 640px) {
-  /* the gap under the cards (Dec 21, Ocee: halved, so the scene gets more
-     room); the scroll cue sits in the middle of it */
-  .panel:not(.hero) { padding-bottom: calc(2vh + var(--safe-b) + 26px); }
-  /* Projects stop (Dec 21, Ocee): the credit pill sits low, in the water,
-     and the heading and cards come down a little so "Projects" sits on the
-     road. .panel.works so it outranks the rule above (plain .works didn't). */
-  .panel.works { padding-bottom: calc(1.5vh + var(--safe-b) + 12px); }
-}
-
-/* Scroll cue (Ocee, Dec 21): the "scroll to walk through my story" prompt,
-   kept in view at every stop, top centre, on the same glass as the buttons */
-.scroll-cue {
+/* ── Stop dots on the right ────────────────────────────────────────────── */
+.stop-nav {
   position: fixed;
-  top: calc(1.1rem + var(--safe-t));
-  left: 50%;
-  transform: translateX(-50%);
+  right: calc(1.25rem + var(--safe-r));
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 3;
-  margin: 0;
-  padding: 0.55rem 1rem;
-  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  transition: opacity 0.5s ease;
+}
+.stop-nav button {
+  position: relative;
+  width: 44px; /* a full touch target round each small dot */
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.stop-nav button::before {
+  content: "";
+  width: 10px;
+  height: 10px;
   border-radius: 999px;
-  background: var(--material);
-  box-shadow: var(--lift);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  font-family: "DM Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--tint);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1.5px rgba(15, 18, 28, 0.55);
+  transition: transform 0.2s, background 0.2s;
+}
+.stop-nav button:hover::before { transform: scale(1.3); }
+.stop-nav button[aria-current="step"]::before { background: var(--tint); box-shadow: 0 0 0 2px #fff; transform: scale(1.35); }
+/* the stop's name beside its dot, on hover or keyboard focus */
+.stop-nav button::after {
+  content: attr(data-label);
+  position: absolute; right: 100%; top: 50%;
+  transform: translate(6px, -50%);
+  padding: 0.25rem 0.6rem; border-radius: 999px;
+  background: var(--glass); color: var(--label); box-shadow: var(--lift);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  font: 600 0.8125rem/1.2 "DM Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
   white-space: nowrap;
-  pointer-events: none;
+  opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s;
 }
-.cue-arrow { display: inline-block; animation: cue-bob 1.8s ease-in-out infinite; }
-@keyframes cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
-@media (prefers-reduced-motion: reduce) { .cue-arrow { animation: none; } }
-@media (max-width: 900px) {
-  /* below the top buttons, so nothing overlaps on narrow screens */
-  .scroll-cue { top: calc(4rem + var(--safe-t)); font-size: 0.75rem; padding: 0.45rem 0.85rem; }
-}
-/* phones (Dec 21, Ocee): the cue moves to the bottom, centred in the gap
-   under the cards (gap 2vh + 26px, cue about 28px tall) */
+.stop-nav button:hover::after, .stop-nav button:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+@media (hover: none) { .stop-nav button::after { display: none; } }
+/* the dots fade away as the projects sheet scrolls up, and come back while
+   the keyboard is on them */
+.stop-nav.away { opacity: 0; pointer-events: none; }
+.stop-nav.away:focus-within { opacity: 1; }
 @media (max-width: 640px) {
-  .scroll-cue {
-    top: auto;
-    bottom: calc(var(--safe-b) + 1vh - 1px);
-    padding: 0.35rem 0.8rem;
-    line-height: 1.2;
-  }
+  .stop-nav { right: var(--safe-r); }
+  /* on the last stop the dots would sit on the projects sheet */
+  .stop-nav.last:not(:focus-within) { opacity: 0; pointer-events: none; }
 }
-@media print { .scroll-cue { display: none !important; } }
 
-/* ── Dark pass (Ocee, Dec 21) ─────────────────────────────────────────────
-   Résumé cards: light text on dark, see-through frosted glass. */
+/* ── Opening view: white text over a dark wash ─────────────────────────── */
+.hero {
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding-bottom: calc(5.5vh + var(--safe-b));
+  position: relative;
+  isolation: isolate;
+}
+/* the wash rises from the bottom of the screen, runs on past the panel's
+   foot and fades out there, so it has no hard edge while it scrolls up; the
+   whole of it fades on the way to the kiosco */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 calc(var(--sh, 100dvh) * -0.5);
+  z-index: -1;
+  pointer-events: none;
+  opacity: calc(1 - var(--hero-out, 0));
+  background: linear-gradient(to bottom,
+    rgba(10, 12, 18, 0) 32%, rgba(10, 12, 18, 0.5) 44%, rgba(10, 12, 18, 0.78) 62%,
+    rgba(10, 12, 18, 0.6) 76%, rgba(10, 12, 18, 0) 100%);
+}
+.hero h1, .hero .lead, .hero .eyebrow { color: #fff; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35); }
+.hero .eyebrow { margin: 0 0 0.4rem; font-size: 0.8125rem; font-weight: 600; color: rgba(255, 255, 255, 0.82); }
+/* "about Octavio" in a handwritten face (Gochi Hand has one weight, 400) */
+.hero h1 {
+  margin: 0;
+  font-family: "Gochi Hand", "Bradley Hand", "Segoe Print", cursive;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 0.9;
+  font-size: clamp(2.04rem, 5.4vw, 3.96rem); /* 60% of the first size (Ocee, Dec 22) */
+}
+.hero .lead { max-width: 34rem; margin: 0.7rem 0 0; font-size: clamp(1rem, 1.35vw, 1.2rem); font-weight: 500; letter-spacing: -0.01em; line-height: 1.45; }
+@media (max-width: 640px) {
+  .hero { padding-bottom: calc(8vh + var(--safe-b)); }
+  .hero::before {
+    background: linear-gradient(to bottom,
+      rgba(10, 12, 18, 0) 36%, rgba(10, 12, 18, 0.5) 46%, rgba(10, 12, 18, 0.8) 63%,
+      rgba(10, 12, 18, 0.6) 76%, rgba(10, 12, 18, 0) 100%);
+  }
+  .hero .eyebrow { font-size: 0.75rem; }
+  .hero h1 { font-size: clamp(1.56rem, 7.8vw, 2.04rem); } /* stays on one line */
+  .hero .lead { margin-top: 0.5rem; font-size: 0.95rem; line-height: 1.42; }
+}
+/* phones on their side: a wider measure keeps the bio at three lines, clear of the scroll prompt */
+@media (max-height: 480px) and (min-width: 641px) { .hero .lead { max-width: 37rem; } }
+
+/* ── Stop cards: light text on dark glass ──────────────────────────────── */
 .card {
-  background: rgba(18, 20, 26, 0.5);
+  pointer-events: auto;
+  max-width: 360px;
+  padding: 1.2rem 1.4rem;
+  border: 1px solid var(--hairline-dark);
+  border-radius: 20px;
+  background: rgba(18, 20, 26, 0.72); /* dark enough to read over pale sand and sky */
   backdrop-filter: blur(22px) saturate(150%);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 10px 34px rgba(0, 0, 0, 0.22);
   color: #f5f5f7;
 }
-.card .eyebrow { color: rgba(255, 255, 255, 0.66); }
-.card h2 { color: #fff; }
-.card .org, .card .org a { color: #7fe3d3; }
-.card ul { color: rgba(255, 255, 255, 0.84); }
+.card h2 { margin: 0; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: #fff; }
+.card .org { margin: 0.2rem 0 0.6rem; font-size: 0.9375rem; font-weight: 600; color: var(--mint); }
+.card .org a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.card ul { margin: 0; padding-left: 1.1rem; font-size: 0.9375rem; line-height: 1.4; color: rgba(255, 255, 255, 0.84); }
 .card ul li::marker { color: rgba(255, 255, 255, 0.45); }
+.card li + li { margin-top: 0.3rem; }
 @media (max-width: 640px), (pointer: coarse) and (max-width: 900px) {
-  /* phones skip the live blur (it costs a re-blur every frame), so the
-     glass is a little denser instead */
-  .card { background: rgba(20, 22, 28, 0.7) !important; }
+  /* no live blur (see the top bar), so the glass is a little denser */
+  .card { background: rgba(20, 22, 28, 0.76); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (max-width: 640px) {
+  .card { max-width: none; padding: 0.85rem 1rem; border-radius: 16px; }
+  .card h2 { font-size: 1.1875rem; }
+  .card .org { margin: 0.15rem 0 0.45rem; font-size: 0.875rem; }
+  .card ul { padding-left: 1rem; font-size: 0.875rem; }
+  .card li + li { margin-top: 0.15rem; }
 }
 
-/* Projects: the last stop is a dark grey sheet that pulls up from the
-   bottom (it starts part way down the screen, so at the stop its heading and the
-   top of the first project show under the street). Scrolling on reads the
+/* ── Projects: a dark grey sheet that pulls up from the bottom ─────────── */
+/* It starts part way down the screen, so at the stop its heading and the top
+   of the first project show under the street. Scrolling on reads the
    projects, split by hairlines, down to the credit at the foot. */
-.panel.works { display: block; min-height: 0; padding: calc(var(--sh, 100dvh) * 0.47) 0 0; text-align: left; }
+.panel.works { display: block; min-height: 0; padding: calc(var(--sh, 100dvh) * 0.47) 0 0; }
+@media (orientation: landscape) and (min-width: 641px) { .panel.works { padding-top: calc(var(--sh, 100dvh) * 0.64); } }
+/* the sheet waits below the screen until the last stop is reached, then
+   slides up over two seconds (Ocee, Dec 21) */
 .works .sheet {
   pointer-events: auto;
-  min-height: var(--sh, 100dvh);
   display: flex;
   flex-direction: column;
-  background: #1f2023;
-  color: #f2f2f4;
-  border-radius: 28px 28px 0 0;
-  box-shadow: 0 -18px 60px rgba(0, 0, 0, 0.28);
   padding: clamp(1.6rem, 4vh, 2.6rem) calc(6vw + var(--safe-r)) calc(1.6rem + var(--safe-b)) calc(6vw + var(--safe-l));
+  border-radius: 28px 28px 0 0;
+  background: var(--sheet);
+  color: #f2f2f4;
+  box-shadow: 0 -18px 60px rgba(0, 0, 0, 0.28);
+  transform: translateY(calc(var(--sh, 100dvh) * 0.6));
+  transition: transform 0.4s ease-in;
 }
-/* the sheet waits below the screen until the last stop is reached, then
-   slides up over two seconds (Ocee, Dec 21) to rest on the middle of the road */
-.works .sheet { transform: translateY(calc(var(--sh, 100dvh) * 0.6)); transition: transform 0.4s ease-in; }
 .works.rise .sheet { transform: none; transition: transform 2s cubic-bezier(0.22, 1, 0.36, 1); }
 @media (prefers-reduced-motion: reduce) { .works .sheet, .works.rise .sheet { transition: none; } }
-.sheet > h2, .rows { width: 100%; max-width: 880px; margin-left: auto; margin-right: auto; }
-.sheet > h2 {
-  margin-top: 0; margin-bottom: 0.9rem;
-  font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -0.02em; color: #fff;
-}
-.rows { list-style: none; padding: 0; margin-top: 0; margin-bottom: 0; }
-.rows li { border-top: 1px solid rgba(255, 255, 255, 0.14); }
-.rows li:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
-/* each row: thumbnail, title and two lines, and the link on the right */
+.sheet > h2, .rows { width: 100%; max-width: 880px; margin: 0 auto; }
+.sheet > h2 { margin-bottom: 0.9rem; font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -0.02em; color: #fff; }
+.rows { list-style: none; padding: 0; }
+.rows li { border-top: 1px solid var(--hairline-dark); }
+.rows li:last-child { border-bottom: 1px solid var(--hairline-dark); }
+/* each row: thumbnail, title with its lines and skill pills, and the link on the right */
 .row { display: grid; grid-template-columns: 176px 1fr auto; gap: 1.4rem; align-items: center; padding: 1.4rem 0; color: inherit; text-decoration: none; }
+a.row { scroll-margin: calc(5.6rem + var(--safe-t)) 0 1.5rem; }
 .row-thumb { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: #2a2b2f; }
+/* a project with no picture yet gets a plain tile with its name */
+.row-thumb-empty {
+  display: grid; place-items: center; padding: 0.5rem; text-align: center;
+  font-weight: 600; font-size: 1.05rem; line-height: 1.15;
+  color: rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, #2b2d33, #3a3027);
+}
 .row h3 { margin: 0 0 0.35rem; font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 600; letter-spacing: -0.01em; color: #fff; }
 .row-line { margin: 0; max-width: 62ch; font-size: 0.98rem; line-height: 1.45; color: rgba(255, 255, 255, 0.7); }
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
+.tags span { padding: 0.2rem 0.6rem; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.78); font-size: 0.75rem; font-weight: 500; }
 .row-link {
   justify-self: end; white-space: nowrap;
   padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.28);
   font-size: 0.8125rem; font-weight: 600; color: #fff;
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
-a.row:hover .row-link { background: #7fe3d3; border-color: #7fe3d3; color: #1f2023; }
-a.row:hover h3 { color: #7fe3d3; }
-a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-radius: 6px; }
-.sheet-credit { margin: auto 0 0; padding-top: 3rem; text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.45); }
+a.row:hover .row-link { background: var(--mint); border-color: var(--mint); color: var(--sheet); }
+a.row:hover h3 { color: var(--mint); }
+a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; border-radius: 6px; }
+.sheet-credit { margin: 0; padding-top: 2.2rem; text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.6); }
 @media (max-width: 640px) {
   .works .sheet { border-radius: 22px 22px 0 0; padding: 1.4rem calc(1.25rem + var(--safe-r)) calc(1.2rem + var(--safe-b)) calc(1.25rem + var(--safe-l)); }
   .sheet > h2 { font-size: 1.4rem; margin-bottom: 0.5rem; }
   .row { grid-template-columns: 84px 1fr auto; gap: 0.85rem; padding: 1.05rem 0; align-items: start; }
   .row-thumb { border-radius: 9px; margin-top: 0.15rem; }
-  .row h3 { font-size: 1.05rem; margin-bottom: 0.2rem; }
+  .row-thumb-empty { font-size: 0.8rem; }
+  .row h3 { font-size: 0.98rem; letter-spacing: -0.02em; margin-bottom: 0.2rem; } /* titles stay on one line */
   .row-line { font-size: 0.86rem; line-height: 1.4; }
-  /* the link becomes a round arrow button on phones */
+  .tags { margin-top: 0.5rem; gap: 0.3rem; }
+  .tags span { font-size: 0.7rem; padding: 0.15rem 0.5rem; }
+  /* the link becomes a round arrow button */
   .row-link { align-self: center; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; }
   .row-link-label { display: none; }
 }
+/* phones: one description per project, so the next project shows too; the
+   rest is on the project's own page (and still in print) */
+@media screen and (max-width: 640px) { .row-detail { display: none; } }
 
-/* at the last stop: a fade into the sheet's grey with "Keep scrolling" and
-   a line pointing down; it goes once you scroll into the sheet */
+/* ── Scroll prompts ────────────────────────────────────────────────────── */
+/* "Scroll" and an arrow, bottom centre, at every stop but the last: a slight
+   dark gradient across the screen and a soft glow just behind the words, so
+   they read over the white tiles and the rug */
+.scroll-cue {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 2;
+  margin: 0;
+  height: calc(4.6rem + var(--safe-b));
+  padding: 0 0 calc(0.85rem + var(--safe-b));
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.1rem;
+  background:
+    radial-gradient(ellipse 6.5rem 60% at 50% 60%, rgba(10, 12, 18, 0.46), rgba(10, 12, 18, 0.38) 30%, rgba(10, 12, 18, 0.16) 62%, rgba(10, 12, 18, 0.05) 84%, rgba(10, 12, 18, 0)),
+    linear-gradient(to bottom, rgba(10, 12, 18, 0), rgba(10, 12, 18, 0.42));
+  color: #fff;
+  font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap;
+  text-shadow: 0 0 2px rgba(10, 12, 18, 0.8), 0 0 5px rgba(10, 12, 18, 0.65), 0 1px 10px rgba(10, 12, 18, 0.5);
+  pointer-events: none;
+}
+@media (max-width: 900px) { .scroll-cue { height: calc(3.8rem + var(--safe-b)); padding-bottom: calc(0.6rem + var(--safe-b)); line-height: 1.1; } }
+.cue-arrow { font-size: 0.95rem; line-height: 1; animation: cue-bob 1.8s ease-in-out infinite; }
+@keyframes cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+
+/* at the last stop: a fade into the sheet's grey with "Keep scrolling" and a
+   line pointing down. It stays on until the end of the projects and only then
+   fades out (Ocee, Dec 21). */
 .keep-scroll {
   position: fixed;
   left: 0; right: 0; bottom: 0;
@@ -645,17 +461,13 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
   justify-content: flex-end;
   gap: 0.75rem;
   padding-bottom: calc(1.4rem + var(--safe-b));
-  background: linear-gradient(to bottom, rgba(31, 32, 35, 0), rgba(31, 32, 35, 0.92) 55%, #1f2023);
+  background: linear-gradient(to bottom, rgba(31, 32, 35, 0), rgba(31, 32, 35, 0.92) 55%, var(--sheet));
   color: rgba(255, 255, 255, 0.8);
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.6s ease, height 0.4s ease;
 }
-.keep-scroll.gone { opacity: 0; }
-/* it fades in as the sheet finishes rising */
-.keep-scroll:not(.gone):not(.reading) { animation: keep-in 0.6s 1.5s both; }
-@keyframes keep-in { from { opacity: 0; } to { opacity: 1; } }
 .keep-line { position: relative; display: block; width: 1px; height: 44px; background: rgba(255, 255, 255, 0.7); animation: keep-drift 1.8s ease-in-out infinite; }
 .keep-line::after {
   content: ""; position: absolute; left: -4px; bottom: 0; width: 8px; height: 8px;
@@ -663,26 +475,24 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
   transform: rotate(45deg);
 }
 @keyframes keep-drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
-@media (prefers-reduced-motion: reduce) { .keep-line { animation: none; } }
-@media print { .keep-scroll { display: none !important; } .panel.works { padding-top: 0; } .works .sheet { background: #fff; color: #000; } }
-
-/* top bar icons (Ocee, Dec 21): LinkedIn, GitHub and mail as icons */
-.actions a.icon-link { width: 38px; padding: 0; justify-content: center; }
-.actions a.icon-link svg { width: 17px; height: 17px; display: block; }
-@media (max-width: 640px) { .actions a.icon-link { width: 34px; } .actions a.icon-link svg { width: 16px; height: 16px; } }
-
-/* the sheet comes to rest a little above the middle of the road (moved up a
-   touch, Ocee, Dec 21): just under half way down on
-   phones, about two thirds down in a wide window */
 @media (orientation: landscape) and (min-width: 641px) {
-  .panel.works { padding-top: calc(var(--sh, 100dvh) * 0.64); }
   .keep-scroll { height: calc(var(--sh, 100dvh) * 0.2); padding-bottom: calc(0.9rem + var(--safe-b)); gap: 0.5rem; }
   .keep-line { height: 30px; }
 }
+/* it fades in as the sheet finishes rising */
+.keep-scroll:not(.gone):not(.reading) { animation: keep-in 0.6s 1.5s both; }
+@keyframes keep-in { from { opacity: 0; } to { opacity: 1; } }
+/* while you read it is lower, so it covers about a line of text */
+.keep-scroll.reading { background: linear-gradient(to bottom, rgba(32, 33, 35, 0), rgba(32, 33, 35, 0.94) 42%, rgb(32, 33, 35)); height: calc(6.4rem + var(--safe-b)); padding-bottom: calc(0.8rem + var(--safe-b)); gap: 0.4rem; }
+.keep-scroll.reading .keep-line { height: 22px; }
+.keep-scroll.gone { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .cue-arrow, .keep-line { animation: none; } }
 
-/* ── Third pass (Ocee, Dec 21) ───────────────────────────────────────────
-   Loading: an infinity sign traced over and over, centred on the still,
-   until the 3D scene fades in. */
+/* ── Loading ───────────────────────────────────────────────────────────── */
+/* The screen stays dark under an infinity sign traced over and over, then the
+   scene fades in once it's ready. */
+.veil { position: fixed; inset: 0; z-index: 1; background: #0b0c10; pointer-events: none; transition: opacity 0.7s ease; }
+.veil.done { opacity: 0; }
 .loader {
   position: fixed; left: 50%; top: 50%; z-index: 4;
   width: 92px; height: 46px; margin: -23px 0 0 -46px;
@@ -716,189 +526,6 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
 @keyframes inf-x { from { transform: translateX(-34.5px); } to { transform: translateX(34.5px); } }
 @keyframes inf-y { from { transform: translateY(-11.5px); } to { transform: translateY(11.5px); } }
 @media (prefers-reduced-motion: reduce) { .loader { --p: 4s; } }
-@media print { .loader { display: none !important; } }
-
-/* Opening view: white text over a dark gradient that rises from the bottom
-   of the screen and ends just above "about Octavio" */
-.hero::before,
-.hero::before {
-  background: linear-gradient(to bottom, rgba(10, 12, 18, 0) 50%, rgba(10, 12, 18, 0.5) 66%, rgba(10, 12, 18, 0.78) 100%);
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-@media (max-width: 640px) {
-  .hero::before {
-    background: linear-gradient(to bottom, rgba(10, 12, 18, 0) 56%, rgba(10, 12, 18, 0.5) 70%, rgba(10, 12, 18, 0.8) 100%);
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-}
-.hero h1, .hero .lead, .hero .eyebrow { color: #fff; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35); }
-.hero .eyebrow { color: rgba(255, 255, 255, 0.82); }
-
-/* Projects: the page ends where the sheet ends, so scrolling stops as soon
-   as the copyright reaches the bottom of the screen, with no bounce past it */
-.works .sheet { min-height: 0; }
-.sheet-credit { margin-top: 0; padding-top: 2.2rem; }
-.scroller { overscroll-behavior-y: none; }
-
-/* ── Fourth pass (Ocee, Dec 21) ──────────────────────────────────────────
-   Loading: the screen stays dark under the infinity sign, then the scene
-   fades in slowly once it's ready. Sits under the page text. */
-.veil { position: fixed; inset: 0; z-index: 1; background: #0b0c10; pointer-events: none; transition: opacity 0.7s ease; }
-.veil.done { opacity: 0; }
-@media print { .veil { display: none !important; } }
-
-/* the opening view's dark wash runs on past the bottom of the panel and
-   fades out there, so it has a soft edge while it scrolls up (and the
-   whole wash fades out on the way to the kiosco) */
-.hero::before {
-  bottom: calc(var(--sh, 100dvh) * -0.5);
-  background: linear-gradient(to bottom,
-    rgba(10, 12, 18, 0) 32%, rgba(10, 12, 18, 0.5) 44%, rgba(10, 12, 18, 0.78) 62%,
-    rgba(10, 12, 18, 0.6) 76%, rgba(10, 12, 18, 0) 100%);
-}
-@media (max-width: 640px) {
-  .hero::before {
-    background: linear-gradient(to bottom,
-      rgba(10, 12, 18, 0) 36%, rgba(10, 12, 18, 0.5) 46%, rgba(10, 12, 18, 0.8) 63%,
-      rgba(10, 12, 18, 0.6) 76%, rgba(10, 12, 18, 0) 100%);
-  }
-}
-
-/* "about Octavio" in a handwritten face (Gochi Hand has one weight, 400) */
-.hero h1 {
-  font-family: "Gochi Hand", "Bradley Hand", "Segoe Print", cursive;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 0.9;
-  font-size: clamp(2.04rem, 5.4vw, 3.96rem); /* 60% of the first size (Ocee, Dec 22) */
-}
-/* Gochi Hand is wider than the old face: a touch smaller on phones, so it stays on one line */
-@media (max-width: 640px) { .hero h1 { font-size: clamp(1.56rem, 7.8vw, 2.04rem); } }
-
-/* the stop dots on the right fade away as the projects sheet scrolls up */
-.stop-nav { transition: opacity 0.5s ease; }
-.stop-nav.away { opacity: 0; pointer-events: none; }
-
-/* Scroll prompt, last version (Ocee, Dec 21): just "Scroll" and an arrow,
-   bottom centre, on a slight dark gradient that stays at every stop but
-   the last. Replaces the glass pill. */
-.scroll-cue,
-.scroll-cue {
-  position: fixed;
-  top: auto; left: 0; right: 0; bottom: 0;
-  transform: none;
-  z-index: 2;
-  margin: 0;
-  height: calc(4.6rem + var(--safe-b));
-  padding: 0 0 calc(0.85rem + var(--safe-b));
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.1rem;
-  border: 0; border-radius: 0; box-shadow: none;
-  backdrop-filter: none; -webkit-backdrop-filter: none;
-  background: linear-gradient(to bottom, rgba(10, 12, 18, 0), rgba(10, 12, 18, 0.42));
-  color: #fff;
-  font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
-  pointer-events: none;
-}
-.scroll-cue .cue-arrow { font-size: 0.95rem; line-height: 1; }
-@media (max-width: 640px), (max-width: 900px) {
-  .scroll-cue { top: auto; bottom: 0; padding: 0 0 calc(0.6rem + var(--safe-b)); line-height: 1.1; height: calc(3.8rem + var(--safe-b)); }
-}
-
-/* phones (native snapping): the end of the projects sheet is a resting
-   point of its own, so a swipe down at the very end stays there instead of
-   snapping back up to the top of the section (Ocee, Dec 21) */
-.scroller.snap .works .sheet { scroll-snap-align: end; }
-
-/* skill pills under each project's two lines */
-.row .tags { margin-top: 0.7rem; }
-.row .tags span { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.78); border: 1px solid rgba(255, 255, 255, 0.1); }
-@media (max-width: 640px) { .row .tags { margin-top: 0.5rem; gap: 0.3rem; } .row .tags span { font-size: 0.7rem; padding: 0.15rem 0.5rem; } }
-
-/* the opening bio (Ocee, Dec 21): a short paragraph in place of the
-   three-word line, so a calmer size and a readable measure */
-.hero .lead { max-width: 34rem; font-size: clamp(1rem, 1.35vw, 1.2rem); line-height: 1.45; font-weight: 500; margin: 0.7rem 0 0; }
-@media (max-width: 640px) { .hero .lead { font-size: 0.95rem; line-height: 1.42; margin-top: 0.5rem; } }
-/* phones on their side: a wider measure keeps the bio at three lines, clear of the scroll prompt */
-@media (max-height: 480px) and (min-width: 641px) { .hero .lead { max-width: 37rem; } }
-
-/* DM Sans is a little wide: phones keep project titles on one line */
-@media (max-width: 640px) { .row-text h3 { font-size: 0.98rem; letter-spacing: -0.02em; } }
-
-/* a project with no picture yet gets a plain tile with its name */
-.row-thumb-empty {
-  display: grid; place-items: center; padding: 0.5rem; text-align: center;
-  font-weight: 600; font-size: 1.05rem; line-height: 1.15;
-  color: rgba(255, 255, 255, 0.85);
-  background: linear-gradient(135deg, #2b2d33, #3a3027);
-}
-@media (max-width: 640px) { .row-thumb-empty { font-size: 0.8rem; } }
-
-/* ── Readability pass (Ocee, Dec 21) ─────────────────────────────────────
-   Everything below reaches a contrast of 4.5 to 1 against what sits behind. */
-/* language switch: its own light track and darker letters, so ES no longer
-   fades into the tree, the Kiosco sign or the dark projects sheet */
-.lang { background: rgba(232, 232, 238, 0.86); }
-.lang button { color: #3a3a40; }
-/* stop cards: a darker glass, so the text holds over pale sand and sky */
-.card { background: rgba(18, 20, 26, 0.72); }
-@media (max-width: 640px), (pointer: coarse) and (max-width: 900px) {
-  .card { background: rgba(20, 22, 28, 0.76) !important; }
-}
-.sheet-credit { color: rgba(255, 255, 255, 0.6); }
-/* once the projects sheet reaches the top buttons, a strip of its own grey
-   sits behind them, so the project text no longer runs under them */
-.top-shade {
-  position: fixed; left: 0; right: 0; top: 0; z-index: 2;
-  height: calc(5.6rem + var(--safe-t));
-  background: linear-gradient(to bottom, #1f2023 72%, rgba(31, 32, 35, 0));
-  pointer-events: none; opacity: 0; transition: opacity 0.25s ease;
-}
-.top-shade.on { opacity: 1; }
-a.row { scroll-margin: calc(5.6rem + var(--safe-t)) 0 1.5rem; }
-
-/* Printing (Cmd+P / Save as PDF): black text on white, all of it */
-@media print {
-  @page { margin: 12mm 14mm; }
-  .top-shade, .skip, .row-link { display: none !important; }
-  .hero::before { display: none !important; }
-  .scroller, .hero { mask-image: none !important; -webkit-mask-image: none !important; }
-  .hero h1, .hero .lead, .hero .eyebrow, .card h2, .card ul, .card ul li::marker, .card .org, .card .org a,
-  .sheet > h2, .row h3, .row-line, .row .tags span, .sheet-credit { color: #000 !important; text-shadow: none !important; }
-  .hero h1 { font-size: 34pt !important; }
-  .hero .lead { max-width: none !important; }
-  .card { padding: 0.7rem 1rem !important; }
-  .works .sheet, .works.rise .sheet { transform: none !important; transition: none !important; background: #fff !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; display: block !important; }
-  .rows li { border-color: #ccc !important; break-inside: avoid; }
-  .row { grid-template-columns: 96px 1fr !important; padding: 0.5rem 0 !important; }
-  .row .tags span { background: none !important; border-color: #999 !important; }
-  .row-line { font-size: 0.88rem !important; line-height: 1.35 !important; }
-  .row .tags { margin-top: 0.4rem !important; }
-  .sheet-credit { padding-top: 0.8rem !important; }
-  .sheet > h2 { break-after: avoid; }
-}
-
-/* keyboard: "Skip to content" shows only while it has the focus */
-.skip {
-  position: fixed; left: 50%; top: calc(0.8rem + var(--safe-t)); z-index: 5;
-  transform: translate(-50%, -200%);
-  padding: 0.7rem 1.1rem; border-radius: 999px;
-  background: #fff; color: var(--label); font-size: 0.875rem; font-weight: 600; text-decoration: none;
-}
-.skip:focus { transform: translate(-50%, 0); outline: 3px solid var(--tint); outline-offset: 2px; }
-main:focus { outline: none; }
-/* the stop dots come back while the keyboard is on them */
-.stop-nav.away:focus-within { opacity: 1; }
-
-/* "Keep scrolling" stays on until the end of the projects page and only then
-   fades out (Ocee, Dec 21). While you read, its fade is lower, so it covers
-   about a line of text instead of a third of the screen. */
-.keep-scroll { transition: opacity 0.6s ease, height 0.4s ease; }
-.keep-scroll.reading { animation: none; background: linear-gradient(to bottom, rgba(32, 33, 35, 0), rgba(32, 33, 35, 0.94) 42%, rgb(32, 33, 35)); height: calc(6.4rem + var(--safe-b)); padding-bottom: calc(0.8rem + var(--safe-b)); gap: 0.4rem; }
-.keep-scroll.reading .keep-line { height: 22px; }
-
 /* While the 3D loads only the loading icon shows: no text, no buttons (Ocee,
    Dec 22). The class is set in index.html and taken off in App.tsx; the page
    then fades in with the scene. */
@@ -908,23 +535,25 @@ main:focus { outline: none; }
 }
 @keyframes ui-in { from { opacity: 0; } }
 
-/* ── Readability on pale ground (Dec 22) ─────────────────────────────────
-   The scroll prompt gets a soft dark glow of its own, just behind the words,
-   so it reads over the white tiles and the rug while the gradient across the
-   screen stays slight; the stop dots get a darker ring. */
-.scroll-cue {
-  background:
-    radial-gradient(ellipse 6.5rem 60% at 50% 60%, rgba(10, 12, 18, 0.46), rgba(10, 12, 18, 0.38) 30%, rgba(10, 12, 18, 0.16) 62%, rgba(10, 12, 18, 0.05) 84%, rgba(10, 12, 18, 0)),
-    linear-gradient(to bottom, rgba(10, 12, 18, 0), rgba(10, 12, 18, 0.42));
-  text-shadow: 0 0 2px rgba(10, 12, 18, 0.8), 0 0 5px rgba(10, 12, 18, 0.65), 0 1px 10px rgba(10, 12, 18, 0.5);
+/* ── Print (Cmd+P / Save as PDF): a plain one-column résumé, black on white ── */
+@media print {
+  @page { margin: 12mm 14mm; }
+  html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
+  .poster, .canvas-wrap, .veil, .loader, .sunrays, .grain, .actions, .topbar, .top-shade, .stop-nav, .scroll-cue, .keep-scroll,
+  .skip, .sr-only, .row-link, .hero::before { display: none !important; }
+  .scroller { position: static !important; height: auto !important; overflow: visible !important; }
+  .panel { min-height: 0 !important; height: auto !important; display: block !important; padding: 0.6rem 0 !important; background: none !important; }
+  a, .hero h1, .hero .lead, .hero .eyebrow, .card h2, .card ul, .card ul li::marker, .card .org, .card .org a,
+  .sheet > h2, .row h3, .row-line, .tags span, .sheet-credit { color: #000 !important; text-shadow: none !important; }
+  .hero h1 { font-size: 34pt !important; }
+  .hero .lead { max-width: none !important; }
+  .card { max-width: none !important; padding: 0.7rem 1rem !important; border: 1px solid #ddd !important; background: #fff !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; break-inside: avoid; }
+  .works .sheet, .works.rise .sheet { transform: none !important; transition: none !important; color: #000; background: #fff !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; display: block !important; }
+  .sheet > h2 { break-after: avoid; }
+  .rows li { border-color: #ccc !important; break-inside: avoid; }
+  .row { grid-template-columns: 96px 1fr !important; padding: 0.5rem 0 !important; }
+  .row-line { font-size: 0.88rem !important; line-height: 1.35 !important; }
+  .tags { margin-top: 0.4rem !important; }
+  .tags span { background: none !important; border-color: #999 !important; }
+  .sheet-credit { padding-top: 0.8rem !important; }
 }
-.stop-nav button::before { box-shadow: 0 0 0 1.5px rgba(15, 18, 28, 0.55); }
-@media (max-width: 640px) {
-  /* easier to tap */
-  .actions a.icon-link { width: 40px; }
-  /* on the last stop the dots would sit on the projects sheet */
-  .stop-nav.last:not(:focus-within) { opacity: 0; pointer-events: none; }
-}
-/* phones: one description per project, so the next project shows too; the
-   rest is on the project's own page (and still in print) */
-@media screen and (max-width: 640px) { .row-detail { display: none; } }

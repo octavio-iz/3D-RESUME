@@ -9,7 +9,7 @@ import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
 import { refreshSunShadow } from "./sunShadow";
 import { addInkHulls } from "./Primitives";
-import { bend, makeRig, midJoint, modelPos, orient, resetRig, V } from "./avatarRig";
+import { bend, dup, FINGERS, makeRig, midJoint, modelPos, orient, resetRig, startPose, V, v } from "./avatarRig";
 
 // The reader on the mango-tree bench, from Ocee's avatar file (compressed to
 // reader.glb), posed in code: sitting, the book in both hands, head bowed
@@ -108,7 +108,7 @@ export function ReaderAvatar({ position }: { position: V3 }) {
     return { axis: V(0, 1, 0).applyQuaternion(hb.clone().invert()).normalize(), q: new THREE.Quaternion() };
   }, [rig, b]);
   const moveHead = (t: number) => {
-    bend(rig, b.Head, V(1, 0, 0), 0.22 + Math.sin(t * 0.7) * 0.03);
+    bend(rig, b.Head, v(1, 0, 0), 0.22 + Math.sin(t * 0.7) * 0.03);
     b.Head.quaternion.multiply(yaw.q.setFromAxisAngle(yaw.axis, Math.sin(t * 0.23) * 0.08));
   };
 
@@ -120,7 +120,6 @@ export function ReaderAvatar({ position }: { position: V3 }) {
   // more arm than she has, so the hand stays attached and the arm stays out
   // in front of her body.
   const grip = useMemo<BookGrip>(() => ({ pinch: null }), []);
-  const tmp = useMemo(() => ({ a: V(0, 0, 0), q: new THREE.Quaternion() }), []);
   // the wrist's bend limit and the finger curl leave the fingertips a little
   // off the corner, so the wrist is shifted by what was missing
   const nudge = useMemo(() => V(0, 0, 0), []);
@@ -130,7 +129,7 @@ export function ReaderAvatar({ position }: { position: V3 }) {
     const tip = b.RightHandIndex3.getObjectByName("RightHandIndex4") ?? b.RightHandIndex3;
     for (let i = 0; i < 2; i++) {
       arm(-1, 1);
-      const P = rig.scene.worldToLocal(grip.pinch.getWorldPosition(tmp.a));
+      const P = rig.scene.worldToLocal(grip.pinch.getWorldPosition(v(0, 0, 0)));
       nudge.add(P.sub(modelPos(rig, tip))).clampLength(0, 0.14);
     }
   };
@@ -138,56 +137,56 @@ export function ReaderAvatar({ position }: { position: V3 }) {
     const side = sd > 0 ? "Left" : "Right";
     const S = modelPos(rig, b[side + "Arm"]);
     // wrists just outside the book's side edges, a little behind its middle
-    const T = V(sd * (BOOK_HALF + 0.01), BOOK[1] - 0.075, BOOK[2] - 0.07).sub(offset);
+    const T = v(sd * (BOOK_HALF + 0.01), BOOK[1] - 0.075, BOOK[2] - 0.07).sub(offset);
     // palm against the book's edge, thumb on the cover's front
-    const F = V(-sd * 0.45, 0.15, 1).normalize();
-    const U = V(0, 1, -0.15).normalize();
-    const foreUp = V(0, 1, 0);
+    const F = v(-sd * 0.45, 0.15, 1).normalize();
+    const U = v(0, 1, -0.15).normalize();
+    const foreUp = v(0, 1, 0);
     if (w > 0 && grip.pinch) {
       // fingertips on the corner (model space); wrist a hand's length below,
       // out to her side and a touch nearer her, so fingers point at the corner
-      const P = rig.scene.worldToLocal(grip.pinch.getWorldPosition(tmp.a));
-      const dir = V(-sd * 0.9, 0.1, 0.35).normalize();
-      const Wr = P.clone().addScaledVector(dir, -HAND_REACH).add(V(0, 0.04, 0)).add(nudge); // wrist a little above the corner
+      const P = rig.scene.worldToLocal(grip.pinch.getWorldPosition(v(0, 0, 0)));
+      const dir = v(-sd * 0.9, 0.1, 0.35).normalize();
+      const Wr = dup(P).addScaledVector(dir, -HAND_REACH).add(v(0, 0.04, 0)).add(nudge); // wrist a little above the corner
       T.lerp(Wr, w);
-      F.lerp(dir.clone().add(V(0, -0.25, 0)).normalize(), w).normalize(); // fingers tip down onto the page
+      F.lerp(dup(dir).add(v(0, -0.25, 0)).normalize(), w).normalize(); // fingers tip down onto the page
       // palm down over the corner, thumb toward her: the fingertips come
       // down onto the page and pinch it with the thumb from above
-      U.lerp(V(0, -0.25, -1).normalize(), w).normalize();
-      foreUp.lerp(V(0, 0.3, -1).normalize(), w).normalize();
+      U.lerp(v(0, -0.25, -1).normalize(), w).normalize();
+      foreUp.lerp(v(0, 0.3, -1).normalize(), w).normalize();
     }
     // on the way to the corner and back, the hand rides up and back over the
     // turning page in an arc (Ocee: it went through the page on the return)
     if (lift > 0) {
-      T.add(V(sd * 0.03 * lift, 0.11 * lift, -0.06 * lift));
-      F.add(V(0, 0.5 * lift, 0)).normalize();
+      T.add(v(sd * 0.03 * lift, 0.11 * lift, -0.06 * lift));
+      F.add(v(0, 0.5 * lift, 0)).normalize();
     }
     // never past arm's length
     const reach = (len.upper + len.fore) * 0.97;
-    const d = T.clone().sub(S);
+    const d = dup(T).sub(S);
     if (d.length() > reach) T.copy(S).addScaledVector(d.normalize(), reach);
-    const E = midJoint(S, T, len.upper, len.fore, V(sd * 0.7, -1, -0.2));
-    const f0 = V(sd, 0, 0), u0 = V(0, 0, 1);
-    orient(rig, b[side + "Arm"], f0, u0, E.clone().sub(S), V(-sd * 0.3, 0, 1));
-    const fore = T.clone().sub(modelPos(rig, b[side + "ForeArm"])).normalize();
+    const E = midJoint(S, T, len.upper, len.fore, v(sd * 0.7, -1, -0.2));
+    const f0 = v(sd, 0, 0), u0 = v(0, 0, 1);
+    orient(rig, b[side + "Arm"], f0, u0, dup(E).sub(S), v(-sd * 0.3, 0, 1));
+    const fore = dup(T).sub(modelPos(rig, b[side + "ForeArm"])).normalize();
     orient(rig, b[side + "ForeArm"], f0, u0, fore, foreUp);
     // keep the wrist bend natural
     const maxBend = 0.9;
     const ang = fore.angleTo(F);
     if (ang > maxBend) {
-      const axis = V(0, 0, 0).crossVectors(fore, F).normalize();
+      const axis = v(0, 0, 0).crossVectors(fore, F).normalize();
       F.copy(fore).applyAxisAngle(axis, maxBend);
     }
     orient(rig, b[side + "Hand"], f0, u0, F, U);
     // fingers wrap round behind the cover; for the page they ease to a light pinch
-    const curl = V(0, 0, -sd);
-    ["Index", "Middle", "Ring", "Pinky"].forEach((f, fi) => {
+    const curl = v(0, 0, -sd);
+    FINGERS.forEach((f, fi) => {
       const base = [1.0, 1.1, 1.15, 1.2][fi];
       const c = base * (1 - w) + [0.12, 0.28, 0.38, 0.48][fi] * w; // index slides under the corner, the rest relax
       for (let j = 1; j <= 3; j++) bend(rig, b[`${side}Hand${f}${j}`], curl, c * (j === 1 ? 0.8 : 0.75));
     });
     // thumb pressed onto the pages (mirrored axis for the left hand)
-    for (let j = 1; j <= 3; j++) bend(rig, b[`${side}HandThumb${j}`], V(0, sd, 0), (j === 1 ? 0.35 : 0.45) * (1 - w) + 0.55 * w);
+    for (let j = 1; j <= 3; j++) bend(rig, b[`${side}HandThumb${j}`], v(0, sd, 0), (j === 1 ? 0.35 : 0.45) * (1 - w) + 0.55 * w);
   };
   const lastW = useRef(0);
   const turnWeight = (t: number) => {
@@ -200,6 +199,7 @@ export function ReaderAvatar({ position }: { position: V3 }) {
 
   useFrame((st) => {
     const t = st.clock.elapsedTime;
+    startPose();
     if (posed.current) {
       moveHead(t);
       const w = turnWeight(t);
@@ -216,21 +216,21 @@ export function ReaderAvatar({ position }: { position: V3 }) {
     posed.current = true;
     resetRig(rig);
     // leaning back against the bench, relaxed, head tipped down to the book
-    bend(rig, b.Spine, V(1, 0, 0), -0.34);
-    bend(rig, b.Spine1, V(1, 0, 0), -0.08);
-    bend(rig, b.Spine2, V(1, 0, 0), 0.04);
-    bend(rig, b.Neck, V(1, 0, 0), 0.44);
+    bend(rig, b.Spine, v(1, 0, 0), -0.34);
+    bend(rig, b.Spine1, v(1, 0, 0), -0.08);
+    bend(rig, b.Spine2, v(1, 0, 0), 0.04);
+    bend(rig, b.Neck, v(1, 0, 0), 0.44);
     moveHead(t);
 
     for (const sd of [1, -1]) {
       const side = sd > 0 ? "Left" : "Right";
       // legs: thighs forward along the seat, shins down, feet on the ground
       const hip = modelPos(rig, b[side + "UpLeg"]);
-      const ankle = V(hip.x + sd * 0.02, len.ankle - offset.y, hip.z + len.thigh * 1.0);
-      const knee = midJoint(hip, ankle, len.thigh, len.shin, V(0, 1, 1));
-      const down = V(0, -1, 0), front = V(0, 0, 1);
-      orient(rig, b[side + "UpLeg"], down, front, knee.clone().sub(hip), V(0, 1, 0));
-      orient(rig, b[side + "Leg"], down, front, ankle.clone().sub(modelPos(rig, b[side + "Leg"])), V(0, 0, 1));
+      const ankle = v(hip.x + sd * 0.02, len.ankle - offset.y, hip.z + len.thigh * 1.0);
+      const knee = midJoint(hip, ankle, len.thigh, len.shin, v(0, 1, 1));
+      const down = v(0, -1, 0), front = v(0, 0, 1);
+      orient(rig, b[side + "UpLeg"], down, front, dup(knee).sub(hip), v(0, 1, 0));
+      orient(rig, b[side + "Leg"], down, front, dup(ankle).sub(modelPos(rig, b[side + "Leg"])), v(0, 0, 1));
 
       arm(sd, 0);
     }

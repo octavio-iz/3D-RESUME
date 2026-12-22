@@ -45,7 +45,7 @@ function modelQuat(rig: Rig, o: THREE.Object3D, out: THREE.Quaternion) {
 // Walks only the bone's own parent chain (not the whole model) and keeps
 // everything relative to the model root, so it's cheap to call per frame.
 const _mp = new THREE.Matrix4();
-export function modelPos(rig: Rig, b: THREE.Object3D, out = new THREE.Vector3()) {
+export function modelPos(rig: Rig, b: THREE.Object3D, out = v(0, 0, 0)) {
   _mp.compose(b.position, b.quaternion, b.scale);
   for (let p = b.parent; p && p !== rig.scene; p = p.parent) {
     _m.compose(p.position, p.quaternion, p.scale);
@@ -93,13 +93,27 @@ export function bend(rig: Rig, b: THREE.Object3D | undefined, axis: THREE.Vector
 // Two-bone reach: where the middle joint goes for a chain of lengths a, b
 // from S to T, bending toward `pole`.
 export function midJoint(S: THREE.Vector3, T: THREE.Vector3, a: number, b: number, pole: THREE.Vector3) {
-  const dir = T.clone().sub(S);
+  const dir = dup(T).sub(S);
   const d = Math.min(Math.max(dir.length(), Math.abs(a - b) + 1e-3), a + b - 1e-3);
   dir.normalize();
   const along = (a * a - b * b + d * d) / (2 * d);
   const h = Math.sqrt(Math.max(a * a - along * along, 0));
-  const side = pole.clone().addScaledVector(dir, -pole.dot(dir)).normalize();
-  return S.clone().addScaledVector(dir, along).addScaledVector(side, h);
+  const side = dup(pole).addScaledVector(dir, -pole.dot(dir)).normalize();
+  return dup(S).addScaledVector(dir, along).addScaledVector(side, h);
 }
 
+// A vector to keep.
 export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+// Throwaway vectors for one pose: v() makes one and dup() copies one, both out
+// of a pool that startPose() hands back, so posing every frame leaves nothing
+// for the browser to clean up. Never keep one past the pose it was made in.
+const pool: THREE.Vector3[] = [];
+let used = 0;
+export const startPose = () => {
+  used = 0;
+};
+export const v = (x: number, y: number, z: number) => (pool[used++] ??= new THREE.Vector3()).set(x, y, z);
+export const dup = (o: THREE.Vector3) => v(o.x, o.y, o.z);
+
+export const FINGERS = ["Index", "Middle", "Ring", "Pinky"] as const;
