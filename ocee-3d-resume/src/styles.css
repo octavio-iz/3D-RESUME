@@ -942,3 +942,44 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
   background: linear-gradient(135deg, #2b2d33, #3a3027);
 }
 @media (max-width: 640px) { .row-thumb-empty { font-size: 0.95rem; } }
+
+/* ── Readability pass (Ocee, Dec 21) ─────────────────────────────────────
+   Everything below reaches a contrast of 4.5 to 1 against what sits behind. */
+/* language switch: its own light track and darker letters, so ES no longer
+   fades into the tree, the Kiosco sign or the dark projects sheet */
+.lang { background: rgba(232, 232, 238, 0.86); }
+.lang button { color: #3a3a40; }
+/* stop cards: a darker glass, so the text holds over pale sand and sky */
+.card { background: rgba(18, 20, 26, 0.72); }
+@media (max-width: 640px), (pointer: coarse) and (max-width: 900px) {
+  .card { background: rgba(20, 22, 28, 0.76) !important; }
+}
+.sheet-credit { color: rgba(255, 255, 255, 0.6); }
+/* once the projects sheet reaches the top buttons, a strip of its own grey
+   sits behind them, so the project text no longer runs under them */
+.top-shade {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 2;
+  height: calc(5.6rem + var(--safe-t));
+  background: linear-gradient(to bottom, #1f2023 72%, rgba(31, 32, 35, 0));
+  pointer-events: none; opacity: 0; transition: opacity 0.25s ease;
+}
+.top-shade.on { opacity: 1; }
+a.row { scroll-margin: calc(5.6rem + var(--safe-t)) 0 1.5rem; }
+
+/* Printing (Cmd+P / Save as PDF): black text on white, all of it */
+@media print {
+  @page { margin: 16mm; }
+  .top-shade, .skip, .row-link { display: none !important; }
+  .hero::before { display: none !important; }
+  .scroller, .hero { mask-image: none !important; -webkit-mask-image: none !important; }
+  .hero h1, .hero .lead, .hero .eyebrow, .card h2, .card ul, .card ul li::marker, .card .org, .card .org a,
+  .sheet > h2, .row h3, .row-line, .row .tags span, .sheet-credit { color: #000 !important; text-shadow: none !important; }
+  .hero h1 { font-size: 34pt !important; }
+  .hero .lead { max-width: none !important; }
+  .card { padding: 0.7rem 1rem !important; }
+  .works .sheet, .works.rise .sheet { transform: none !important; transition: none !important; background: #fff !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; display: block !important; }
+  .rows li { border-color: #ccc !important; break-inside: avoid; }
+  .row { grid-template-columns: 110px 1fr !important; padding: 0.7rem 0 !important; }
+  .row .tags span { background: none !important; border-color: #999 !important; }
+  .sheet > h2 { break-after: avoid; }
+}

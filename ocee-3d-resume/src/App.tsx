@@ -64,6 +64,9 @@ export default function App() {
   // last stop: the "keep scrolling" fade shows until the visitor scrolls
   // into the projects sheet
   const [sheetIn, setSheetIn] = useState(false);
+  // the sheet has reached the top buttons: put its grey behind them
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const [underBar, setUnderBar] = useState(false);
   useEffect(
     () =>
       onScrollMove(() => {
@@ -72,6 +75,8 @@ export default function App() {
         if (!el || !w) return;
         const inside = el.scrollTop > w.offsetTop + 40;
         setSheetIn((v) => (v === inside ? v : inside));
+        const under = !!sheetRef.current && el.scrollTop > sheetRef.current.offsetTop - 64;
+        setUnderBar((v) => (v === under ? v : under));
       }),
     [],
   );
@@ -169,7 +174,7 @@ export default function App() {
               sheet that pulls up from the bottom over the last view, the
               projects in rows split by hairlines, the credit at its foot */}
           <section className={`panel works${active === STOP_NAMES.length - 1 ? " rise" : ""}`} aria-label={STOP_NAMES[STOP_NAMES.length - 1]} ref={worksRef}>
-            <div className="sheet">
+            <div className="sheet" ref={sheetRef}>
               <h2>{ui.works}</h2>
               <ul className="rows">
                 {works.map((w) => (
@@ -219,6 +224,7 @@ export default function App() {
           <i className="keep-line" />
         </div>
       )}
+      <div className={`top-shade${underBar ? " on" : ""}`} aria-hidden="true" />
       {/* quick links for visitors who want the essentials in one click */}
       <nav className="actions" aria-label={ui.quick}>
         <button type="button" onClick={() => goToStop(STOP_NAMES.length - 1)}>
