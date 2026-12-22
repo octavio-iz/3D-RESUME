@@ -410,6 +410,11 @@ const FRAG_FOG = /* glsl */ `
 #ifdef USE_FOG
 {
   float fd = vFogDepth;
+  #ifdef SURF_LITE
+  // portrait phones stand 1.4x further back (CameraRig), so the bands move
+  // back too; otherwise the first one washes lilac over the house itself
+  fd /= 1.4;
+  #endif
   float fe = max( fwidth( fd ) * 1.5, 0.9 );
   float b1 = smoothstep( 23.0 - fe, 23.0 + fe, fd );
   float b2 = smoothstep( 33.0 - fe, 33.0 + fe, fd );
@@ -424,7 +429,9 @@ const FRAG_FOG = /* glsl */ `
   hCol = mix( hCol, h3, b3 );
   hCol = mix( hCol, h4, b4 );
   float hAmt = b1 * 0.22 + b2 * 0.26 + b3 * 0.26 + b4 * 0.22;
-  gl_FragColor.rgb = mix( gl_FragColor.rgb, hCol, hAmt );
+  // phones draw straight to the screen, where the colour is already sRGB by
+  // now, so the haze has to be converted too (it turned dark green without)
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, linearToOutputTexel( vec4( hCol, 1.0 ) ).rgb, hAmt );
 }
 #endif
 `;
