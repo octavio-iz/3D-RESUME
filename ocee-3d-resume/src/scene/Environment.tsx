@@ -1851,7 +1851,7 @@ void main() {
 
   // Hard-edged gouache colour bands (blue-leaning Miami palette, no sun disc)
   vec3 cGround = toLin( vec3( 1.00, 0.91, 0.80 ) ); // warm cream-apricot below horizon
-  vec3 cHoriz  = toLin( vec3( 0.85, 0.94, 0.92 ) ); // mint-mist horizon wash
+  vec3 cHoriz  = toLin( vec3( 0.84, 0.894, 0.973 ) ); // the fog colour, so the mist runs on into the sky
   vec3 cLow    = toLin( vec3( 0.74, 0.90, 0.96 ) ); // airy pastel aqua-blue
   vec3 cMid    = toLin( vec3( 0.53, 0.80, 0.96 ) ); // Miami sky blue
   vec3 cHigh   = toLin( vec3( 0.34, 0.66, 0.92 ) ); // bright cerulean
@@ -1859,7 +1859,8 @@ void main() {
 
   vec3 col = cGround;
   col = mix( col, cHoriz,  smoothstep( -0.015 - fw, -0.015 + fw, yb ) );
-  col = mix( col, cLow,    smoothstep(  0.045 - fw,  0.045 + fw, yb ) );
+  // the lowest step is a soft gradient (Ocee: mist fades, it doesn't step)
+  col = mix( col, cLow,    smoothstep(  0.0,  0.13, y ) );
   col = mix( col, cMid,    smoothstep(  0.140 - fw,  0.140 + fw, yb ) );
   col = mix( col, cHigh,   smoothstep(  0.270 - fw,  0.270 + fw, yb ) );
   col = mix( col, cZenith, smoothstep(  0.440 - fw,  0.440 + fw, yb ) );
