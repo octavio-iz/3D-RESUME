@@ -9,7 +9,7 @@ import {
   DepthOfField,
   ChromaticAberration,
 } from "@react-three/postprocessing";
-import { BlendFunction, type DepthOfFieldEffect } from "postprocessing";
+import { BlendFunction, type DepthOfFieldEffect, type EffectComposer as Composer } from "postprocessing";
 import { cameraFocus } from "./CameraRig";
 import { LigneClaire } from "./LigneClaire";
 import { PaletteLut } from "./PaletteLut";
@@ -27,13 +27,21 @@ export default function Effects() {
     if (dof.current) dof.current.target = cameraFocus;
   }, []);
   // Deeper zone of sharpness on far views, so the whole house stays crisp.
-  const { camera } = useThree();
+  const { camera, size, viewport } = useThree();
+  // The composer only resizes itself when the window does. When a slow
+  // machine drops to 1x pixels (see SceneCanvas) it kept drawing at the old
+  // size, so nothing got faster, and the contact shading, out of step with
+  // the canvas, drew a blocky dark band across the sand.
+  const composer = useRef<Composer>(null);
+  useEffect(() => {
+    composer.current?.setSize(size.width, size.height);
+  }, [viewport.dpr, size]);
   useFrame(() => {
     if (!dof.current) return;
     dof.current.cocMaterial.focusRange = Math.max(4, camera.position.distanceTo(cameraFocus) * 0.4);
   });
   return (
-    <EffectComposer multisampling={4} enableNormalPass>
+    <EffectComposer ref={composer} multisampling={4} enableNormalPass>
       <SSAO
         blendFunction={BlendFunction.MULTIPLY}
         samples={24}
