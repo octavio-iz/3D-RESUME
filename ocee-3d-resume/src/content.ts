@@ -212,7 +212,7 @@ const en: Copy = {
     scroll: "Scroll",
   },
   meta: {
-    title: "Octavio Izaurralde · Sustainability and climate data",
+    title: "about Octavio",
     description:
       "Octavio Izaurralde: sustainability, climate data and brand storytelling, told through a 3D kiosco house in Miami.",
   },
@@ -353,7 +353,7 @@ const es: Copy = {
     scroll: "Deslizá",
   },
   meta: {
-    title: "Octavio Izaurralde · Sustentabilidad y datos climáticos",
+    title: "sobre Octavio",
     description:
       "Octavio Izaurralde: sustentabilidad, datos climáticos y narrativa de marca, contados en una casa-kiosco 3D en Miami.",
   },
