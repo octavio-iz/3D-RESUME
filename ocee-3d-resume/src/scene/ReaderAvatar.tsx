@@ -121,6 +121,19 @@ export function ReaderAvatar({ position }: { position: V3 }) {
   // in front of her body.
   const grip = useMemo<BookGrip>(() => ({ pinch: null }), []);
   const tmp = useMemo(() => ({ a: V(0, 0, 0), q: new THREE.Quaternion() }), []);
+  // the wrist's bend limit and the finger curl leave the fingertips a little
+  // off the corner, so the wrist is shifted by what was missing
+  const nudge = useMemo(() => V(0, 0, 0), []);
+  const touchPage = () => {
+    if (!grip.pinch) return;
+    // the very tip isn't a skinned bone, so it's found by name
+    const tip = b.RightHandIndex3.getObjectByName("RightHandIndex4") ?? b.RightHandIndex3;
+    for (let i = 0; i < 2; i++) {
+      arm(-1, 1);
+      const P = rig.scene.worldToLocal(grip.pinch.getWorldPosition(tmp.a));
+      nudge.add(P.sub(modelPos(rig, tip))).clampLength(0, 0.14);
+    }
+  };
   const arm = (sd: number, w: number, lift = 0) => {
     const side = sd > 0 ? "Left" : "Right";
     const S = modelPos(rig, b[side + "Arm"]);
@@ -135,7 +148,7 @@ export function ReaderAvatar({ position }: { position: V3 }) {
       // out to her side and a touch nearer her, so fingers point at the corner
       const P = rig.scene.worldToLocal(grip.pinch.getWorldPosition(tmp.a));
       const dir = V(-sd * 0.9, 0.1, 0.35).normalize();
-      const Wr = P.clone().addScaledVector(dir, -HAND_REACH).add(V(0, 0.04, 0)); // wrist a little above the corner
+      const Wr = P.clone().addScaledVector(dir, -HAND_REACH).add(V(0, 0.04, 0)).add(nudge); // wrist a little above the corner
       T.lerp(Wr, w);
       F.lerp(dir.clone().add(V(0, -0.25, 0)).normalize(), w).normalize(); // fingers tip down onto the page
       // palm down over the corner, thumb toward her: the fingertips come
@@ -195,6 +208,7 @@ export function ReaderAvatar({ position }: { position: V3 }) {
       const c = pageClock(t);
       const back = c >= PAGE_RELEASE && c < PAGE_RELEASE + 0.9;
       const lift = Math.sin(Math.PI * Math.min(1, w)) * (back ? 1 : 0.5);
+      if (w > 0) touchPage();
       if (w > 0 || lastW.current > 0) arm(-1, w, lift);
       lastW.current = w;
       return;
