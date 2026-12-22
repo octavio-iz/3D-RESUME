@@ -130,12 +130,12 @@ const en: Copy = {
     {
       spot: "The mango tree",
       period: "Always",
-      role: "Other interests",
+      role: "Interests",
       org: "Visual arts and speculative futures",
       points: [
+        "Solarpunk futures: cities that run on sun, shade and shared gardens.",
         "Shoots action and sports photography, mostly polo.",
         "Into astrophotography and the night sky.",
-        "Solarpunk futures: cities that run on sun, shade and shared gardens.",
         // TO FILL: something people remember you by
       ],
     },
@@ -277,12 +277,12 @@ const es: Copy = {
     {
       spot: "El mango",
       period: "Siempre",
-      role: "Otros intereses",
+      role: "Intereses",
       org: "Artes visuales y futuros especulativos",
       points: [
+        "Futuros solarpunk: ciudades que funcionan con sol, sombra y huertas compartidas.",
         "Fotografía de acción y deportes, sobre todo polo.",
         "También astrofotografía y el cielo nocturno.",
-        "Futuros solarpunk: ciudades que funcionan con sol, sombra y huertas compartidas.",
       ],
     },
   ],
