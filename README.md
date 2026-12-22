@@ -21,7 +21,7 @@ A scroll-driven 3D résumé: a solarpunk kiosco house on a Miami street. Each sc
 
 ## Built with AI
 
-[I designed this site and built it with AI coding assistants. I set the look, the story and every locked decision, asked for each change and reviewed each round on a phone and a desktop. Edit this paragraph so it matches exactly what you did.]
+I designed this site and built it with AI coding assistants, Claude and Gemini. I set the look, the story and every locked decision, asked for each change and reviewed each round on a phone and a desktop.
 
 ## Author
 
