@@ -21,6 +21,7 @@ Everything is built from simple shapes in code, apart from the two avatar models
 - `src/scene/CameraRig.tsx`: camera movement, portrait framing, floating labels (they fade out after the hero).
 - `src/scene/House.tsx`: facade, kiosco, door + studio, roof, mural, battery, refill tap, solar heater.
 - `src/scene/Environment.tsx`: street, bikes, garden, mango tree, palms, swamp, gators, sky, clouds.
+- `src/scene/deuxChevaux.ts`: the Citroën 2CV's curves, traced from a side view of the real car, and the surfaces built from them; `Citroen2CV.tsx` assembles and drives it.
 - `src/scene/Primitives.tsx`: shared geometry/material caches, `Box`, `Tube`, `Leaves`, `Instanced`.
 - `src/scene/StaticBatch.tsx`: merges all static meshes into a few draw calls at load (see below).
 - `src/scroll.ts`: one stop per swipe; a link for each stop (`#intro` … `#works`, see `SLUGS`); tall panels scroll natively until their edge; `goToStop`, `onActiveIndex`.
