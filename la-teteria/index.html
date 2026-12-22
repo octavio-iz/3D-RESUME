@@ -19,8 +19,9 @@
 <style>
 /* green, terracotta, lavender and gold are read from the logo file */
 :root{color-scheme:light;--green:#1c5d20;--ink:#1d2a1e;--dim:#536055;--line:#dfe6df}
+@font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(../fonts/dm-sans.woff2) format("woff2")}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#fff;color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#fff;color:var(--ink);font:17px/1.55 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(14px + env(safe-area-inset-top)) max(20px,4vw) 14px}
 header a{color:var(--green);text-decoration:none;font-weight:500;display:inline-flex;align-items:center;min-height:44px}
 header a:hover{text-decoration:underline;text-underline-offset:4px}
