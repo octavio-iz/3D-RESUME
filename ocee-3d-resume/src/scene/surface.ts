@@ -125,6 +125,13 @@ uniform sampler2D uSurfNoise;
 uniform float uSurfTime;
 uniform int uSurfKind;
 uniform float uSurfNoSweep;
+// The studio room and the whole front wall (house frame, metres; see palette.ts).
+// The kiosco room is left out, so the sweep still tints Ocee behind the counter.
+bool sweepBlocked( vec3 p ) {
+  bool frontWall = p.z > 2.3 && p.z < 2.72 && abs( p.x ) < 3.53;
+  bool studio = p.x > 0.05 && p.x < 3.53 && p.z > -2.5 && p.z < 2.72;
+  return p.y < 3.39 && ( frontWall || studio );
+}
 uniform float uSurfBump;
 varying vec3 vSWPos;
 varying vec3 vSWNrm;
@@ -436,9 +443,11 @@ const LIGHTS_BEGIN =
   // The murals sit out the travelling sun sweep (Ocee, Dec 21). It swings round
   // to their wall mid-move, and the flat light steps below turned that into a
   // pale flash. SunSweep is the last directional light in Scene.tsx.
+  // The studio and the front wall sit it out too: the sweep has no shadow, so it
+  // came through the roof and grew a pale disc around the lamp's light.
   .replace(
     "getDirectionalLightInfo( directionalLight, directLight );",
-    "getDirectionalLightInfo( directionalLight, directLight );\n\t\tif ( UNROLLED_LOOP_INDEX == NUM_DIR_LIGHTS - 1 && uSurfNoSweep > 0.5 ) directLight.color = vec3( 0.0 );",
+    "getDirectionalLightInfo( directionalLight, directLight );\n\t\tif ( UNROLLED_LOOP_INDEX == NUM_DIR_LIGHTS - 1 && ( uSurfNoSweep > 0.5 || sweepBlocked( vSWPos ) ) ) directLight.color = vec3( 0.0 );",
   );
 
 // Patches a material in place. Safe to call more than once.
