@@ -176,11 +176,11 @@ const en: Copy = {
       href: "./kiosco/?lang=en",
     },
     {
-      title: "La Tetería logo",
-      description: "Logo design for La Tetería, first drawn in Procreate for its Instagram profile.",
-      detail: "Followed by a vector logo kit for its social media team.",
+      title: "La Tetería design system",
+      description: "Design system for La Tetería: main logo, five logo versions, five brand colors and a usage guide.",
+      detail: "It began as a logo hand-drawn in Procreate for Instagram and grew into a vector kit for its social media team.",
       thumb: "./thumbs/la-teteria.webp",
-      tags: ["Logo design", "Procreate", "Vector"],
+      tags: ["Design system", "Logo design", "Vector"],
       href: "./la-teteria/?lang=en",
     },
     {
@@ -327,11 +327,11 @@ const es: Copy = {
       href: "./kiosco/?lang=es",
     },
     {
-      title: "Logo de La Tetería",
-      description: "Diseño de logo para La Tetería, dibujado primero en Procreate para su perfil de Instagram.",
-      detail: "Después, un kit vectorial del logo para su equipo de redes.",
+      title: "Sistema de diseño de La Tetería",
+      description: "Sistema de diseño para La Tetería: logo principal, cinco versiones, cinco colores de marca y una guía de uso.",
+      detail: "Empezó como un logo dibujado a mano en Procreate para Instagram y creció hasta ser un kit vectorial para su equipo de redes.",
       thumb: "./thumbs/la-teteria.webp",
-      tags: ["Diseño de logo", "Procreate", "Vector"],
+      tags: ["Sistema de diseño", "Diseño de logo", "Vector"],
       href: "./la-teteria/?lang=es",
     },
     {
