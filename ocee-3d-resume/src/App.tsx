@@ -65,6 +65,8 @@ export default function App() {
   // last stop: the "keep scrolling" fade shows until the visitor scrolls
   // into the projects sheet
   const [sheetIn, setSheetIn] = useState(false);
+  // the very end of the page: only there does "Keep scrolling" go
+  const [atEnd, setAtEnd] = useState(false);
   // the sheet has reached the top buttons: put its grey behind them
   const sheetRef = useRef<HTMLDivElement>(null);
   const [underBar, setUnderBar] = useState(false);
@@ -76,6 +78,8 @@ export default function App() {
         if (!el || !w) return;
         const inside = el.scrollTop > w.offsetTop + 40;
         setSheetIn((v) => (v === inside ? v : inside));
+        const end = el.scrollTop + el.clientHeight >= el.scrollHeight - 40;
+        setAtEnd((v) => (v === end ? v : end));
         const under = !!sheetRef.current && el.scrollTop > sheetRef.current.offsetTop - 64;
         setUnderBar((v) => (v === under ? v : under));
       }),
@@ -301,7 +305,7 @@ export default function App() {
         </div>
       )}
       {active === STOP_NAMES.length - 1 && (
-        <div className={`keep-scroll${sheetIn ? " gone" : ""}`} aria-hidden="true">
+        <div className={`keep-scroll${sheetIn ? " reading" : ""}${atEnd ? " gone" : ""}`} aria-hidden="true">
           <span>{ui.keepScrolling}</span>
           <i className="keep-line" />
         </div>
