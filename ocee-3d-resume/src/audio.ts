@@ -546,3 +546,33 @@ export function carSound(level: number, pitch: number, pan: number) {
   car!.whine.forEach((o, i) => o.frequency.setTargetAtTime(WHINE_BASE[i] * pitch, t, 0.1));
   car!.roar.frequency.setTargetAtTime(500 + level * 900, t, 0.1);
 }
+
+// The 2CV's horn: one short, cheerful two-note "meep" through a small, boxy
+// speaker. Silent while the sound is off, like everything else.
+export function honk(pan = 0) {
+  if (ctx && on) honkInto(ctx, ambBus, pan);
+}
+export function honkInto(c: AudioContext, dest: AudioNode, pan = 0) {
+  const t = c.currentTime;
+  const out = c.createGain();
+  out.gain.setValueAtTime(0.0001, t);
+  out.gain.exponentialRampToValueAtTime(0.34, t + 0.012);
+  out.gain.setValueAtTime(0.34, t + 0.15);
+  out.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+  const box = c.createBiquadFilter();
+  box.type = "bandpass";
+  box.frequency.value = 1150;
+  box.Q.value = 0.8;
+  const side = c.createStereoPanner();
+  side.pan.value = pan;
+  box.connect(out).connect(side).connect(dest);
+  for (const f of [415, 523]) {
+    const o = c.createOscillator();
+    o.type = "square";
+    o.frequency.setValueAtTime(f * 0.96, t);
+    o.frequency.exponentialRampToValueAtTime(f, t + 0.03);
+    o.connect(box);
+    o.start(t);
+    o.stop(t + 0.26);
+  }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal, useFrame } from "@react-three/fiber";
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import type { V3 } from "./palette";
@@ -10,7 +11,7 @@ import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
 import { refreshSunShadow } from "./sunShadow";
 import { addInkHulls } from "./Primitives";
-import { bend, dup, FINGERS, makeRig, midJoint, modelPos, orient, resetRig, startPose, V, v } from "./avatarRig";
+import { bend, dup, FINGERS, makeRig, midJoint, modelPos, orient, resetRig, startPose, V, v, type Rig } from "./avatarRig";
 
 // Ocee's own 3D avatar (from their model.glb, compressed to ocee-avatar.glb),
 // posed in code: leaning on the counter, hands flat, and the same shaka
@@ -20,69 +21,93 @@ import { bend, dup, FINGERS, makeRig, midJoint, modelPos, orient, resetRig, star
 // build time); everywhere else they sit next to index.html.
 const AVATAR_URL: string = import.meta.env.VITE_OCEE_GLB || "./ocee-avatar.glb";
 
-export function OceeAvatar({ position, standIn }: { position: V3; standIn?: ReactNode }) {
+type Figure = { scene: THREE.Object3D; rig: Rig };
+const shopkeeper = new WeakMap<THREE.Object3D, Figure>();
+const driver = new WeakMap<THREE.Object3D, Figure>();
+
+// clothes, hair and surfaces, once per loaded file
+function dress(scene: THREE.Object3D): Figure {
+  const done = shopkeeper.get(scene);
+  if (done) return done;
+  scene.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    m.castShadow = true;
+    m.receiveShadow = true;
+    m.frustumCulled = false; // skinned: the bind-pose bounds don't follow the pose
+    const mat = m.material as THREE.MeshStandardMaterial;
+    if (m.name === "outfit_top") {
+      // the white tee instead of the avatar's grey one
+      mat.map = null;
+      mat.color.set("#f6f4ef");
+      mat.roughness = 0.95;
+      mat.needsUpdate = true;
+    }
+    if (m.name === "haircut") {
+      // hair cards: cut out instead of sorted blending, so they never pop
+      mat.alphaTest = 0.35;
+      mat.transparent = false;
+      mat.depthWrite = true;
+      mat.needsUpdate = true;
+    }
+  });
+  // same surface detail and ink edge as the rest of the world
+  tagAvatarSurfaces(scene, LITE);
+  // phones: bold ink outlines (desktop gets them from the ink-line pass)
+  if (LITE) addInkHulls(scene);
+  const rig = makeRig(scene);
+  // Ocee's ask: the pinky on his shaka hand (right) 20% shorter. Scaling
+  // the finger from its knuckle keeps the joints and skin in step.
+  rig.bones.RightHandPinky1?.scale.setScalar(0.8);
+  const f = { scene, rig };
+  shopkeeper.set(scene, f);
+  return f;
+}
+
+// A second figure for the car: its own bones, but the same geometry, textures
+// and materials, so it adds nothing to the download. Copied from the rest
+// pose, whatever the shopkeeper is doing at that moment.
+function copyFigure(file: THREE.Object3D): Figure {
+  const done = driver.get(file);
+  if (done) return done;
+  const src = dress(file);
+  const pose = new Map([...src.rig.restLocal.keys()].map((o) => [o, o.quaternion.clone()]));
+  resetRig(src.rig);
+  const scene = clone(src.scene);
+  pose.forEach((q, o) => o.quaternion.copy(q));
+  // what he wears is added again by OceeWears
+  const worn: THREE.Object3D[] = [];
+  scene.traverse((o) => o.name === WORN && worn.push(o));
+  worn.forEach((o) => o.removeFromParent());
+  const f = { scene, rig: makeRig(scene) };
+  driver.set(file, f);
+  return f;
+}
+const WORN = "ocee-wears";
+
+/** Ocee's avatar, dressed and ready to pose. `second` gives the car's driver. */
+export function useOcee(second = false) {
   const { scene } = useGLTF(AVATAR_URL);
-  // Swap the stand-in for this model only while the kiosk isn't being zoomed
-  // into or looked at, so the visitor never sees one figure turn into the
-  // other mid zoom.
-  const [shown, setShown] = useState(() => !standIn || kioscoFocus() < 0.02);
-  const k = useRef(0);
-  const held = useRef(0);
-  // true while the resting pose is already set, so a still shopkeeper costs nothing per frame
-  const resting = useRef(false);
+  return second ? copyFigure(scene) : dress(scene);
+}
 
-  const rig = useMemo(() => {
-    scene.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
-      m.castShadow = true;
-      m.receiveShadow = true;
-      m.frustumCulled = false; // skinned: the bind-pose bounds don't follow the pose
-      const mat = m.material as THREE.MeshStandardMaterial;
-      if (m.name === "outfit_top") {
-        // the white tee instead of the avatar's grey one
-        mat.map = null;
-        mat.color.set("#f6f4ef");
-        mat.roughness = 0.95;
-        mat.needsUpdate = true;
-      }
-      if (m.name === "haircut") {
-        // hair cards: cut out instead of sorted blending, so they never pop
-        mat.alphaTest = 0.35;
-        mat.transparent = false;
-        mat.depthWrite = true;
-        mat.needsUpdate = true;
-      }
-    });
-    // same surface detail and ink edge as the rest of the world
-    tagAvatarSurfaces(scene, LITE);
-    // phones: bold ink outlines (desktop gets them from the ink-line pass)
-    if (LITE) addInkHulls(scene);
-    const r = makeRig(scene);
-    // Ocee's ask: the pinky on his shaka hand (right) 20% shorter. Scaling
-    // the finger from its knuckle keeps the joints and skin in step.
-    r.bones.RightHandPinky1?.scale.setScalar(0.8);
-    return r;
-  }, [scene]);
-  // stay on the stand-in until this model's shaders are compiled
-  useCompiledBeforeShow(scene);
-  // phones: the stand-in is gone, so draw the shadows again with this model
-  useEffect(() => refreshSunShadow(), []);
+// fixed measurements from the rest (T) pose
+export function measure(rig: Rig) {
+  const p = (n: string) => rig.restPos.get(rig.bones[n])!;
+  return {
+    upper: p("LeftArm").distanceTo(p("LeftForeArm")),
+    fore: p("LeftForeArm").distanceTo(p("LeftHand")),
+    eyes: p("LeftEye").clone().add(p("RightEye")).multiplyScalar(0.5),
+    ipd: p("LeftEye").distanceTo(p("RightEye")),
+    chestY: p("Spine2").y,
+    neckY: p("Neck").y,
+  };
+}
 
+/** Sunglasses, the LA Mona print and the wristband, riding on his bones. */
+export function OceeWears({ rig }: { rig: Rig }) {
   const b = rig.bones;
-  // fixed measurements from the rest (T) pose
-  const geo = useMemo(() => {
-    const p = (n: string) => rig.restPos.get(b[n])!;
-    const eyes = p("LeftEye").clone().add(p("RightEye")).multiplyScalar(0.5);
-    return {
-      upper: p("LeftArm").distanceTo(p("LeftForeArm")),
-      fore: p("LeftForeArm").distanceTo(p("LeftHand")),
-      eyes,
-      ipd: p("LeftEye").distanceTo(p("RightEye")),
-      chestY: p("Spine2").y,
-      neckY: p("Neck").y,
-    };
-  }, [rig, b]);
+  const geo = useMemo(() => measure(rig), [rig]);
 
   // turns a model-space placement into one local to a bone (at rest)
   const toBone = (bone: THREE.Object3D, pos: THREE.Vector3, scale = 1) => {
@@ -127,6 +152,57 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
     return toBone(b.RightForeArm, at);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geo, rig]);
+
+  return (
+    <>
+      {createPortal(
+        <group name={WORN} position={glasses.p} quaternion={glasses.q} scale={glasses.s}>
+          <Sunglasses />
+        </group>,
+        b.Head,
+      )}
+      {createPortal(
+        // the forearm runs along x at rest, so the rings turn to face it
+        <group name={WORN} position={band.p} quaternion={band.q}>
+          <mesh rotation={[0, Math.PI / 2, 0]}>
+            <torusGeometry args={[0.036, 0.006, 8, 28]} />
+            <meshStandardMaterial color="#2ec4b6" roughness={0.7} />
+          </mesh>
+          <mesh position={[0.011, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+            <torusGeometry args={[0.035, 0.004, 8, 28]} />
+            <meshStandardMaterial color="#ff6f61" roughness={0.7} />
+          </mesh>
+        </group>,
+        b.RightForeArm,
+      )}
+      {createPortal(
+        <group name={WORN} position={print.p} quaternion={print.q}>
+          <mesh geometry={print.g} material={print.mat} />
+        </group>,
+        b.Spine2,
+      )}
+    </>
+  );
+}
+
+export function OceeAvatar({ position, standIn }: { position: V3; standIn?: ReactNode }) {
+  const { scene, rig } = useOcee();
+  // Swap the stand-in for this model only while the kiosk isn't being zoomed
+  // into or looked at, so the visitor never sees one figure turn into the
+  // other mid zoom.
+  const [shown, setShown] = useState(() => !standIn || kioscoFocus() < 0.02);
+  const k = useRef(0);
+  const held = useRef(0);
+  // true while the resting pose is already set, so a still shopkeeper costs nothing per frame
+  const resting = useRef(false);
+
+  // stay on the stand-in until this model's shaders are compiled
+  useCompiledBeforeShow(scene);
+  // phones: the stand-in is gone, so draw the shadows again with this model
+  useEffect(() => refreshSunShadow(), []);
+
+  const b = rig.bones;
+  const geo = useMemo(() => measure(rig), [rig]);
 
   useFrame((st, dt) => {
     if (!shown) {
@@ -203,32 +279,7 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
   return (
     <group position={position} userData={{ dynamic: true }}>
       <primitive object={scene} />
-      {createPortal(
-        <group position={glasses.p} quaternion={glasses.q} scale={glasses.s}>
-          <Sunglasses />
-        </group>,
-        b.Head,
-      )}
-      {createPortal(
-        // the forearm runs along x at rest, so the rings turn to face it
-        <group position={band.p} quaternion={band.q}>
-          <mesh rotation={[0, Math.PI / 2, 0]}>
-            <torusGeometry args={[0.036, 0.006, 8, 28]} />
-            <meshStandardMaterial color="#2ec4b6" roughness={0.7} />
-          </mesh>
-          <mesh position={[0.011, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-            <torusGeometry args={[0.035, 0.004, 8, 28]} />
-            <meshStandardMaterial color="#ff6f61" roughness={0.7} />
-          </mesh>
-        </group>,
-        b.RightForeArm,
-      )}
-      {createPortal(
-        <group position={print.p} quaternion={print.q}>
-          <mesh geometry={print.g} material={print.mat} />
-        </group>,
-        b.Spine2,
-      )}
+      <OceeWears rig={rig} />
     </group>
   );
 }

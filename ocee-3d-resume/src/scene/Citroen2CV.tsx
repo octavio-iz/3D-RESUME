@@ -1,8 +1,8 @@
-import { useMemo, useRef } from "react";
+import { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { scrollState } from "../scroll";
-import { carSound } from "../audio";
+import { carSound, honk } from "../audio";
 import { STOP_COUNT } from "./stops";
 import type { V3 } from "./palette";
 import { canvasTexture } from "./Primitives";
@@ -13,14 +13,17 @@ import {
   type P2,
 } from "./deuxChevaux";
 import { donkWheel, WHEEL_R } from "./donkWheel";
+import { Driver, WHEEL_AT, type Hail } from "./Driver";
+import { Deferred } from "./Deferred";
+import { AvatarErrorBoundary } from "./AvatarErrorBoundary";
 
 // An electric-converted Citroën 2CV that rolls along the street while the
 // camera sits on the final (Works) view: 1 s after arriving it drives by
 // once; it comes again only after leaving the view and returning. Its shape
 // comes from deuxChevaux.ts, traced from the real car: one long arc for the
 // roof, a fluted bonnet falling into the grille, domed wings, and round lamps
-// on a bar. Sizes are real-world metres (3.83 m long, 1.48 m wide), riding 20 cm
-// high on tall, thin wheels.
+// on a bar. Sizes are real-world metres (3.83 m long, 1.48 m wide), riding a
+// little high on tall, thin wheels.
 
 const BODY = "#1f3a6d"; // dark blue
 const ACCENT = "#f6f4ee"; // white accents
@@ -54,12 +57,16 @@ function shadowTexture() {
 
 const SIDES = [1, -1];
 const SEE_THROUGH = 0.15; // how much of the cabin shows through the windows
-const LIFT = 0.2; // the body rides high so the tall wheels clear the wings
+const LIFT = 0.1; // how much the body is raised for the tall wheels: the front arches just clear the tyres
+// The real car has its axles at 1.2 and -1.2. These wheels are bigger, so the rear ones sit
+// a little further back, in the middle of the wing (Ocee, Dec 22).
+const REAR_AXLE = -1.31;
+const FRONT_AXLE = 1.185;
 const WHEELS: V3[] = [
-  [1.2, WHEEL_R, 0.63],
-  [1.2, WHEEL_R, -0.63],
-  [-1.2, WHEEL_R, 0.63],
-  [-1.2, WHEEL_R, -0.63],
+  [FRONT_AXLE, WHEEL_R, 0.63],
+  [FRONT_AXLE, WHEEL_R, -0.63],
+  [REAR_AXLE, WHEEL_R, 0.63],
+  [REAR_AXLE, WHEEL_R, -0.63],
 ];
 const LAMP: V3 = [1.56, 0.835, 0.52];
 
@@ -95,7 +102,8 @@ function buildParts() {
     glass: [
       decal(wound(screen, -1), onCabin(0.008)),
       decal(wound(back, -1), onCabin(0.017)),
-      ...windows.flatMap((w) => SIDES.map((s) => decal(wound(w, s), mapSide(s, 0.009)))),
+      // the driver's own window (left, -z) is wound down
+      ...windows.flatMap((w) => SIDES.filter((s) => !(w === WIN_FRONT_DOOR && s < 0)).map((s) => decal(wound(w, s), mapSide(s, 0.009)))),
     ],
     seals: [
       windowFrame(screen, onCabin(0.004), 0.018),
@@ -131,7 +139,7 @@ function buildParts() {
 }
 
 /** The car itself, standing still, facing +x. */
-export function CarBody({ wheels }: { wheels?: React.MutableRefObject<THREE.Group[]> }) {
+export function CarBody({ wheels, hail }: { wheels?: React.MutableRefObject<THREE.Group[]>; hail?: React.MutableRefObject<Hail> }) {
   const parts = useMemo(buildParts, []);
   const mats = useMemo(
     () => ({
@@ -185,8 +193,8 @@ export function CarBody({ wheels }: { wheels?: React.MutableRefObject<THREE.Grou
         <mesh position={[-0.45, 0.46, 0]} material={mats.seal}>
           <boxGeometry args={[2.1, 0.04, 1.16]} />
         </mesh>
-        {[...SIDES.map((s) => [-0.12, s * 0.29, 0.46]), [-0.95, 0, 1.04]].map(([x, z, w]) => (
-          <group key={x + z} position={[x, 0, z]}>
+        {[...SIDES.map((s) => [-0.12, s * 0.32, 0.46, -0.17]), [-0.95, 0, 1.04, 0]].map(([x, z, w, y]) => (
+          <group key={x + z} position={[x, y, z]}>
             <mesh position={[0.2, 0.68, 0]} rotation={[0, 0, 0.1]} material={mats.seat}>
               <boxGeometry args={[0.46, 0.1, w]} />
             </mesh>
@@ -195,9 +203,18 @@ export function CarBody({ wheels }: { wheels?: React.MutableRefObject<THREE.Grou
             </mesh>
           </group>
         ))}
-        <mesh position={[0.32, 1.02, -0.29]} rotation={[0, Math.PI / 2, 0.55, "ZYX"]} material={mats.accent}>
-          <torusGeometry args={[0.18, 0.012, 8, 28]} />
-        </mesh>
+        {/* steering wheel: the 2CV's single spoke, and the horn in the middle */}
+        <group position={WHEEL_AT} rotation={[0, Math.PI / 2, -0.55, "ZYX"]}>
+          <mesh material={mats.accent}>
+            <torusGeometry args={[0.18, 0.012, 8, 28]} />
+          </mesh>
+          <mesh position={[0, -0.09, 0]} material={mats.accent}>
+            <boxGeometry args={[0.024, 0.18, 0.012]} />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.accent}>
+            <cylinderGeometry args={[0.042, 0.042, 0.03, 18]} />
+          </mesh>
+        </group>
         {SIDES.map((s) => (
           <group key={s}>
             {/* sill under the doors */}
@@ -270,12 +287,20 @@ export function CarBody({ wheels }: { wheels?: React.MutableRefObject<THREE.Grou
           <planeGeometry args={[0.4, 0.1]} />
         </mesh>
         {/* axles, in the gap under the lifted body */}
-        {[1.2, -1.2].map((x) => (
+        {[FRONT_AXLE, REAR_AXLE].map((x) => (
           <mesh key={x} position={[x, WHEEL_R - LIFT, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.seal}>
             <cylinderGeometry args={[0.03, 0.03, 1.16, 8]} />
           </mesh>
         ))}
       </StaticBatch>
+      {/* Ocee at the wheel; without the file the car simply drives by empty */}
+      <AvatarErrorBoundary fallback={null}>
+        <Suspense fallback={null}>
+          <Deferred>
+            <Driver hail={hail} />
+          </Deferred>
+        </Suspense>
+      </AvatarErrorBoundary>
       </group>
       {/* soft contact shadow so it sits on the road. It rides 3 cm up: the
           body roll tilts it by up to ±6 mm, and lower it dipped into the
@@ -305,11 +330,26 @@ export function CarBody({ wheels }: { wheels?: React.MutableRefObject<THREE.Grou
 // then (see PhoneClock), so the car's shadow isn't left behind on the road.
 export const carShadow = { live: false };
 
+// The hello, by where the car is along the street (it drives toward -x, and the
+// kiosco stands at x -2.6): his hand goes up as the nose reaches the kiosco,
+// waves past it and comes down once it's behind him. The other hand presses
+// the horn twice on the way.
+export const HORN_AT = [1.4, -0.6];
+export function hailAt(x: number, out: Hail) {
+  const ss = THREE.MathUtils.smoothstep;
+  out.up = ss(-x, -4.6, -2.4) * (1 - ss(-x, 4, 6));
+  out.reach = ss(-x, -4, -2) * (1 - ss(-x, 1.8, 3.6));
+  out.press = Math.max(...HORN_AT.map((h) => ss(-x, -h - 0.5, -h) * (1 - ss(-x, -h + 0.7, -h + 1.2))));
+  return out;
+}
+
 export function Citroen2CV({ lane }: { lane: V3 }) {
   const ref = useRef<THREE.Group>(null);
   const wheels = useRef<THREE.Group[]>([]);
   const held = useRef(0);
   const prevX = useRef(-99);
+  const hail = useRef<Hail>({ up: 0, reach: 0, press: 0 });
+  const honked = useRef(0);
 
   const SPEED = 5.6; // m/s (~20 km/h), 75% of the first version
   const SPAN = 32; // metres from one end of the drive to the other
@@ -330,6 +370,12 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
     // far lane, heading west (-x), as right-hand traffic would
     g.position.set(lane[0] - x, lane[1] + Math.abs(Math.sin(cyc * 9)) * 0.004, lane[2]);
     g.rotation.y = Math.PI;
+    hailAt(g.position.x, hail.current);
+    if (!driving) honked.current = 0;
+    else if (honked.current < HORN_AT.length && g.position.x <= HORN_AT[honked.current]) {
+      honked.current++;
+      honk(THREE.MathUtils.clamp((g.position.x - st.camera.position.x) / 10, -1, 1));
+    }
     // soft body roll on the famously bouncy suspension
     g.rotation.x = Math.sin(st.clock.elapsedTime * 3.1) * 0.006;
     const spin = driving ? (SPEED * dt) / WHEEL_R : 0;
@@ -347,7 +393,7 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
 
   return (
     <group ref={ref} userData={{ dynamic: true }} visible={false}>
-      <CarBody wheels={wheels} />
+      <CarBody wheels={wheels} hail={hail} />
     </group>
   );
 }
