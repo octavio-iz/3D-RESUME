@@ -19,7 +19,7 @@
 <link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(dm-sans.woff2) format("woff2")}
-/* colours are swatches from the scene's own palette (src/scene/palette.ts) */
+/* colors are swatches from the scene's own palette (src/scene/palette.ts) */
 :root{color-scheme:light;--blush:#f7cfc2;--indigo:#282c4e;--aqua:#32c4b4;--ink:#1e1a33;--dim:#57536b;--line:#e4dfe6}
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
@@ -171,7 +171,7 @@ const T = {
     openingAlt: "The scene from the street: a pink corner house with a Kiosco counter, solar panels on the roof, palms, a vegetable garden and bikes, on sand beside a swamp",
     ideaH: "The idea",
     idea1: "The setting is a house like the ones in Córdoba, Argentina, with a kiosco for a front: the small shop that sells to the street through a window. Here the shop is Kiosco, Octavio's own brand.",
-    idea2: "The house is old and its systems are new, a solarpunk retrofit. It stands on a sandy island in Miami colours that fades into an Everglades swamp.",
+    idea2: "The house is old and its systems are new, a solarpunk retrofit. It stands on a sandy island in Miami colors that fades into an Everglades swamp.",
     sysP: "Octavio's work is about making invisible systems visible. On this house, the systems that keep it running are all where you can see them:",
     systems: [
       ["Energy", "Solar panels on the roof and over the shop sign, a wind turbine, and a battery on the front wall that shows its charge"],
@@ -189,20 +189,20 @@ const T = {
       ["mango", "The mango tree", "Other interests, with someone reading in the shade.", "A person in a wide hat reading on a green bench under a mango tree, with a tall bike beside them"],
     ],
     lookH: "The drawn look",
-    lookP: "The look follows Moebius, the French comic artist: flat colour, clean ink lines and lavender shadows. It is made live, in layers, on top of an ordinary 3D scene. Pick a layer to see it.",
+    lookP: "It contains flat color, clean ink lines and lavender shadows. It is made live, in layers, on top of an ordinary 3D scene. Pick a layer to see it.",
     steps: [
       ["The model", "Shapes, materials and one midday sun.", "The kiosco counter as a plain 3D render with soft shading"],
-      ["The palette", "Colours snap to the closest of 16 set swatches.", "The same counter with its colours pulled into a pastel palette"],
+      ["The palette", "Colors snap to the closest of 16 set swatches.", "The same counter with its colors pulled into a pastel palette"],
       ["The drawing", "Sunlight falls in three flat tones, shade turns lavender with pen hatching, and edges get an ink line.", "The same counter with flat light, lavender shadows, pen hatching and ink outlines"],
     ],
-    inkP: "The 16 swatches. A few things keep their own colours, such as the leaves, the water, the mangoes and the Kiosco lettering.",
+    inkP: "The 16 swatches. A few things keep their own colors, such as the leaves, the water, the mangoes and the Kiosco lettering.",
     buildH: "How it is built",
     build1: "Nearly everything in the scene is written in code, from the house and the garden to the murals, the 2CV and the alligators. There is no 3D editor file behind it.",
     build2: "The exceptions are two avatars, which are 3D models posed in code, and a few pictures: Kiosco's products, sign and tee print, and a polo photo on the studio shelf.",
     build: [
       ["Stack", "React, TypeScript, Three.js through React Three Fiber, and Vite. It is a static site on GitHub Pages."],
       ["Camera", "Six stops, each with its own position, lens and focus point. The camera eases between them as you scroll."],
-      ["Shading", "One shader patch gives every surface its grain, flat light and hatching. On computers, a second pass draws the ink lines from depth, surface angle and colour."],
+      ["Shading", "One shader patch gives every surface its grain, flat light and hatching. On computers, a second pass draws the ink lines from depth, surface angle and color."],
       ["Speed", "Hundreds of small pieces are merged into a few large ones, so there is less to draw. Shaders are prepared before the scene is shown."],
       ["Phones", "A lighter version of the same scene: at most 30 frames a second, simpler lighting, and ink outlines built into the shapes."],
       ["Sound", "Off until you turn it on. A lo-fi beat, the sea and the 2CV's motor are all synthesized in the browser, with a different melody at each stop."],
@@ -219,7 +219,6 @@ const T = {
     credits: [
       ["Concept and direction", "Octavio Izaurralde: concept, art direction and creative direction"],
       ["Code", "Written with AI assistance, directed and reviewed by Octavio"],
-      ["Starting point", "NextWork's 3D résumé project"],
     ],
   },
   es: {
@@ -248,7 +247,7 @@ const T = {
       ["mango", "El mango", "Otros intereses, con alguien que lee a la sombra.", "Una persona con sombrero ancho lee en un banco verde bajo un mango, con una bicicleta alta al lado"],
     ],
     lookH: "El aspecto dibujado",
-    lookP: "El estilo sigue a Moebius, el historietista francés: color plano, líneas de tinta limpias y sombras lavanda. Se hace en vivo, por capas, sobre una escena 3D común. Elegí una capa para verla.",
+    lookP: "Contiene color plano, líneas de tinta limpias y sombras lavanda. Se hace en vivo, por capas, sobre una escena 3D común. Elegí una capa para verla.",
     steps: [
       ["El modelo", "Formas, materiales y un solo sol de mediodía.", "El mostrador del kiosco como un render 3D simple, con sombreado suave"],
       ["La paleta", "Los colores pasan al más cercano de 16 tonos fijos.", "El mismo mostrador con los colores llevados a una paleta pastel"],
@@ -278,11 +277,10 @@ const T = {
     credits: [
       ["Concepto y dirección", "Octavio Izaurralde: concepto, dirección de arte y dirección creativa"],
       ["Código", "Escrito con asistencia de IA, con dirección y revisión de Octavio"],
-      ["Punto de partida", "El proyecto de currículum 3D de NextWork"],
     ],
   },
 };
-// same values as MOEBIUS_SWATCHES in src/scene/palette.ts
+// same values as the swatches in src/scene/palette.ts
 const INK = ["#fff4e6","#cfdbe8","#f7cfc2","#e6d2ae","#ffd066","#f48262","#f25e94","#b086e8","#5eaee6","#32c4b4","#44cc8c","#2c7e54","#8ea660","#a67a54","#586480","#282c4e"];
 const $ = (id) => document.getElementById(id);
 $("ink").innerHTML = INK.map((c) => `<i style="background:${c}"></i>`).join("");
