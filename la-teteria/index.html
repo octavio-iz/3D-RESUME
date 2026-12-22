@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>La Tetería logo · Octavio Izaurralde</title>
-<meta name="description" content="Logo design for La Tetería, first drawn in Procreate for its Instagram profile.">
+<title>La Tetería brand guidelines · Octavio Izaurralde</title>
+<meta name="description" content="Brand guidelines for La Tetería: main logo, five logo versions, five brand colors and usage rules.">
 <link rel="canonical" href="https://octavio-iz.github.io/3D-RESUME/la-teteria/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://octavio-iz.github.io/3D-RESUME/la-teteria/">
-<meta property="og:title" content="La Tetería logo · Octavio Izaurralde">
-<meta property="og:description" content="Logo design for La Tetería, first drawn in Procreate for its Instagram profile.">
+<meta property="og:title" content="La Tetería brand guidelines · Octavio Izaurralde">
+<meta property="og:description" content="Brand guidelines for La Tetería: main logo, five logo versions, five brand colors and usage rules.">
 <meta property="og:image" content="https://octavio-iz.github.io/3D-RESUME/la-teteria/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -43,6 +43,8 @@ main{max-width:1200px;margin:0 auto;padding:clamp(28px,4vw,52px) max(20px,4vw) c
 .mark-tile{width:108px;height:108px;padding:10px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
 .mark-tile img{display:block;width:100%;height:100%;object-fit:contain}
 h1{margin:0;font-size:clamp(32px,4vw,44px);line-height:1.08;font-weight:700;letter-spacing:-.025em;text-wrap:balance;color:var(--accent)}
+.role{margin:0;font-size:15.5px;line-height:1.5;font-weight:600}
+.ig{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:var(--accent);text-underline-offset:4px}
 .copy{margin:0;color:var(--dim);font-size:15.5px;line-height:1.6}
 
 .specs{padding-top:16px;border-top:1px solid var(--line)}
@@ -53,17 +55,23 @@ dt{display:inline;font-weight:600;color:var(--ink)}
 dt::after{content:": "}
 dd{display:inline;margin:0;color:var(--dim)}
 
-.swatches{display:flex;height:12px;max-width:210px;border-radius:4px;overflow:hidden;border:1px solid rgba(0,0,0,.08)}
-.swatches i{flex:1}
+.palette{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14.5px;line-height:1.4}
+.palette li{display:flex;align-items:center;gap:10px}
+.palette i{width:28px;height:28px;border-radius:6px;border:1px solid rgba(0,0,0,.12);flex:0 0 auto}
+.palette b{font-weight:600}
+.palette code{margin-left:auto;font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dim)}
 .hint{margin:0;font-size:12.5px;color:var(--dim)}
 
-.plates{display:flex;flex-direction:column;gap:clamp(28px,4vw,44px)}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,44px) clamp(12px,2vw,24px);align-items:start}
+.plate{grid-column:1/-1}
+.plate.half{grid-column:auto}
 .plate{margin:0}
 .plate-btn{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:zoom-in}
 .plate-frame{overflow:hidden;border-radius:8px;background:var(--plate-bg);border:1px solid rgba(0,0,0,.06)}
 .plate-frame.specimen{background:#fff;padding:clamp(24px,5vw,60px);display:grid;place-items:center}
 .plate-frame.specimen img{max-width:460px;width:100%;height:auto;object-fit:contain}
 .plate-frame.photo img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.plate-frame.sheet img,.plate-frame.wide img{aspect-ratio:auto}
 .plate-btn:hover .plate-frame img{transform:scale(1.015)}
 .plate figcaption{margin-top:10px;display:flex;align-items:baseline;justify-content:space-between;gap:16px;font-size:14px;line-height:1.45;color:var(--dim)}
 .plate figcaption b{color:var(--ink);font-weight:600}
@@ -78,11 +86,14 @@ dialog::backdrop{background:rgba(10,14,11,.84);backdrop-filter:blur(4px)}
 .lb-stage{background:#0a0d0a;display:grid;place-items:center;max-height:74vh;overflow:hidden}
 .lb-stage.light{background:#fff;padding:24px}
 .lb-stage img{display:block;max-width:100%;max-height:74vh;width:auto;height:auto;object-fit:contain}
+.lb-stage.sheet{display:block;place-items:start;overflow:auto;-webkit-overflow-scrolling:touch}
+.lb-stage.sheet img{width:max(100%,960px);max-width:none;max-height:none}
 .lb-cap{margin:0;padding:12px 16px;font-size:14px;color:#c9d1cb;display:flex;justify-content:space-between;gap:12px}
 
 @media(max-width:860px){
   .split{grid-template-columns:minmax(0,1fr)}
   .sticky{position:static}
+  .plate.half figcaption{flex-direction:column;gap:2px}
 }
 </style>
 </head>
@@ -102,20 +113,20 @@ dialog::backdrop{background:rgba(10,14,11,.84);backdrop-filter:blur(4px)}
     <aside class="sticky">
       <p class="kicker"><span class="dot" aria-hidden="true"></span><span data-t="kicker"></span></p>
       <div class="mark-tile"><img id="mark" src="./logo.webp" width="1000" height="1000" alt=""></div>
-      <h1 data-t="title">La Tetería logo</h1>
+      <h1 data-t="title">La Tetería brand guidelines</h1>
+      <p class="role" data-t="role"></p>
       <p class="copy" data-t="p1"></p>
       <p class="copy" data-t="p2"></p>
+      <a class="ig" href="https://www.instagram.com/lateteria.cba/" target="_blank" rel="noopener"><span data-t="ig"></span>&nbsp;<span aria-hidden="true">↗</span></a>
 
       <div class="specs">
         <p class="specs-h" data-t="specsH"></p>
         <dl id="specs"></dl>
       </div>
 
-      <div class="swatches" aria-hidden="true">
-        <i style="background:#1c5d20"></i>
-        <i style="background:#b65c3d"></i>
-        <i style="background:#b49ac4"></i>
-        <i style="background:#dca445"></i>
+      <div class="specs">
+        <p class="specs-h" data-t="paletteH"></p>
+        <ul class="palette" id="palette"></ul>
       </div>
       <p class="hint" data-t="hint"></p>
     </aside>
@@ -138,41 +149,55 @@ dialog::backdrop{background:rgba(10,14,11,.84);backdrop-filter:blur(4px)}
 </dialog>
 
 <script>
-// Words match the La Tetería row in src/content.ts: keep both in step.
+// title and p2 match the La Tetería row in src/content.ts: keep both in step.
 const T = {
   en: {
     back: "Projects", group: "Language", close: "Close",
-    kicker: "Logo design · Procreate · Vector",
-    title: "La Tetería logo",
-    p1: "Logo design for La Tetería, first drawn in Procreate for its Instagram profile.",
-    p2: "Followed by a vector logo kit for its social media team.",
-    specsH: "Deliverables & craft",
+    kicker: "Brand guidelines · Logo design · Vector",
+    title: "La Tetería brand guidelines",
+    p1: "La Tetería, a new tea house opening in Río Ceballos, Argentina, needed a logo and an identity.",
+    p2: "It began as a logo hand-drawn in Procreate for Instagram and grew into a vector kit for its social media team.",
+    specsH: "Logo system",
+    ig: "@lateteria.cba on Instagram",
+    role: "Logo and brand guidelines designed by Octavio Izaurralde.",
+    paletteH: "Color palette", colors: ["Green", "Terracotta", "Lavender", "Mustard", "Cream"],
     specs: [
-      ["Origin", "Hand-drawn in Procreate for its Instagram profile"],
-      ["Kit", "Vector logo kit for its social media team"],
-      ["Palette", "Green script, terracotta teapot, lavender sprigs and warm gold"],
-      ["In use", "Glass bottles, jars, carafes and a round outdoor wooden sign"],
+      ["Primary mark", "The full logo, hand-drawn in Procreate"],
+      ["Secondary marks", "Stacked wordmark, one-line wordmark, horizontal, icon and teapot"],
+      ["Color versions", "Full color, green, black, white and badge"],
+      ["Clear space", "At least the height of the “a” in “la” on every side"],
+      ["Minimum size", "Primary mark 150 px or 32 mm wide, icon 40 px or 10 mm"],
+      ["Files", "SVG, PDF, EPS and PNG, plus social profile pictures"],
+      ["In use", "Instagram profile, glassware, bottles, jars, bowls, aprons, a display case, a mirror and an outdoor sign"],
     ],
     alt: "La Tetería logo: the name in green script above a terracotta teapot and two lavender sprigs, inside a green ring that ends in a leaf",
     hint: "Click any plate to inspect full screen.",
   },
   es: {
     back: "Proyectos", group: "Idioma", close: "Cerrar",
-    kicker: "Diseño de logo · Procreate · Vector",
-    title: "Logo de La Tetería",
-    p1: "Diseño de logo para La Tetería, dibujado primero en Procreate para su perfil de Instagram.",
-    p2: "Después, un kit vectorial del logo para su equipo de redes.",
-    specsH: "Entregables y oficio",
+    kicker: "Guía de marca · Diseño de logo · Vector",
+    title: "Guía de marca de La Tetería",
+    p1: "La Tetería, una nueva casa de té que abría en Río Ceballos, Argentina, necesitaba un logo y una identidad.",
+    p2: "Empezó como un logo dibujado a mano en Procreate para Instagram y creció hasta ser un kit vectorial para su equipo de redes.",
+    specsH: "Sistema de logo",
+    ig: "@lateteria.cba en Instagram",
+    role: "Logo y guía de marca diseñados por Octavio Izaurralde.",
+    paletteH: "Paleta de colores", colors: ["Verde", "Terracota", "Lavanda", "Mostaza", "Crema"],
     specs: [
-      ["Origen", "Dibujado en Procreate para su perfil de Instagram"],
-      ["Kit", "Kit vectorial del logo para su equipo de redes"],
-      ["Paleta", "Cursiva verde, tetera terracota, ramas de lavanda y dorado cálido"],
-      ["En uso", "Botellas de vidrio, frascos, jarras y un cartel redondo exterior"],
+      ["Marca principal", "El logo completo, dibujado a mano en Procreate"],
+      ["Marcas secundarias", "Logotipo apilado, logotipo en una línea, horizontal, ícono y tetera"],
+      ["Versiones de color", "A todo color, verde, negro, blanco y con relleno"],
+      ["Espacio libre", "Al menos la altura de la “a” de “la” en cada lado"],
+      ["Tamaño mínimo", "Marca principal, 150 px o 32 mm de ancho; ícono, 40 px o 10 mm"],
+      ["Archivos", "SVG, PDF, EPS y PNG, más fotos de perfil para redes"],
+      ["En uso", "Perfil de Instagram, copas, botellas, frascos, jarras, boles, delantales, una vitrina, un espejo y un cartel exterior"],
     ],
     alt: "Logo de La Tetería: el nombre en letra cursiva verde sobre una tetera terracota y dos ramas de lavanda, dentro de un aro verde que termina en una hoja",
     hint: "Tocá cualquier lámina para verla a pantalla completa.",
   },
 };
+
+const HEX = ["#1C5D20", "#B65C3D", "#B49AC4", "#DCA445", "#F5EBD2"];
 
 const PLATES = [
   {
@@ -181,22 +206,65 @@ const PLATES = [
     es: ["Marca principal", "Dibujada en Procreate y reconstruida como marca vectorial.", "Logo de La Tetería: el nombre en letra cursiva verde sobre una tetera terracota y dos ramas de lavanda, dentro de un aro verde que termina en una hoja"],
   },
   {
-    src: "./table-1080.webp", srcset: "./table-640.webp 640w, ./table-1080.webp 1080w", w: 1080, h: 1440, cls: "photo", light: false,
-    en: ["Bottle & jar", "The logo on a bottle and a jar.", "Outdoor table with iced tea in a glass bottle and a small jar that both carry the La Tetería logo, next to a plate of pancakes with cream and berries"],
-    es: ["Botella y frasco", "El logo en una botella y un frasco.", "Mesa al aire libre con té frío en una botella de vidrio y un frasco pequeño, los dos con el logo de La Tetería, junto a un plato de panqueques con crema y frutos rojos"],
+    // the guide has words in it, so each language gets its own picture
+    file: { en: "./guide-en", es: "./guia-es" }, w: 1080, h: 1399, cls: "photo sheet", sheet: true,
+    en: ["Logo system", "Primary and secondary marks, color palette and color versions.", "La Tetería logo guide: the main logo, five colors (green, terracotta, lavender, mustard and cream), five versions (stacked wordmark, one-line wordmark, horizontal, icon and teapot) and five color versions (full color, green, black, white and badge)"],
+    es: ["Sistema de logo", "Marca principal y secundarias, paleta y versiones de color.", "Guía de logo de La Tetería: el logo principal, cinco colores (verde, terracota, lavanda, mostaza y crema), cinco versiones (logotipo apilado, logotipo en una línea, horizontal, ícono y tetera) y cinco versiones de color (a todo color, verde, negro, blanco y con relleno)"],
   },
   {
-    src: "./sign-1080.webp", srcset: "./sign-640.webp 640w, ./sign-1080.webp 1080w", w: 1080, h: 1440, cls: "photo", light: false,
+    file: { en: "./rules-en", es: "./reglas-es" }, w: 1080, h: { en: 826, es: 842 }, cls: "photo sheet", sheet: true,
+    en: ["Usage rules", "Clear space, minimum size and what not to do.", "Usage rules for the La Tetería logo. Clear space: at least the height of the letter a in la. Minimum widths on screen and in print: primary logo 150 px or 32 mm, horizontal 180 px or 38 mm, wordmarks 120 px or 25 mm, icon 40 px or 10 mm. Don't stretch it, rotate it, change its colors, add shadows, or put the clear version on dark or busy images"],
+    es: ["Reglas de uso", "Espacio libre, tamaño mínimo y qué evitar.", "Reglas de uso del logo de La Tetería. Espacio libre: al menos la altura de la letra a de la. Anchos mínimos en pantalla e impresión: logo principal 150 px o 32 mm, horizontal 180 px o 38 mm, logotipos 120 px o 25 mm, ícono 40 px o 10 mm. No estirarlo, no rotarlo, no cambiarle los colores, no agregarle sombras ni poner la versión sin relleno sobre fotos oscuras o recargadas"],
+  },
+  {
+    src: "./case-1400.webp", srcset: "./case-800.webp 800w, ./case-1400.webp 1400w", w: 1400, h: 1050, cls: "photo wide", light: false,
+    en: ["Display case", "The stacked wordmark on a glass display case.", "Glass display case with the green La Tetería wordmark, pastries inside and a checkered floor behind"],
+    es: ["Vitrina", "El logotipo apilado en una vitrina de vidrio.", "Vitrina de vidrio con el logotipo verde de La Tetería, con masas dulces adentro y un piso en damero detrás"],
+  },
+  {
+    src: "./glass-1080.webp", srcset: "./glass-640.webp 640w, ./glass-1080.webp 1080w", w: 1080, h: 1440, cls: "photo", half: true, light: false,
+    en: ["Stemmed glass", "The full logo on a stemmed glass.", "Clear stemmed glass with the full-color La Tetería logo, in front of a brick arch"],
+    es: ["Copa", "El logo completo en una copa.", "Copa transparente con el logo a todo color de La Tetería, delante de un arco de ladrillo"],
+  },
+  {
+    src: "./tulip-1080.webp", srcset: "./tulip-640.webp 640w, ./tulip-1080.webp 1080w", w: 1080, h: 1440, cls: "photo", half: true, light: false,
+    en: ["Tulip glass", "The wordmark on a tulip glass.", "Clear tulip-shaped glass with the green Tetería lettering, in front of a brick arch"],
+    es: ["Copa tulipa", "El logotipo en una copa tulipa.", "Copa tulipa transparente con las letras verdes de Tetería, delante de un arco de ladrillo"],
+  },
+  {
+    src: "./apron-1080.webp", srcset: "./apron-640.webp 640w, ./apron-1080.webp 1080w", w: 1080, h: 1440, cls: "photo", half: true, light: false,
+    en: ["Apron", "The one-color logo on an apron.", "Beige apron with the La Tetería logo printed in green, laid on a table next to a black apron and glasses"],
+    es: ["Delantal", "El logo a un color en un delantal.", "Delantal beige con el logo de La Tetería estampado en verde, sobre una mesa junto a un delantal negro y copas"],
+  },
+  {
+    src: "./bowl-1080.webp", srcset: "./bowl-640.webp 640w, ./bowl-1080.webp 1080w", w: 1080, h: 1440, cls: "photo", half: true, light: false,
+    en: ["Bowl", "The teapot mark on a white bowl.", "Hand holding a white square bowl with the terracotta teapot from the La Tetería logo"],
+    es: ["Bol", "La tetera en un bol blanco.", "Mano que sostiene un bol blanco cuadrado con la tetera terracota del logo de La Tetería"],
+  },
+  {
+    src: "./mirror-1080.webp", srcset: "./mirror-640.webp 640w, ./mirror-1080.webp 1080w", w: 1080, h: 1440, cls: "photo", half: true, light: false,
+    en: ["Mirror", "The full logo on a wood-framed mirror.", "Arched wooden mirror with the La Tetería logo at the top, reflecting a white arch and green trees"],
+    es: ["Espejo", "El logo completo en un espejo con marco de madera.", "Espejo de madera en arco con el logo de La Tetería arriba, que refleja un arco blanco y árboles verdes"],
+  },
+  {
+    src: "./sign-1080.webp", srcset: "./sign-640.webp 640w, ./sign-1080.webp 1080w", w: 1080, h: 1440, cls: "photo", half: true, light: false,
     en: ["Outdoor sign", "The logo on a round outdoor sign.", "Round La Tetería sign on a dark wooden post, on a lawn in front of tall trees"],
     es: ["Cartel exterior", "El logo en un cartel redondo al aire libre.", "Cartel redondo de La Tetería en un poste de madera oscura, sobre el césped y delante de árboles altos"],
   },
   {
-    src: "./carafe-960.webp", srcset: "./carafe-640.webp 640w, ./carafe-960.webp 960w", w: 960, h: 1280, cls: "photo", light: false,
+    src: "./table-1080.webp", srcset: "./table-640.webp 640w, ./table-1080.webp 1080w", w: 1080, h: 1440, cls: "photo", half: true, light: false,
+    en: ["Bottle & jar", "The logo on a bottle and a jar.", "Outdoor table with iced tea in a glass bottle and a small jar that both carry the La Tetería logo, next to a plate of pancakes with cream and berries"],
+    es: ["Botella y frasco", "El logo en una botella y un frasco.", "Mesa al aire libre con té frío en una botella de vidrio y un frasco pequeño, los dos con el logo de La Tetería, junto a un plato de panqueques con crema y frutos rojos"],
+  },
+  {
+    src: "./carafe-960.webp", srcset: "./carafe-640.webp 640w, ./carafe-960.webp 960w", w: 960, h: 1280, cls: "photo", half: true, light: false,
     en: ["Glass carafe", "The logo on a glass carafe.", "Glass carafe with the La Tetería logo, filled with an orange drink, on a wooden table at night beside a small jar with a green plant"],
     es: ["Jarra de vidrio", "El logo en una jarra de vidrio.", "Jarra de vidrio con el logo de La Tetería, llena de una bebida naranja, sobre una mesa de madera de noche, junto a un frasco pequeño con una planta verde"],
   },
 ];
 
+const srcOf = (p, l) => (p.file ? p.file[l] + "-1080.webp" : p.src);
+const setOf = (p, l) => (p.file ? `${p.file[l]}-1080.webp 1080w, ${p.file[l]}-2160.webp 2160w` : p.srcset);
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n + 1).padStart(2, "0");
 let lang = "en";
@@ -217,11 +285,12 @@ function show(l) {
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t[e.dataset.t]; });
   $("mark").alt = t.alt;
   $("specs").innerHTML = t.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  $("palette").innerHTML = HEX.map((h, i) => `<li><i style="background:${h}"></i><b>${t.colors[i]}</b><code>${h}</code></li>`).join("");
   $("plates").innerHTML = PLATES.map((p, i) => `
-    <figure class="plate">
+    <figure class="plate${p.half ? " half" : ""}">
       <button type="button" class="plate-btn" data-i="${i}" aria-label="${p[l][0]}">
         <div class="plate-frame ${p.cls}">
-          <img src="${p.src}" ${p.srcset ? `srcset="${p.srcset}" sizes="(max-width: 860px) 92vw, 720px"` : ""} width="${p.w}" height="${p.h}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${p[l][2]}">
+          <img src="${srcOf(p, l)}" ${setOf(p, l) ? `srcset="${setOf(p, l)}" sizes="${p.half ? "(max-width: 860px) 45vw, 350px" : "(max-width: 860px) 92vw, 720px"}"` : ""} width="${p.w}" height="${p.h[l] || p.h}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${p[l][2]}">
         </div>
       </button>
       <figcaption>
@@ -238,8 +307,13 @@ function openLb(i) {
   cur = (i + PLATES.length) % PLATES.length;
   const p = PLATES[cur];
   $("lb-title").textContent = p[lang][0];
-  $("lb-stage").classList.toggle("light", p.light);
-  $("lb-img").src = p.src;
+  $("lb-stage").classList.toggle("light", !!p.light);
+  $("lb-stage").classList.toggle("sheet", !!p.sheet);
+  // the guide scrolls inside the viewer, so the keyboard needs to reach it
+  if (p.sheet) $("lb-stage").tabIndex = 0;
+  else $("lb-stage").removeAttribute("tabindex");
+  $("lb-stage").scrollTo(0, 0);
+  $("lb-img").src = p.file ? p.file[lang] + "-2160.webp" : p.src;
   $("lb-img").alt = p[lang][2];
   $("lb-cap").textContent = p[lang][1];
   $("lb-num").textContent = `${pad(cur)} / ${pad(PLATES.length - 1)}`;
