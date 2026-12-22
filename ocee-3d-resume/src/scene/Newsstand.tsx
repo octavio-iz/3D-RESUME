@@ -162,7 +162,8 @@ export function RaisedLetters({ position, w, h }: { position: [number, number, n
   }, [w, h]);
   return (
     <mesh position={position} geometry={geo} castShadow>
-      <meshStandardMaterial color="#141414" roughness={0.45} metalness={0.1} />
+      {/* keepColor: the logo stays its own near-black, no palette snap (Ocee) */}
+      <meshStandardMaterial color="#141414" roughness={0.45} metalness={0.1} userData={{ keepColor: true, surface: "logo" }} />
     </mesh>
   );
 }

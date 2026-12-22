@@ -20,7 +20,7 @@ const cellOf = (p: THREE.Vector3) => `${Math.floor(p.x / CELL)},${Math.floor(p.z
 // keep their own colours: snapping turned the mango tree olive and teal, and
 // the swamp bright green.
 const snaps = (m: THREE.MeshStandardMaterial) =>
-  m.toneMapped !== false && !["leaf", "water"].includes(guessSurface(m));
+  m.toneMapped !== false && !m.userData.keepColor && !["leaf", "water"].includes(guessSurface(m));
 
 const isDynamic = (o: THREE.Object3D, root: THREE.Object3D) => {
   for (let p: THREE.Object3D | null = o; p && p !== root; p = p.parent)

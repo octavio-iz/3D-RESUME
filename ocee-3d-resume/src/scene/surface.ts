@@ -20,7 +20,8 @@ export type Surface =
   | "fabric"
   | "skin"
   | "water"
-  | "hair";
+  | "hair"
+  | "logo"; // the Kiosco script: flat, with no pen hatching
 
 export const KIND: Record<Surface, number> = {
   none: 0,
@@ -37,6 +38,7 @@ export const KIND: Record<Surface, number> = {
   skin: 11,
   water: 12,
   hair: 13,
+  logo: 14,
 };
 
 // Shared clock for animated surfaces (water ripples); Scene advances it.
@@ -360,7 +362,7 @@ const FRAG_TOON = /* glsl */ `
   #endif
   // B6: visible two-direction pen cross-hatching in shade (desktop and phones):
   // fine parallel nib strokes in shade, asymmetric cross-hatch only in deepest shade.
-  if ( surfK != 12 && surfK != 11 && surfK != 13 ) {
+  if ( surfK != 12 && surfK != 11 && surfK != 13 && surfK != 14 ) {
     float camD = length( cameraPosition - vSWPos );
     float hFade = 1.0 - smoothstep( 9.0, 20.0, camD );
     if ( hFade > 0.01 ) {
@@ -419,6 +421,7 @@ const BUMP: Record<Surface, number> = {
   skin: 0.15,
   water: 0.35,
   hair: 0,
+  logo: 0,
 };
 
 // Capture the sun's cast-shadow factor from Three.js's existing shadow fetch
