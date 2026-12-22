@@ -1,6 +1,6 @@
 import { reducedMotion } from "../scroll";
 import { useLangMap } from "../lang";
-import { Suspense, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { StaticBatch } from "./StaticBatch";
 import { Ocee } from "./Ocee";
@@ -1362,6 +1362,33 @@ function usePosterTexture() {
   );
 }
 
+// A round spot of light that fades smoothly to nothing at its edge.
+function useGlowTexture() {
+  const tex = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d")!;
+    const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    for (let i = 0; i <= 8; i++) {
+      const f = 1 - (i / 8) ** 2;
+      grd.addColorStop(i / 8, `rgba(255,255,255,${(f * f).toFixed(3)})`);
+    }
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+  useEffect(() => () => tex.dispose(), [tex]);
+  return tex;
+}
+const WASH = {
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  toneMapped: false,
+} as const;
+
 // A small studio behind the front door: desk, computer, chair, lamp, plant.
 export function Studio() {
   const screen = usePitchforkScreen();
@@ -1371,6 +1398,7 @@ export function Studio() {
   const cx = (STUDIO_L + STUDIO_R) / 2;
   const wd = STUDIO_R - STUDIO_L;
   const rug = useRugTexture();
+  const glow = useGlowTexture();
   // stop inside walls/floor at the back face of the front wall (no shared plane)
   const IN_FRONT = FRONT - 0.15;
   return (
@@ -1441,16 +1469,45 @@ export function Studio() {
           r={0.012}
           c="#2a1b3d"
         />
-        <mesh position={[0.2, 0.35, 0.13]} rotation={[0.6, 0, -0.4]}>
-          <coneGeometry args={[0.07, 0.1, 16, 1, true]} />
-          <meshStandardMaterial
-            color="#ffd166"
-            side={THREE.DoubleSide}
-            emissive="#ffd166"
-            emissiveIntensity={0.6}
-          />
-        </mesh>
+        {/* the shade hangs from the end of the arm and tips toward the
+            keyboard: plain painted metal outside, lit inside, with the bulb
+            just showing under the rim */}
+        <group position={[0.18, 0.385, 0.12]} rotation={[-0.3, 0, 0.32]}>
+          <mesh position={[0, -0.045, 0]}>
+            <cylinderGeometry args={[0.024, 0.07, 0.09, 24, 1, true]} />
+            <meshStandardMaterial color="#ffd166" roughness={0.7} />
+          </mesh>
+          <mesh position={[0, -0.045, 0]}>
+            <cylinderGeometry args={[0.024, 0.07, 0.09, 24, 1, true]} />
+            <meshBasicMaterial color="#ffdf9e" side={THREE.BackSide} toneMapped={false} />
+          </mesh>
+          <mesh position={[0, 0.004, 0]}>
+            <cylinderGeometry args={[0.018, 0.026, 0.016, 16]} />
+            <meshStandardMaterial color="#2a1b3d" />
+          </mesh>
+          <mesh position={[0, -0.074, 0]}>
+            <sphereGeometry args={[0.022, 16, 12]} />
+            <meshBasicMaterial color="#fff3d6" toneMapped={false} />
+          </mesh>
+        </group>
       </group>
+      {/* the light it throws, as two soft washes instead of another light (one
+          more would slow every surface in the scene): a pool on the desk,
+          just above the keyboard, and a faint halo on the screen and wall
+          behind the shade. Each lies along the surface it lights, so the ink
+          lines and contact shading don't pick it up. */}
+      <mesh
+        userData={{ dynamic: true }}
+        position={[x0 - 0.2, 0.788, zb + 0.33]}
+        rotation={[-Math.PI / 2, 0, 0]}
+      >
+        <planeGeometry args={[0.84, 0.5]} />
+        <meshBasicMaterial map={glow} color="#ffb050" opacity={0.42} {...WASH} />
+      </mesh>
+      <mesh userData={{ dynamic: true }} position={[x0 - 0.3, 1.1, zb + 0.212]}>
+        <planeGeometry args={[0.6, 0.6]} />
+        <meshBasicMaterial map={glow} color="#ffc070" opacity={0.09} {...WASH} />
+      </mesh>
       {/* desk lamp glow: held a metre off the back wall, softer and with a
           long reach, so it washes the wall instead of painting a hard disc */}
       <pointLight
