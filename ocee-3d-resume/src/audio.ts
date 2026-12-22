@@ -152,9 +152,9 @@ const HH = [0.12, 0, 0.07, 0, 0.12, 0, 0.07, 0.05, 0.12, 0, 0.07, 0, 0.12, 0, 0.
 // Each stop gets its own twist on the loop (switches at the next bar), and
 // its own lead melody on its own instrument:
 // 0 intro: flute · 1 kiosco: bouncy plucks, rim clicks, busier hats ·
-// 2 studio: muffled, low electric-piano line · 3 solar roof: bell melody ·
-// 4 garden: marimba runs + shaker · 5 mango tree: half-time, slow sax ·
-// 6 works: chords up high + synth arpeggio
+// 2 studio: muffled, low electric-piano line · 3 roof and garden: bell melody ·
+// 4 mango tree: half-time, slow sax · 5 projects: chords up high + synth arpeggio
+// One entry per stop, in order: keep in step with STOPS in scene/stops.ts.
 type Lead = "flute" | "pluck" | "rhodes" | "bell" | "marimba" | "sax" | "synth";
 // melody: one list per bar (4 bars, over Dm9 G13 Cmaj9 Am9) of [step, midi, length in steps]
 type Phrase = [number, number, number][][];
@@ -175,10 +175,6 @@ const VARIANTS: Variant[] = [
   {
     tone: 1500, lp: 5600, lead: "bell",
     melody: [[[2, 81, 2], [9, 84, 2]], [[2, 79, 2], [9, 83, 2]], [[2, 79, 2], [9, 76, 2], [13, 74, 2]], [[2, 76, 2], [9, 72, 4]]],
-  },
-  {
-    tone: 1300, lp: 5000, shaker: true, lead: "marimba",
-    melody: [[[0, 65, 1], [2, 69, 1], [4, 72, 1], [6, 74, 1], [8, 72, 2], [12, 69, 2]], [[0, 67, 1], [2, 71, 1], [4, 74, 1], [6, 77, 1], [8, 76, 2], [12, 74, 2]], [[0, 64, 1], [2, 67, 1], [4, 71, 1], [6, 72, 1], [8, 74, 2], [12, 71, 2]], [[0, 69, 1], [2, 72, 1], [4, 76, 1], [6, 79, 1], [8, 76, 4]]],
   },
   {
     tone: 1100, lp: 4200, half: true, lead: "sax",
