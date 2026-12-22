@@ -121,7 +121,7 @@ const en: Copy = {
       role: "Climate, data, design",
       org: "Independent projects",
       points: [
-        "Built El Niño Américas, a public map of the 2026–27 El Niño in 17 regions and 3 languages, with weekly data from NOAA, the UN and national agencies.",
+        "Built El Niño Américas, a bilingual public map of the 2026–27 El Niño in 17 regions, with weekly data from NOAA, the UN and national agencies.",
         "Built Interstellar Object Tracker, a 3D map of the three known interstellar objects.",
         "Built La Copa Caliente, a bilingual dashboard that scores all 104 matches of the 2026 World Cup by host-city heat.",
       ],
@@ -143,10 +143,10 @@ const en: Copy = {
     {
       // the page is public/el-nino-americas/index.html: keep its facts in step
       title: "El Niño Américas",
-      description: "Public map of the 2026–27 El Niño's impacts in 17 regions, in 3 languages. Updated weekly with data from NOAA, the UN and national agencies.",
+      description: "Bilingual public map of the 2026–27 El Niño's impacts in 17 regions. Updated weekly with data from NOAA, the UN and national agencies.",
       detail: "Each region is colored by hazard or by who is most at risk, and the event's strength is tracked against NOAA's forecast. Weekly news, plain-language explainers and the history and data sit alongside the map.",
       thumb: "./thumbs/el-nino.webp",
-      tags: ["Climate", "Data viz", "3 languages"],
+      tags: ["Climate", "Data viz", "Bilingual"],
       href: "./el-nino-americas/?lang=en",
     },
     {
@@ -276,7 +276,7 @@ const es: Copy = {
       role: "Clima, datos, diseño",
       org: "Proyectos independientes",
       points: [
-        "Creé El Niño Américas, un mapa público de El Niño 2026–27 en 17 regiones y 3 idiomas, con datos semanales de NOAA, la ONU y agencias nacionales.",
+        "Creé El Niño Américas, un mapa público bilingüe de El Niño 2026–27 en 17 regiones, con datos semanales de NOAA, la ONU y agencias nacionales.",
         "Creé el Rastreador de objetos interestelares, un mapa 3D de los tres que se conocen.",
         "Creé La Copa Caliente, un panel bilingüe que puntúa los 104 partidos del Mundial 2026 según el calor en cada ciudad sede.",
       ],
@@ -296,10 +296,10 @@ const es: Copy = {
   works: [
     {
       title: "El Niño Américas",
-      description: "Mapa público de los impactos de El Niño 2026–27 en 17 regiones, en 3 idiomas. Se actualiza cada semana con datos de NOAA, la ONU y agencias nacionales.",
+      description: "Mapa público bilingüe de los impactos de El Niño 2026–27 en 17 regiones. Se actualiza cada semana con datos de NOAA, la ONU y agencias nacionales.",
       detail: "Cada región se colorea por amenaza o por quiénes corren más riesgo, y la fuerza del evento se sigue frente al pronóstico de NOAA. Junto al mapa hay noticias semanales, explicaciones en lenguaje simple y la historia y los datos.",
       thumb: "./thumbs/el-nino.webp",
-      tags: ["Clima", "Visualización de datos", "3 idiomas"],
+      tags: ["Clima", "Visualización de datos", "Bilingüe"],
       href: "./el-nino-americas/?lang=es",
     },
     {
