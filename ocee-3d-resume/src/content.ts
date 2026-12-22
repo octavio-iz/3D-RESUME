@@ -156,6 +156,15 @@ const en: Copy = {
       href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
     },
     {
+      // the page is public/kiosco/index.html: keep its words in step
+      title: "Kiosco",
+      description: "Sustainable streetwear brand: tees, caps, totes, prints and art.",
+      detail: "Founder, brand and creative direction, since 2025. Every drop gets a sustainability stack: the material, print and packaging.",
+      thumb: "./thumbs/kiosco.webp",
+      tags: ["Brand", "Creative direction", "Streetwear"],
+      href: "./kiosco/?lang=en",
+    },
+    {
       title: "La Tetería logo",
       description: "Logo design for La Tetería, first drawn in Procreate for its Instagram profile.",
       detail: "Followed by a vector logo kit for its social media team.",
@@ -287,6 +296,14 @@ const es: Copy = {
       thumb: "./thumbs/interstellar.webp",
       tags: ["Astronomía", "Mapa 3D", "Three.js"],
       href: "https://octavio-iz.github.io/Interstellar-object-tracker/",
+    },
+    {
+      title: "Kiosco",
+      description: "Marca de ropa urbana sustentable: camisetas, gorras, bolsas, láminas y arte.",
+      detail: "Fundador, marca y dirección creativa, desde 2025. Cada colección tiene sus criterios de sustentabilidad: material, estampado y empaque.",
+      thumb: "./thumbs/kiosco.webp",
+      tags: ["Marca", "Dirección creativa", "Ropa urbana"],
+      href: "./kiosco/?lang=es",
     },
     {
       title: "Logo de La Tetería",
