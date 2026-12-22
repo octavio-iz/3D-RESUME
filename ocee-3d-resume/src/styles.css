@@ -968,7 +968,7 @@ a.row { scroll-margin: calc(5.6rem + var(--safe-t)) 0 1.5rem; }
 
 /* Printing (Cmd+P / Save as PDF): black text on white, all of it */
 @media print {
-  @page { margin: 16mm; }
+  @page { margin: 12mm 14mm; }
   .top-shade, .skip, .row-link { display: none !important; }
   .hero::before { display: none !important; }
   .scroller, .hero { mask-image: none !important; -webkit-mask-image: none !important; }
@@ -979,8 +979,11 @@ a.row { scroll-margin: calc(5.6rem + var(--safe-t)) 0 1.5rem; }
   .card { padding: 0.7rem 1rem !important; }
   .works .sheet, .works.rise .sheet { transform: none !important; transition: none !important; background: #fff !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; display: block !important; }
   .rows li { border-color: #ccc !important; break-inside: avoid; }
-  .row { grid-template-columns: 110px 1fr !important; padding: 0.7rem 0 !important; }
+  .row { grid-template-columns: 96px 1fr !important; padding: 0.5rem 0 !important; }
   .row .tags span { background: none !important; border-color: #999 !important; }
+  .row-line { font-size: 0.88rem !important; line-height: 1.35 !important; }
+  .row .tags { margin-top: 0.4rem !important; }
+  .sheet-credit { padding-top: 0.8rem !important; }
   .sheet > h2 { break-after: avoid; }
 }
 
