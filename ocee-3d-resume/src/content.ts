@@ -158,10 +158,10 @@ const en: Copy = {
     {
       // the page is public/kiosco/index.html: keep its words in step
       title: "Kiosco",
-      description: "Sustainable streetwear brand: tees, caps, totes, prints and art.",
+      description: "Small batch lifestyle brand: tees, caps, totes, prints and art.",
       detail: "Founder, brand and creative direction, since 2025. Every drop gets a sustainability stack: the material, print and packaging.",
       thumb: "./thumbs/kiosco.webp",
-      tags: ["Brand", "Creative direction", "Streetwear"],
+      tags: ["Brand", "Creative direction", "Small batch"],
       href: "./kiosco/?lang=en",
     },
     {
@@ -299,10 +299,10 @@ const es: Copy = {
     },
     {
       title: "Kiosco",
-      description: "Marca de ropa urbana sustentable: camisetas, gorras, bolsas, láminas y arte.",
+      description: "Marca de estilo de vida en tiradas chicas: camisetas, gorras, bolsas, láminas y arte.",
       detail: "Fundador, marca y dirección creativa, desde 2025. Cada colección tiene sus criterios de sustentabilidad: material, estampado y empaque.",
       thumb: "./thumbs/kiosco.webp",
-      tags: ["Marca", "Dirección creativa", "Ropa urbana"],
+      tags: ["Marca", "Dirección creativa", "Tiradas chicas"],
       href: "./kiosco/?lang=es",
     },
     {
