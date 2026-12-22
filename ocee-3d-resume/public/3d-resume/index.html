@@ -162,7 +162,7 @@ figcaption b{display:block;color:var(--ink);font-weight:600}
 // first day's preview.
 const T = {
   en: {
-    back: "Projects", group: "Language", newTab: "(opens in a new tab)",
+    back: "Projects", group: "Language",
     h1: "This 3D résumé",
     lead: "A scroll-driven résumé set in a solarpunk kiosco house. You walk around the house, and each part of it holds a part of the résumé.",
     go: "Walk through it",
@@ -217,11 +217,11 @@ const T = {
     credits: [
       ["Concept and direction", "Octavio Izaurralde: concept, art direction and creative direction"],
       ["Code", "Written with AI assistance, directed and reviewed by Octavio"],
-      ["Starting points", "NextWork's 3D résumé project, and {senbuzy} by Sen Zheng as the style reference"],
+      ["Starting point", "NextWork's 3D résumé project"],
     ],
   },
   es: {
-    back: "Proyectos", group: "Idioma", newTab: "(se abre en una pestaña nueva)",
+    back: "Proyectos", group: "Idioma",
     h1: "Este currículum 3D",
     lead: "Un currículum que se recorre deslizando, en una casa-kiosco solarpunk. Caminás alrededor de la casa, y cada parte guarda una parte del currículum.",
     go: "Recorrelo",
@@ -276,7 +276,7 @@ const T = {
     credits: [
       ["Concepto y dirección", "Octavio Izaurralde: concepto, dirección de arte y dirección creativa"],
       ["Código", "Escrito con asistencia de IA, con dirección y revisión de Octavio"],
-      ["Puntos de partida", "El proyecto de currículum 3D de NextWork, y {senbuzy} de Sen Zheng como referencia de estilo"],
+      ["Punto de partida", "El proyecto de currículum 3D de NextWork"],
     ],
   },
 };
@@ -316,7 +316,7 @@ function show(l) {
   document.querySelectorAll("[data-alt]").forEach((e) => { e.alt = t[e.dataset.alt]; });
   $("systems").innerHTML = rows(t.systems);
   $("build").innerHTML = rows(t.build);
-  $("credits").innerHTML = rows(t.credits).replace("{senbuzy}", `<a href="https://about.senbuzy.com" target="_blank" rel="noopener noreferrer" aria-label="about.senbuzy.com ${t.newTab}">about.senbuzy.com</a>`);
+  $("credits").innerHTML = rows(t.credits);
   [...$("walk").children].forEach((f, i) => {
     const [, name, line, alt] = t.walk[i];
     f.querySelector("img").alt = alt;
