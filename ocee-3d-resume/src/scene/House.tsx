@@ -12,6 +12,7 @@ import { AvatarErrorBoundary } from "./AvatarErrorBoundary";
 import { AmericasMap } from "./MapFlags";
 import { MateSet } from "./MateSet";
 import { LeaningSleeve, Turntable } from "./Turntable";
+import { PottedPlant } from "./PottedPlant";
 import { SolarpunkDetails } from "./Solarpunk";
 import { Pigeon, ProductDisplay, RaisedLetters, useCategoryBand, useNewsstandSign } from "./Newsstand";
 import { musicLevel } from "../audio";
@@ -1545,8 +1546,7 @@ export function Studio() {
         <meshStandardMaterial map={rug} roughness={1} />
       </mesh>
       <Bookshelf p={[2.82, 0, zb + 0.19]} />
-      <Box p={[0.45, 0.25, zb + 0.35]} s={[0.26, 0.5, 0.26]} c="#ffffff" />
-      <Leaves at={[0.45, 0.7, zb + 0.35]} n={6} spread={0.2} size={0.12}  smooth />
+      <PottedPlant p={[0.62, 0.04, zb + 0.36]} />
       <Box p={[0.6, 1.95, zb + 0.1]} s={[0.6, 0.03, 0.18]} c="#fff6ec" />
       {["#ff4f8b", "#2ec4b6", "#ffd166"].map((c, i) => (
         <Box
