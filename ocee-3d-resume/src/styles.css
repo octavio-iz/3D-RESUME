@@ -800,16 +800,35 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
   position: fixed; left: 50%; top: 50%; z-index: 4;
   width: 92px; height: 46px; margin: -23px 0 0 -46px;
   pointer-events: none;
-  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.35));
   transition: opacity 0.6s ease;
+  --p: 1.6s;
 }
 .loader.done { opacity: 0; }
-.loader svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.loader svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.35)); }
 .loader path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .inf-track { stroke: rgba(255, 255, 255, 0.28); }
-.inf-run { stroke: #fff; stroke-dasharray: 26 74; animation: inf-run 1.6s linear infinite; }
-@keyframes inf-run { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .inf-run { animation-duration: 4s; } }
+/* The light runs on the compositor (transform and opacity only), so it keeps
+   moving while the page's main thread is busy building the scene. x and y are
+   two sine moves, y at twice the speed, which together trace the track. */
+.inf-dots { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.inf-dot {
+  position: absolute; left: 0; top: 0;
+  opacity: calc(1 - var(--k) * 0.036);
+  animation: inf-x calc(var(--p) / 2) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  animation-delay: calc(var(--k) * var(--p) * 0.0106 - var(--p));
+  will-change: transform;
+}
+.inf-dot i {
+  display: block; width: 3.2px; height: 3.2px; margin: -1.6px 0 0 -1.6px;
+  border-radius: 50%; background: #fff;
+  box-shadow: 0 0 3px rgba(255, 255, 255, 0.5);
+  animation: inf-y calc(var(--p) / 4) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  animation-delay: calc(var(--k) * var(--p) * 0.0106 - var(--p) - var(--p) / 8);
+  will-change: transform;
+}
+@keyframes inf-x { from { transform: translateX(-34.5px); } to { transform: translateX(34.5px); } }
+@keyframes inf-y { from { transform: translateY(-11.5px); } to { transform: translateY(11.5px); } }
+@media (prefers-reduced-motion: reduce) { .loader { --p: 4s; } }
 @media print { .loader { display: none !important; } }
 
 /* Opening view: white text over a dark gradient that rises from the bottom
