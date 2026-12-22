@@ -50,6 +50,9 @@ const EDGE = 2;
 // few pixels of mobile toolbar rounding never turns snapping off.
 const TALL = 24;
 const SETTLE_MS = 140; // after a native scroll stops, snap to the nearest stop
+// a move that hasn't budged for this long, over a few drawn frames, was cut short
+const STUCK_MS = 250;
+const STUCK_FRAMES = 6;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -139,8 +142,46 @@ export function trackScroll(el: HTMLElement) {
     panels().some((p) => isTall(p) && st > p.offsetTop + EDGE && st < p.offsetTop + p.offsetHeight - el.clientHeight - EDGE);
   let touching = false;
   let settleTimer = 0;
+  // The stop a button, key or link is heading for. A slow phone can cut the
+  // glide short, so it is watched until it arrives and sent on if it stops,
+  // instead of resting on whichever stop it happened to be passing.
+  let heading: number | null = null;
+  let watchId = 0;
+  const release = () => {
+    heading = null;
+    cancelAnimationFrame(watchId);
+  };
+  const headFor = (i: number) => {
+    release();
+    heading = i;
+    let last = el.scrollTop;
+    let since = performance.now();
+    let frames = 0;
+    let retries = 0;
+    const watch = () => {
+      const p = panels()[i];
+      const st = el.scrollTop;
+      const top = p ? Math.min(p.offsetTop, el.scrollHeight - el.clientHeight) : st;
+      if (Math.abs(top - st) <= EDGE) return release();
+      if (st !== last) {
+        last = st;
+        since = performance.now();
+        frames = 0;
+      } else if (++frames >= STUCK_FRAMES && performance.now() - since > STUCK_MS) {
+        // glide on, and after a few tries just go there
+        const jump = reducedMotion() || ++retries > 3;
+        lockUntil = performance.now() + (jump ? 150 : LOCK_MS);
+        el.scrollTo({ top, behavior: jump ? "auto" : "smooth" });
+        if (jump) return release();
+        since = performance.now();
+        frames = 0;
+      }
+      watchId = requestAnimationFrame(watch);
+    };
+    watchId = requestAnimationFrame(watch);
+  };
   const settle = () => {
-    if (touching || performance.now() < lockUntil) return;
+    if (heading !== null || touching || performance.now() < lockUntil) return;
     const st = el.scrollTop;
     if (insideTall(st)) return;
     const pts = restingPoints();
@@ -166,6 +207,7 @@ export function trackScroll(el: HTMLElement) {
     const instant = reducedMotion();
     lockUntil = performance.now() + (instant ? 150 : LOCK_MS);
     el.scrollTo({ top: ps[k].offsetTop, behavior: instant ? "auto" : "smooth" });
+    headFor(k);
   };
   goTo = scrollToIndex;
 
@@ -197,6 +239,7 @@ export function trackScroll(el: HTMLElement) {
     const dir = e.deltaY > 0 ? 1 : -1;
     if (canScrollInside(dir) && performance.now() >= lockUntil) {
       lastWheel = performance.now();
+      release();
       return; // let the tall section scroll natively
     }
     e.preventDefault();
@@ -218,6 +261,7 @@ export function trackScroll(el: HTMLElement) {
   let touchT = 0;
   const onTouchStart = (e: TouchEvent) => {
     touching = true;
+    release(); // the finger decides from here
     touchT = performance.now();
     touchY = e.touches[0].clientY;
     touchX = e.touches[0].clientX;
@@ -282,6 +326,7 @@ export function trackScroll(el: HTMLElement) {
     // outside the scroller, where the browser wouldn't scroll it
     if (canScrollInside(dir)) {
       const by = e.key.startsWith("Arrow") ? 80 : el.clientHeight * 0.85;
+      release();
       el.scrollBy({ top: dir * by, behavior: e.repeat || reducedMotion() ? "auto" : "smooth" });
       return;
     }
@@ -314,6 +359,7 @@ export function trackScroll(el: HTMLElement) {
   window.visualViewport?.addEventListener("resize", onResize);
   return () => {
     offHash();
+    release();
     window.visualViewport?.removeEventListener("resize", onResize);
     el.removeEventListener("touchcancel", onTouchCancel);
     el.classList.remove("snap");
