@@ -99,6 +99,7 @@ const en: Copy = {
       points: [
         "Small batch lifestyle brand: tees, caps, totes, prints and art.",
         "Sets each drop's sustainability stack: the material, print and packaging.",
+        "Designs and curates artist collabs.",
       ],
     },
     {
@@ -110,7 +111,7 @@ const en: Copy = {
         "B.S. in Sustainability, concentration in energy, 2024.",
         "UX/UI Design Bootcamp, Ironhack.",
         "Currently: Meta Social Media Marketing and EDF Corporate Climate Action Essentials.",
-        "Tools: system dynamics, Shopify, Adobe Creative Suite, Procreate, Obsidian.",
+        "Tools: Shopify, Adobe Creative Suite, Procreate, Obsidian.",
       ],
     },
     {
@@ -122,6 +123,7 @@ const en: Copy = {
       points: [
         "Built El Niño Américas, a public map of the 2026–27 El Niño in 17 regions and 3 languages, with weekly data from NOAA, the UN and national agencies.",
         "Built Interstellar Object Tracker, a 3D map of the three known interstellar objects.",
+        "Built La Copa Caliente, a bilingual dashboard that scores all 104 matches of the 2026 World Cup by host-city heat.",
       ],
     },
     {
@@ -131,8 +133,8 @@ const en: Copy = {
       org: "Visual arts and speculative futures",
       points: [
         "Solarpunk futures: cities that run on sun, shade and shared gardens.",
-        "Shoots action and sports photography, mostly polo.",
-        "Into astrophotography and the night sky.",
+        "Photography: polo and nature.",
+        "Sports sustainability initiatives.",
         // TO FILL: something people remember you by
       ],
     },
@@ -155,6 +157,14 @@ const en: Copy = {
       thumb: "./thumbs/interstellar.webp",
       tags: ["Astronomy", "3D map", "Three.js"],
       href: "./interstellar/?lang=en",
+    },
+    {
+      title: "La Copa Caliente",
+      description: "Bilingual dashboard that scores all 104 matches of the 2026 FIFA World Cup by heat, across 16 host cities in the USA, Mexico and Canada.",
+      detail: "Each match is scored by how far the host city's gameday high ran above its own 1961–1990 normal (ERA5), averaged per match, with a D3 tournament trend chart and a newsfeed.",
+      thumb: "./thumbs/copa-caliente.webp",
+      tags: ["Climate data", "D3.js", "Data visualization"],
+      href: "https://octavio-iz.github.io/Copa-Caliente/",
     },
     {
       // the page is public/kiosco/index.html: keep its words in step
@@ -245,6 +255,7 @@ const es: Copy = {
       points: [
         "Marca de estilo de vida en tiradas chicas: camisetas, gorras, bolsas, láminas y arte.",
         "Defino los criterios de cada colección: material, estampado y empaque.",
+        "Diseño y curo colaboraciones con artistas.",
       ],
     },
     {
@@ -256,7 +267,7 @@ const es: Copy = {
         "Licenciatura en Sustentabilidad, orientación en energía, 2024.",
         "Bootcamp de Diseño UX/UI, Ironhack.",
         "Cursando ahora: Meta Social Media Marketing y EDF Corporate Climate Action Essentials.",
-        "Herramientas: dinámica de sistemas, Shopify, Adobe Creative Suite, Procreate, Obsidian.",
+        "Herramientas: Shopify, Adobe Creative Suite, Procreate, Obsidian.",
       ],
     },
     {
@@ -267,6 +278,7 @@ const es: Copy = {
       points: [
         "Creé El Niño Américas, un mapa público de El Niño 2026–27 en 17 regiones y 3 idiomas, con datos semanales de NOAA, la ONU y agencias nacionales.",
         "Creé el Rastreador de objetos interestelares, un mapa 3D de los tres que se conocen.",
+        "Creé La Copa Caliente, un panel bilingüe que puntúa los 104 partidos del Mundial 2026 según el calor en cada ciudad sede.",
       ],
     },
     {
@@ -276,8 +288,8 @@ const es: Copy = {
       org: "Artes visuales y futuros especulativos",
       points: [
         "Futuros solarpunk: ciudades que funcionan con sol, sombra y huertas compartidas.",
-        "Fotografía de acción y deportes, sobre todo polo.",
-        "También astrofotografía y el cielo nocturno.",
+        "Fotografía: polo y naturaleza.",
+        "Iniciativas de sustentabilidad en el deporte.",
       ],
     },
   ],
@@ -297,6 +309,14 @@ const es: Copy = {
       thumb: "./thumbs/interstellar.webp",
       tags: ["Astronomía", "Mapa 3D", "Three.js"],
       href: "./interstellar/?lang=es",
+    },
+    {
+      title: "La Copa Caliente",
+      description: "Panel bilingüe que puntúa los 104 partidos del Mundial 2026 de la FIFA según el calor, en 16 ciudades sede de Estados Unidos, México y Canadá.",
+      detail: "Cada partido se puntúa por cuánto superó la máxima del día en la ciudad sede a su propia normal de 1961–1990 (ERA5), con promedio por partido, un gráfico de tendencia del torneo en D3 y un canal de noticias.",
+      thumb: "./thumbs/copa-caliente.webp",
+      tags: ["Datos climáticos", "D3.js", "Visualización de datos"],
+      href: "https://octavio-iz.github.io/Copa-Caliente/",
     },
     {
       title: "Kiosco",
