@@ -144,7 +144,7 @@ const en: Copy = {
       // the page is public/el-nino-americas/index.html: keep its facts in step
       title: "El Niño Américas",
       description: "Public map of the 2026–27 El Niño's impacts in 17 regions, in 3 languages. Updated weekly with data from NOAA, the UN and national agencies.",
-      detail: "Each region is coloured by hazard or by who is most at risk, and the event's strength is tracked against NOAA's forecast. Weekly news, plain-language explainers and the history and data sit alongside the map.",
+      detail: "Each region is colored by hazard or by who is most at risk, and the event's strength is tracked against NOAA's forecast. Weekly news, plain-language explainers and the history and data sit alongside the map.",
       thumb: "./thumbs/el-nino.webp",
       tags: ["Climate", "Data viz", "3 languages"],
       href: "./el-nino-americas/?lang=en",
@@ -188,7 +188,7 @@ const en: Copy = {
       // the page is public/3d-resume/index.html: keep its facts in step
       title: "This 3D résumé",
       description: "This site: a scroll-driven 3D résumé set in a solarpunk kiosco house. Built with React, Three.js and TypeScript, in English and Spanish.",
-      detail: "Four stops around the house cover the kiosco, education, climate and design projects, and other interests. The whole scene is modelled in code, from the kiosco and garden to the mango tree and a passing 2CV.",
+      detail: "Four stops around the house cover the kiosco, education, climate and design projects, and other interests. The whole scene is modeled in code, from the kiosco and garden to the mango tree and a passing 2CV.",
       thumb: "./thumbs/resume.webp",
       tags: ["React", "Three.js", "TypeScript"],
       href: "./3d-resume/?lang=en",
@@ -258,8 +258,7 @@ const es: Copy = {
         "Licenciatura en Sustentabilidad, orientación en energía, 2024.",
         "Bootcamp de Diseño UX/UI, Ironhack.",
         "Terminé el Curso 1 de Meta Social Media Marketing.",
-        "Herramientas: dinámica de sistemas, Shopify, Obsidian.",
-        "Diseño: Adobe Creative Suite, Procreate.",
+        "Herramientas: dinámica de sistemas, Shopify, Adobe Creative Suite, Procreate, Obsidian.",
       ],
     },
     {
