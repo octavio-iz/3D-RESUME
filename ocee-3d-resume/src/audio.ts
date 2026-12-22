@@ -13,6 +13,11 @@ const KIOSCO_STOP = 1;
 const BPM = 78;
 const BEAT = 60 / BPM;
 const STEP = BEAT / 4; // 16th notes
+// Pre-schedule slightly over half a second into the native Web Audio thread so
+// main-thread spikes (3D shader compiles, avatar/image decodes) never slow down
+// or stutter the music.
+const LOOKAHEAD = 0.55;
+const TICK_MS = 50;
 
 let ctx: AudioContext | null = null;
 let master: GainNode;
@@ -23,12 +28,16 @@ let lpf: BiquadFilterNode;
 let analyser: AnalyserNode;
 let noise: AudioBuffer;
 let timer = 0;
-let raf = 0;
+let clockWorker: Worker | null = null;
 let nextTime = 0;
 let step = 0;
 let on = false;
+let lastMusicGain = -1;
+let nextBird = 0;
 const listeners = new Set<(on: boolean) => void>();
 const levelBuf = new Float32Array(256);
+let cachedLevel = 0;
+let cachedLevelAt = -1;
 
 export const isSoundOn = () => on;
 export function onSoundChange(fn: (on: boolean) => void) {
@@ -301,8 +310,27 @@ function noiseHitTo(t: number, dur: number, freq: number, v: number, dest: Audio
 }
 
 function schedule() {
-  const c = ctx!;
-  while (nextTime < c.currentTime + 0.15) {
+  if (!ctx || !on) return;
+  const c = ctx;
+  const now = c.currentTime;
+  const targetGain = 0.32 + 0.4 * kioscoFocus();
+  if (Math.abs(targetGain - lastMusicGain) > 0.002) {
+    lastMusicGain = targetGain;
+    musicBus.gain.setTargetAtTime(targetGain, now, 0.4);
+  }
+  if (now >= nextBird) {
+    nextBird = now + 7 + Math.random() * 10;
+    bird(now + 0.05);
+  }
+  // If the main thread stalled longer than LOOKAHEAD (or the tab resumed after
+  // sleeping), advance cleanly to the next grid slot instead of dumping a burst
+  // of overdue notes on top of `now`.
+  if (nextTime < now - 0.05) {
+    const skipped = Math.ceil((now + 0.04 - nextTime) / STEP);
+    nextTime += skipped * STEP;
+    step += skipped;
+  }
+  while (nextTime < now + LOOKAHEAD) {
     const s = step % 16;
     const bar = Math.floor(step / 16) % 4;
     if (s === 0) {
@@ -314,7 +342,7 @@ function schedule() {
     }
     const v = variant;
     // lazy swing on the off 16ths
-    const t = nextTime + (s % 2 ? STEP * 0.18 : 0) + (Math.random() - 0.5) * 0.006;
+    const t = Math.max(now, nextTime + (s % 2 ? STEP * 0.18 : 0) + (Math.random() - 0.5) * 0.006);
     if (v.half) {
       if (s === 0 || s === 11) kick(t, s ? 0.6 : 1);
       if (s === 8) snare(t);
@@ -339,6 +367,58 @@ function schedule() {
       if (Math.random() < 0.35) noiseHit(t + Math.random() * STEP, 0.008, "highpass", 2500, 0.5, 0.03 + Math.random() * 0.05);
     nextTime += STEP;
     step++;
+  }
+}
+
+// Drive scheduling from a tiny off-main-thread Web Worker timer (falling back
+// to setInterval if blocked or unsupported), so UI/WebGL contention doesn't
+// starve the clock.
+let clockUrl = "";
+function startClock() {
+  stopClock();
+  try {
+    const blob = new Blob(
+      ["let t=0;onmessage=e=>{clearInterval(t);if(e.data)t=setInterval(()=>postMessage(0),e.data);};"],
+      { type: "text/javascript" },
+    );
+    const url = URL.createObjectURL(blob);
+    clockUrl = url;
+    const w = new Worker(url);
+    let alive = false;
+    w.onmessage = () => {
+      if (!alive) {
+        alive = true;
+        if (clockUrl === url) {
+          URL.revokeObjectURL(url);
+          clockUrl = "";
+        }
+      }
+      schedule();
+    };
+    w.onerror = () => {
+      if (clockWorker !== w) return;
+      stopClock();
+      if (on) timer = window.setInterval(schedule, TICK_MS);
+    };
+    w.postMessage(TICK_MS);
+    clockWorker = w;
+  } catch {
+    timer = window.setInterval(schedule, TICK_MS);
+  }
+}
+function stopClock() {
+  if (clockWorker) {
+    clockWorker.postMessage(0);
+    clockWorker.terminate();
+    clockWorker = null;
+  }
+  if (clockUrl) {
+    URL.revokeObjectURL(clockUrl);
+    clockUrl = "";
+  }
+  if (timer) {
+    clearInterval(timer);
+    timer = 0;
   }
 }
 
@@ -391,23 +471,15 @@ function kioscoFocus() {
   return Math.max(0, 1 - Math.abs(p - KIOSCO_STOP));
 }
 
-let lastBird = 0;
-function tick() {
-  if (!ctx || !on) {
-    raf = 0;
-    return;
-  }
-  raf = requestAnimationFrame(tick);
-  const f = kioscoFocus();
-  musicBus.gain.setTargetAtTime(0.32 + 0.4 * f, ctx.currentTime, 0.4);
-  if (ctx.currentTime - lastBird > 6 + Math.random() * 400) {
-    lastBird = ctx.currentTime;
-    bird(ctx.currentTime + 0.05);
-  }
-}
-
 function build() {
-  const c = new AudioContext();
+  // "playback" requests a larger hardware audio buffer so heavy 3D/image
+  // loading doesn't cause buffer underruns or tempo drag.
+  let c: AudioContext;
+  try {
+    c = new AudioContext({ latencyHint: "playback" });
+  } catch {
+    c = new AudioContext();
+  }
   ctx = c;
   noise = noiseBuffer(c);
   master = c.createGain();
@@ -439,9 +511,9 @@ function build() {
   ambBus.gain.value = 0.5;
   ambBus.connect(master);
   startAmbient();
-  nextTime = c.currentTime + 0.1;
-  timer = window.setInterval(schedule, 25);
-  raf = requestAnimationFrame(tick);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && on) schedule();
+  });
 }
 
 let suspendTimer = 0;
@@ -453,19 +525,19 @@ export function setSound(next: boolean) {
   clearTimeout(suspendTimer);
   if (on) {
     void c.resume();
-    // restart the sequencer and the per-frame mixer if they were paused
-    if (!timer) {
+    // restart the sequencer if it was paused
+    if (!clockWorker && !timer) {
+      lastMusicGain = -1;
       nextTime = c.currentTime + 0.08;
-      timer = window.setInterval(schedule, 25);
+      nextBird = c.currentTime + 7 + Math.random() * 10;
+      startClock();
+      schedule();
     }
-    if (!raf) raf = requestAnimationFrame(tick);
   } else {
     // muted: stop scheduling notes and stop the audio clock after the fade,
     // so nothing keeps running in the background
-    clearInterval(timer);
-    timer = 0;
-    cancelAnimationFrame(raf);
-    raf = 0;
+    stopClock();
+    if (car) scheduleCarCleanup();
     suspendTimer = window.setTimeout(() => {
       if (!on) void c.suspend();
     }, 600);
@@ -475,12 +547,17 @@ export function setSound(next: boolean) {
 }
 
 // Loudness of the beat right now, 0..~1 (for the speaker cones).
+// Cached per ~16 ms so both wall speakers share a single analyser read.
 export function musicLevel() {
   if (!ctx || !on) return 0;
+  const now = ctx.currentTime;
+  if (now - cachedLevelAt < 0.015) return cachedLevel;
+  cachedLevelAt = now;
   analyser.getFloatTimeDomainData(levelBuf);
   let sum = 0;
   for (let i = 0; i < levelBuf.length; i++) sum += levelBuf[i] * levelBuf[i];
-  return Math.min(1, Math.sqrt(sum / levelBuf.length) * 3);
+  cachedLevel = Math.min(1, Math.sqrt(sum / levelBuf.length) * 3);
+  return cachedLevel;
 }
 
 // Sound is opt-in: nothing plays until the visitor presses the Sound button.
@@ -488,15 +565,49 @@ export function toggleSound() {
   setSound(!on);
 }
 export function stopAll() {
-  clearInterval(timer);
-  timer = 0;
-  cancelAnimationFrame(raf);
-  raf = 0;
+  stopClock();
+  destroyCar();
 }
 
 // Electric 2CV driving by: a motor whine (two detuned tones + a high
 // inverter harmonic) over soft tyre roar, panned and pitched by the car.
-let car: { g: GainNode; pan: StereoPannerNode; whine: OscillatorNode[]; roar: BiquadFilterNode } | null = null;
+// Built on demand and torn down after the car passes so idle oscillators
+// never stay running on the audio thread.
+let car: {
+  g: GainNode;
+  pan: StereoPannerNode;
+  whine: OscillatorNode[];
+  roar: BiquadFilterNode;
+  noiseSrc: AudioBufferSourceNode;
+  fading: boolean;
+} | null = null;
+let carCleanupTimer = 0;
+
+function destroyCar() {
+  clearTimeout(carCleanupTimer);
+  carCleanupTimer = 0;
+  if (!car) return;
+  const old = car;
+  car = null;
+  for (const o of old.whine) {
+    try { o.stop(); } catch {}
+    o.disconnect();
+  }
+  try { old.noiseSrc.stop(); } catch {}
+  old.noiseSrc.disconnect();
+  old.roar.disconnect();
+  old.g.disconnect();
+  old.pan.disconnect();
+}
+
+function scheduleCarCleanup() {
+  if (!car || car.fading) return;
+  car.fading = true;
+  if (ctx) car.g.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
+  clearTimeout(carCleanupTimer);
+  carCleanupTimer = window.setTimeout(destroyCar, 450);
+}
+
 function buildCar() {
   const c = ctx!;
   const g = c.createGain();
@@ -530,16 +641,23 @@ function buildCar() {
   rg.gain.value = 0.5;
   s.connect(roar).connect(rg).connect(g);
   s.start();
-  car = { g, pan, whine, roar };
+  car = { g, pan, whine, roar, noiseSrc: s, fading: false };
 }
 const WHINE_BASE = [420, 423, 1680];
 /** level 0..1, pitch ≈1 (Doppler-ish factor), pan -1..1 */
 export function carSound(level: number, pitch: number, pan: number) {
-  if (!ctx || !on) return;
-  if (!car) {
-    if (level <= 0) return;
-    buildCar();
+  if (!ctx || !on) {
+    if (car && level <= 0) destroyCar();
+    return;
   }
+  if (level <= 0) {
+    scheduleCarCleanup();
+    return;
+  }
+  clearTimeout(carCleanupTimer);
+  carCleanupTimer = 0;
+  if (!car) buildCar();
+  car!.fading = false;
   const t = ctx.currentTime;
   car!.g.gain.setTargetAtTime(level * 0.9, t, 0.08);
   car!.pan.pan.setTargetAtTime(pan, t, 0.08);

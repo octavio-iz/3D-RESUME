@@ -559,70 +559,84 @@ function flattenAvatarTexture(
   const id = g.getImageData(0, 0, w, h);
   const src = id.data;
   const tmp = new Uint8ClampedArray(src.length);
-  const out = new Uint8ClampedArray(src.length);
 
   // light box smooth removes photo noise/pores while keeping seams & features
   const rad = mode === "head" ? 1 : 2;
+  const steps = mode === "head" ? 5 : mode === "hair" ? 2 : 3;
+  const stepScale = mode === "hair" ? 0.92 : 1.04;
+  const stepBias = mode === "body" || mode === "head" ? 0.04 : 0;
+  const sat = mode === "clothes" ? 1.18 : mode === "hair" ? 0.85 : 1.08;
+  const isHairMode = mode === "hair";
   for (let y = 0; y < h; y++) {
+    const row = y * w;
     for (let x = 0; x < w; x++) {
       let r = 0, gr = 0, b = 0, cnt = 0;
-      const x0 = Math.max(0, x - rad), x1 = Math.min(w - 1, x + rad);
+      const x0 = x > rad ? x - rad : 0;
+      const x1 = x + rad < w ? x + rad : w - 1;
       for (let k = x0; k <= x1; k++) {
-        const j = (y * w + k) * 4;
+        const j = (row + k) << 2;
         if (src[j + 3] < 20) continue;
         r += src[j]; gr += src[j + 1]; b += src[j + 2]; cnt++;
       }
-      const i = (y * w + x) * 4;
-      if (cnt > 0) { tmp[i] = r / cnt; tmp[i + 1] = gr / cnt; tmp[i + 2] = b / cnt; }
-      else { tmp[i] = src[i]; tmp[i + 1] = src[i + 1]; tmp[i + 2] = src[i + 2]; }
+      const i = (row + x) << 2;
+      if (cnt > 0) {
+        const inv = 1 / cnt;
+        tmp[i] = r * inv; tmp[i + 1] = gr * inv; tmp[i + 2] = b * inv;
+      } else {
+        tmp[i] = src[i]; tmp[i + 1] = src[i + 1]; tmp[i + 2] = src[i + 2];
+      }
       tmp[i + 3] = src[i + 3];
     }
   }
   for (let y = 0; y < h; y++) {
+    const row = y * w;
+    const y0 = y > rad ? y - rad : 0;
+    const y1 = y + rad < h ? y + rad : h - 1;
     for (let x = 0; x < w; x++) {
       let r = 0, gr = 0, b = 0, cnt = 0;
-      const y0 = Math.max(0, y - rad), y1 = Math.min(h - 1, y + rad);
       for (let k = y0; k <= y1; k++) {
-        const j = (k * w + x) * 4;
+        const j = (k * w + x) << 2;
         if (tmp[j + 3] < 20) continue;
         r += tmp[j]; gr += tmp[j + 1]; b += tmp[j + 2]; cnt++;
       }
-      const i = (y * w + x) * 4;
+      const i = (row + x) << 2;
       const a = src[i + 3];
       let rr = cnt > 0 ? r / cnt : src[i];
       let gg = cnt > 0 ? gr / cnt : src[i + 1];
       let bb = cnt > 0 ? b / cnt : src[i + 2];
 
       // quantize value into crisp flat gouache steps, keeping hue vibrant
-      const lum = (0.299 * rr + 0.587 * gg + 0.114 * bb) / 255;
-      const steps = mode === "head" ? 5 : mode === "hair" ? 2 : 3;
-      const qLum = Math.min(1, (Math.round(lum * steps) / steps) * (mode === "hair" ? 0.92 : 1.04) + (mode === "body" || mode === "head" ? 0.04 : 0));
-      const gain = lum > 0.02 ? qLum / lum : 1;
-      rr = Math.min(255, rr * gain);
-      gg = Math.min(255, gg * gain);
-      bb = Math.min(255, bb * gain);
+      const lum = (0.299 * rr + 0.587 * gg + 0.114 * bb) * (1 / 255);
+      const qLum = Math.min(1, (Math.round(lum * steps) / steps) * stepScale + stepBias);
+      if (lum > 0.02) {
+        const gain = qLum / lum;
+        rr = rr * gain > 255 ? 255 : rr * gain;
+        gg = gg * gain > 255 ? 255 : gg * gain;
+        bb = bb * gain > 255 ? 255 : bb * gain;
+      }
 
       // modest saturation lift so flattened fills stay lively like Moebius inks
       const avg = 0.299 * rr + 0.587 * gg + 0.114 * bb;
-      const sat = mode === "clothes" ? 1.18 : mode === "hair" ? 0.85 : 1.08;
-      rr = Math.max(0, Math.min(255, avg + (rr - avg) * sat));
-      gg = Math.max(0, Math.min(255, avg + (gg - avg) * sat));
-      bb = Math.max(0, Math.min(255, avg + (bb - avg) * sat));
+      rr = avg + (rr - avg) * sat;
+      gg = avg + (gg - avg) * sat;
+      bb = avg + (bb - avg) * sat;
+      rr = rr < 0 ? 0 : rr > 255 ? 255 : rr;
+      gg = gg < 0 ? 0 : gg > 255 ? 255 : gg;
+      bb = bb < 0 ? 0 : bb > 255 ? 255 : bb;
 
       // hair cards: tint near the alpha cutout edge with plum ink so cards read outlined
-      if (mode === "hair" && a >= 90 && a < 215) {
-        rr = rr * 0.35 + 39 * 0.65;
-        gg = gg * 0.35 + 29 * 0.65;
-        bb = bb * 0.35 + 58 * 0.65;
+      if (isHairMode && a >= 90 && a < 215) {
+        rr = rr * 0.35 + 25.35;
+        gg = gg * 0.35 + 18.85;
+        bb = bb * 0.35 + 37.7;
       }
 
-      out[i] = rr;
-      out[i + 1] = gg;
-      out[i + 2] = bb;
-      out[i + 3] = a;
+      src[i] = rr;
+      src[i + 1] = gg;
+      src[i + 2] = bb;
+      src[i + 3] = a;
     }
   }
-  id.data.set(out);
   g.putImageData(id, 0, 0);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;

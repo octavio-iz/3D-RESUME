@@ -2,12 +2,11 @@ import { Citroen2CV } from "./scene/Citroen2CV";
 import { Spoonbill } from "./scene/Spoonbill";
 import { SunSweep } from "./scene/SunSweep";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect } from "react";
+import { lazy, memo, Suspense, useEffect } from "react";
 import { surfaceAll, surfTime } from "./scene/surface";
 // Composition root for the 3D scene. The pieces live in ./scene/.
 import { ContactShadows } from "@react-three/drei";
 import { SkyLight } from "./scene/SkyLight";
-import { lazy, Suspense } from "react";
 const Effects = lazy(() => import("./scene/Effects"));
 import { CameraRig } from "./scene/CameraRig";
 import {
@@ -55,7 +54,7 @@ function SurfacePatcher({ lite }: { lite: boolean }) {
   return null;
 }
 
-export default function Scene({ lite = false }: { lite?: boolean }) {
+const Scene = memo(function Scene({ lite = false }: { lite?: boolean }) {
   return (
     <>
       <SurfacePatcher lite={lite} />
@@ -152,4 +151,5 @@ export default function Scene({ lite = false }: { lite?: boolean }) {
       )}
     </>
   );
-}
+});
+export default Scene;
