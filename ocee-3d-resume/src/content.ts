@@ -96,7 +96,7 @@ const en: Copy = {
       org: "Kiosco · kiosco.us",
       // no link on the kiosco card (Ocee, Dec 21)
       points: [
-        "Sustainable streetwear brand: tees, caps, totes, prints and art.",
+        "Small batch lifestyle brand: tees, caps, totes, prints and art.",
         "Sets each drop's sustainability stack: the material, print and packaging.",
         // TO FILL: a launch, drop or collab you're proud of
       ],
@@ -240,7 +240,7 @@ const es: Copy = {
       org: "Kiosco · kiosco.us",
       // no link on the kiosco card (Ocee, Dec 21)
       points: [
-        "Marca de ropa urbana sustentable: camisetas, gorras, bolsas, láminas y arte.",
+        "Marca de estilo de vida en tiradas chicas: camisetas, gorras, bolsas, láminas y arte.",
         "Defino los criterios de cada colección: material, estampado y empaque.",
       ],
     },
