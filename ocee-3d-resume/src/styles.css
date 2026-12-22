@@ -1005,3 +1005,12 @@ main:focus { outline: none; }
 .keep-scroll { transition: opacity 0.6s ease, height 0.4s ease; }
 .keep-scroll.reading { animation: none; background: linear-gradient(to bottom, rgba(32, 33, 35, 0), rgba(32, 33, 35, 0.94) 42%, rgb(32, 33, 35)); height: calc(6.4rem + var(--safe-b)); padding-bottom: calc(0.8rem + var(--safe-b)); gap: 0.4rem; }
 .keep-scroll.reading .keep-line { height: 22px; }
+
+/* While the 3D loads only the loading icon shows: no text, no buttons (Ocee,
+   Dec 22). The class is set in index.html and taken off in App.tsx; the page
+   then fades in with the scene. */
+@media screen {
+  .loading :is(.scroller, .actions, .topbar, .stop-nav, .scroll-cue, .keep-scroll, .skip), .arriving .keep-scroll { visibility: hidden; }
+  .arriving :is(.scroller, .actions, .topbar, .stop-nav, .scroll-cue) { animation: ui-in 0.6s 0.3s both; }
+}
+@keyframes ui-in { from { opacity: 0; } }

@@ -58,6 +58,21 @@ export default function App() {
     const id = window.setTimeout(() => setPosterGone(true), 1000);
     return () => window.clearTimeout(id);
   }, [ready]);
+  // nothing but the loading icon until the 3D is in (Ocee, Dec 22); then the
+  // text and buttons fade in with it. If it's still not in after 30 s, the
+  // page shows its text anyway, so nobody is stuck on the icon.
+  useEffect(() => {
+    const c = document.documentElement.classList;
+    const show = () => c.remove("loading");
+    if (ready || failed) {
+      if (ready && c.contains("loading")) c.add("arriving");
+      show();
+      const id = window.setTimeout(() => c.remove("arriving"), 1000);
+      return () => window.clearTimeout(id);
+    }
+    const id = window.setTimeout(show, 30000);
+    return () => window.clearTimeout(id);
+  }, [ready, failed]);
   const [active, setActive] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
   const worksRef = useRef<HTMLElement>(null);

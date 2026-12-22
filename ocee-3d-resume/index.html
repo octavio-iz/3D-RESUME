@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>about Octavio</title>
+    <!-- only the loading icon shows until the 3D is in (Ocee, Dec 22). Set by
+         script, so without scripts, or if they fail to load, the text shows. -->
+    <script>
+      document.documentElement.classList.add("loading");
+      addEventListener("error", function (e) {
+        if (e.target && e.target.tagName === "SCRIPT") document.documentElement.classList.remove("loading");
+      }, true);
+    </script>
     <meta name="description" content="Octavio Izaurralde: sustainability, climate data and brand storytelling, told through a 3D kiosco house in Miami." />
     <link rel="canonical" href="https://octavio-iz.github.io/3D-RESUME/" />
     <!-- link previews (LinkedIn, email, messages) -->

@@ -261,6 +261,7 @@ export function trackScroll(el: HTMLElement) {
 
   const onKey = (e: KeyboardEvent) => {
     const t = e.target as HTMLElement | null;
+    if (document.documentElement.classList.contains("loading")) return; // nothing to move through yet
     if (e.altKey || e.ctrlKey || e.metaKey) return; // browser shortcuts
     if (t && (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable)) return;
     // Space presses the focused link or button; the arrows still move the page
