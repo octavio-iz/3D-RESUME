@@ -101,8 +101,11 @@ export function Driver({ hail }: { hail?: React.MutableRefObject<Hail> }) {
     const car = (x: number, y: number, z: number) => v(at[2] - z, y - at[1], x - at[0]).divideScalar(SIZE);
     bend(rig, b.Spine, v(1, 0, 0), -0.1);
     bend(rig, b.Neck, v(1, 0, 0), 0.1);
-    // a look out of the window with the hello
-    bend(rig, b.Head, v(0, 1, 0), 0.55 * up);
+    // for the hello he leans toward his window to reach over the roof, and
+    // looks across the car at the kiosco, on the passenger side
+    bend(rig, b.Spine1, v(0, 0, 1), -0.16 * up);
+    bend(rig, b.LeftShoulder, v(0, 0, 1), 0.35 * up);
+    bend(rig, b.Head, v(0, 1, 0), -0.65 * up);
     for (const sd of [1, -1]) {
       const side = sd > 0 ? "Left" : "Right";
       // knees up, feet at the pedals (all below the window line)
@@ -122,14 +125,14 @@ export function Driver({ hail }: { hail?: React.MutableRefObject<Hail> }) {
       let curl: number;
       if (sd > 0) {
         // left arm resting on the window's edge, elbow out over the door and
-        // the hand hanging out loosely, wrist nearly straight; for the hello the elbow stays put and
-        // the forearm comes up, open palm turned out to the street and waving
-        const turn = 0.8;
+        // the hand hanging out loosely, wrist nearly straight; for the hello it goes straight up, the
+        // hand above the roof with its palm to the kiosco, and waves
+        const turn = -0.9;
         const palm = v(Math.sin(turn), 0, Math.cos(turn));
-        T.copy(car(0.31, 1.085, -0.765)).lerp(car(0.27, 1.275, -0.79), up);
+        T.copy(car(0.31, 1.085, -0.765)).lerp(car(0.12, 1.575, -0.75), up);
         F.set(0.42, -0.32, 0.85).lerp(v(0.12, 1, 0.05), up).normalize().applyAxisAngle(palm, sway);
         thumb.lerp(v(-Math.cos(turn), 0, Math.sin(turn)), up).applyAxisAngle(palm, sway);
-        pole.set(1, -0.15, -0.6).lerp(v(0.3, -1, 0.1), up);
+        pole.set(1, -0.15, -0.6).lerp(v(1, 0, 0.3), up);
         curl = 0.28 - 0.21 * up;
       } else {
         // right hand on the rim; for the horn, the flat of the hand goes to the
