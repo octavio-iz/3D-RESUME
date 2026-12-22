@@ -143,7 +143,7 @@ const en: Copy = {
     {
       // the page is public/el-nino-americas/index.html: keep its facts in step
       title: "El Niño Américas",
-      description: "Public map of the 2026–27 El Niño's impacts in 20 regions. Updated weekly with data from NOAA, the UN and national agencies.",
+      description: "Bilingual public map of the 2026–27 El Niño's impacts in 20 regions. Updated weekly with data from NOAA, the UN and national agencies.",
       detail: "Each region is colored by hazard or by who is most at risk, and the event's strength is tracked against NOAA's forecast. Weekly news, plain-language explainers and the history and data sit alongside the map.",
       thumb: "./thumbs/el-nino.webp",
       tags: ["Climate", "Data viz", "Bilingual"],
@@ -296,7 +296,7 @@ const es: Copy = {
   works: [
     {
       title: "El Niño Américas",
-      description: "Mapa público de los impactos de El Niño 2026–27 en 20 regiones. Se actualiza cada semana con datos de NOAA, la ONU y agencias nacionales.",
+      description: "Mapa público bilingüe de los impactos de El Niño 2026–27 en 20 regiones. Se actualiza cada semana con datos de NOAA, la ONU y agencias nacionales.",
       detail: "Cada región se colorea por amenaza o por quiénes corren más riesgo, y la fuerza del evento se sigue frente al pronóstico de NOAA. Junto al mapa hay noticias semanales, explicaciones en lenguaje simple y la historia y los datos.",
       thumb: "./thumbs/el-nino.webp",
       tags: ["Clima", "Visualización de datos", "Bilingüe"],
