@@ -176,12 +176,13 @@ const en: Copy = {
       href: "./la-teteria/?lang=en",
     },
     {
-      title: "Polo photography",
-      description: "Polo action photography.",
-      detail: "A gallery of 10 finished photos from the polo field.",
+      // the page is public/polo/index.html: keep its words in step
+      title: "Wellington Polo Season, 2026",
+      description: "Black-and-white action photography from the 2026 Wellington polo season.",
+      detail: "A 10-photo monochrome series shot fieldside during the 2026 Wellington polo season.",
       thumb: "./thumbs/polo.webp",
       tags: ["Photography", "Sports photography"],
-      href: "https://octavio-iz.github.io/Polo-photos-/",
+      href: "./polo/?lang=en",
     },
     {
       // the page is public/3d-resume/index.html: keep its facts in step
@@ -318,12 +319,12 @@ const es: Copy = {
       href: "./la-teteria/?lang=es",
     },
     {
-      title: "Fotografía de polo",
-      description: "Fotografía de acción de polo.",
-      detail: "Una galería de 10 fotos terminadas desde la cancha de polo.",
+      title: "Temporada de Polo Wellington, 2026",
+      description: "Fotografía de acción en blanco y negro de la temporada de polo de Wellington 2026.",
+      detail: "Una serie monocroma de 10 fotos tomadas desde la cancha durante la temporada de polo de Wellington 2026.",
       thumb: "./thumbs/polo.webp",
       tags: ["Fotografía", "Fotografía deportiva"],
-      href: "https://octavio-iz.github.io/Polo-photos-/",
+      href: "./polo/?lang=es",
     },
     {
       title: "Este currículum 3D",
