@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -7,6 +7,7 @@ import { LITE } from "../lite";
 import { Book, PAGE_EVERY, PAGE_RELEASE, pageClock, type BookGrip } from "./Reader";
 import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
+import { refreshSunShadow } from "./sunShadow";
 import { addInkHulls } from "./Primitives";
 import { bend, makeRig, midJoint, modelPos, orient, resetRig, V } from "./avatarRig";
 
@@ -80,6 +81,8 @@ export function ReaderAvatar({ position }: { position: V3 }) {
   }, [rig, b, scene]);
   // stay on the stand-in until this model's shaders are compiled
   useCompiledBeforeShow(scene);
+  // phones: the stand-in is gone, so draw the shadows again with this model
+  useEffect(() => refreshSunShadow(), []);
 
   // sit the hips just above the seat, a little back from its middle
   const offset = useMemo(() => {

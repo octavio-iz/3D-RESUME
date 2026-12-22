@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal, useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -8,6 +8,7 @@ import { kioscoFocus, Sunglasses } from "./Ocee";
 import { laMonaPrint } from "./body";
 import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
+import { refreshSunShadow } from "./sunShadow";
 import { addInkHulls } from "./Primitives";
 import { bend, makeRig, midJoint, modelPos, orient, resetRig, V } from "./avatarRig";
 
@@ -68,6 +69,8 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
   }, [scene]);
   // stay on the stand-in until this model's shaders are compiled
   useCompiledBeforeShow(scene);
+  // phones: the stand-in is gone, so draw the shadows again with this model
+  useEffect(() => refreshSunShadow(), []);
 
   const b = rig.bones;
   // fixed measurements from the rest (T) pose

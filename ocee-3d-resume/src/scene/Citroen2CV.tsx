@@ -226,8 +226,8 @@ function shadowTexture() {
   });
 }
 
-// While the car drives by, phones redraw the sun's shadow map every frame
-// (see PhoneClock), so its shadow doesn't trail and jump behind it.
+// True while the car drives by: phones hold off redrawing the sun's shadow map
+// then (see PhoneClock), so the car's shadow isn't left behind on the road.
 export const carShadow = { live: false };
 
 export function Citroen2CV({ lane }: { lane: V3 }) {

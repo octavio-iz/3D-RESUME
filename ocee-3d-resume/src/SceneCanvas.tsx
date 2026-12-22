@@ -8,6 +8,7 @@ import { onScrollMove, scrollState } from "./scroll";
 import { motionPaused, onMotionChange } from "./motion";
 import { carShadow } from "./scene/Citroen2CV";
 import { WarmUp } from "./scene/WarmUp";
+import { refreshSunShadow, takeSunShadow } from "./scene/sunShadow";
 
 import { LITE } from "./lite";
 export { LITE };
@@ -38,6 +39,7 @@ export default function SceneCanvas({ onReady }: { onReady: () => void }) {
         // ...and once it's back, redraw (shadows included)
         gl.domElement.addEventListener("webglcontextrestored", () => {
           gl.shadowMap.needsUpdate = true;
+          refreshSunShadow();
         });
       }}
     >
@@ -46,7 +48,13 @@ export default function SceneCanvas({ onReady }: { onReady: () => void }) {
       {LITE ? <PhoneClock /> : <DesktopClock />}
       <Scene lite={LITE} />
       {/* shows the scene once every shader is compiled (or after 4 s) */}
-      <WarmUp onDone={onReady} lite={LITE} />
+      <WarmUp
+        onDone={() => {
+          refreshSunShadow();
+          onReady();
+        }}
+        lite={LITE}
+      />
     </Canvas>
   );
 }
@@ -102,16 +110,15 @@ function DesktopClock() {
 }
 
 // Phones: a frame every ~33 ms instead of every vsync, and the sun's shadow
-// map redrawn on every third frame (only the few moving things change it).
+// map drawn only when something new appears (scene/sunShadow.ts).
 // Once the page has been still for 2 s, stops without much motion drop to
-// ~15 frames a second (shadows every 6th), which saves battery and heat;
+// ~15 frames a second, which saves battery and heat;
 // the kiosk (wave) and Works (the 2CV) keep 30.
 function PhoneClock() {
   const { invalidate, gl } = useThree();
   useEffect(() => {
     gl.shadowMap.autoUpdate = false;
     gl.shadowMap.needsUpdate = true;
-    let n = 0;
     let raf = 0;
     let last = 0;
     let movedAt = performance.now();
@@ -126,7 +133,8 @@ function PhoneClock() {
       const busy = scrolling || scrollState.activeIndex === 1 || scrollState.activeIndex === STOP_COUNT - 1;
       if (document.hidden || t - last < (busy ? 32 : 64)) return;
       last = t;
-      if (++n % (busy ? 3 : 6) === 0 || carShadow.live) gl.shadowMap.needsUpdate = true;
+      // never while the car drives by, or its shadow would stay on the road
+      if (!carShadow.live && takeSunShadow()) gl.shadowMap.needsUpdate = true;
       invalidate();
     };
     raf = requestAnimationFrame(tick);
