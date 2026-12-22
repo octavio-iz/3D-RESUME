@@ -164,7 +164,7 @@ const en: Copy = {
       detail: "Each match is scored by how far the host city's gameday high ran above its own 1961–1990 normal (ERA5), averaged per match, with a D3 tournament trend chart and a newsfeed.",
       thumb: "./thumbs/copa-caliente.webp",
       tags: ["Climate data", "D3.js", "Data visualization"],
-      href: "https://copacaliente.kiosco.us/",
+      href: "https://octavio-iz.github.io/Copa-Caliente/",
     },
     {
       // the page is public/kiosco/index.html: keep its words in step
@@ -316,7 +316,7 @@ const es: Copy = {
       detail: "Cada partido se puntúa por cuánto superó la máxima del día en la ciudad sede a su propia normal de 1961–1990 (ERA5), con promedio por partido, un gráfico de tendencia del torneo en D3 y un canal de noticias.",
       thumb: "./thumbs/copa-caliente.webp",
       tags: ["Datos climáticos", "D3.js", "Visualización de datos"],
-      href: "https://copacaliente.kiosco.us/",
+      href: "https://octavio-iz.github.io/Copa-Caliente/",
     },
     {
       title: "Kiosco",
