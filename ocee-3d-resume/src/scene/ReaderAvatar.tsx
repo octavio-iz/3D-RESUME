@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -7,6 +7,7 @@ import { LITE } from "../lite";
 import { Book, PAGE_EVERY, PAGE_RELEASE, pageClock, type BookGrip } from "./Reader";
 import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
+import { refreshSunShadow } from "./sunShadow";
 import { addInkHulls } from "./Primitives";
 import { bend, makeRig, midJoint, modelPos, orient, resetRig, V } from "./avatarRig";
 
@@ -80,6 +81,8 @@ export function ReaderAvatar({ position }: { position: V3 }) {
   }, [rig, b, scene]);
   // stay on the stand-in until this model's shaders are compiled
   useCompiledBeforeShow(scene);
+  // phones: the stand-in is gone, so draw the shadows again with this model
+  useEffect(() => refreshSunShadow(), []);
 
   // sit the hips just above the seat, a little back from its middle
   const offset = useMemo(() => {
@@ -118,6 +121,19 @@ export function ReaderAvatar({ position }: { position: V3 }) {
   // in front of her body.
   const grip = useMemo<BookGrip>(() => ({ pinch: null }), []);
   const tmp = useMemo(() => ({ a: V(0, 0, 0), q: new THREE.Quaternion() }), []);
+  // the wrist's bend limit and the finger curl leave the fingertips a little
+  // off the corner, so the wrist is shifted by what was missing
+  const nudge = useMemo(() => V(0, 0, 0), []);
+  const touchPage = () => {
+    if (!grip.pinch) return;
+    // the very tip isn't a skinned bone, so it's found by name
+    const tip = b.RightHandIndex3.getObjectByName("RightHandIndex4") ?? b.RightHandIndex3;
+    for (let i = 0; i < 2; i++) {
+      arm(-1, 1);
+      const P = rig.scene.worldToLocal(grip.pinch.getWorldPosition(tmp.a));
+      nudge.add(P.sub(modelPos(rig, tip))).clampLength(0, 0.14);
+    }
+  };
   const arm = (sd: number, w: number, lift = 0) => {
     const side = sd > 0 ? "Left" : "Right";
     const S = modelPos(rig, b[side + "Arm"]);
@@ -132,7 +148,7 @@ export function ReaderAvatar({ position }: { position: V3 }) {
       // out to her side and a touch nearer her, so fingers point at the corner
       const P = rig.scene.worldToLocal(grip.pinch.getWorldPosition(tmp.a));
       const dir = V(-sd * 0.9, 0.1, 0.35).normalize();
-      const Wr = P.clone().addScaledVector(dir, -HAND_REACH).add(V(0, 0.04, 0)); // wrist a little above the corner
+      const Wr = P.clone().addScaledVector(dir, -HAND_REACH).add(V(0, 0.04, 0)).add(nudge); // wrist a little above the corner
       T.lerp(Wr, w);
       F.lerp(dir.clone().add(V(0, -0.25, 0)).normalize(), w).normalize(); // fingers tip down onto the page
       // palm down over the corner, thumb toward her: the fingertips come
@@ -192,6 +208,7 @@ export function ReaderAvatar({ position }: { position: V3 }) {
       const c = pageClock(t);
       const back = c >= PAGE_RELEASE && c < PAGE_RELEASE + 0.9;
       const lift = Math.sin(Math.PI * Math.min(1, w)) * (back ? 1 : 0.5);
+      if (w > 0) touchPage();
       if (w > 0 || lastW.current > 0) arm(-1, w, lift);
       lastW.current = w;
       return;

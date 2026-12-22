@@ -55,15 +55,21 @@ export default function App() {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!ready) return;
-    const id = window.setTimeout(() => setPosterGone(true), 2000);
+    const id = window.setTimeout(() => setPosterGone(true), 1000);
     return () => window.clearTimeout(id);
   }, [ready]);
   const [active, setActive] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
   const worksRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   // last stop: the "keep scrolling" fade shows until the visitor scrolls
   // into the projects sheet
   const [sheetIn, setSheetIn] = useState(false);
+  // the very end of the page: only there does "Keep scrolling" go
+  const [atEnd, setAtEnd] = useState(false);
+  // the sheet has reached the top buttons: put its grey behind them
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const [underBar, setUnderBar] = useState(false);
   useEffect(
     () =>
       onScrollMove(() => {
@@ -72,6 +78,10 @@ export default function App() {
         if (!el || !w) return;
         const inside = el.scrollTop > w.offsetTop + 40;
         setSheetIn((v) => (v === inside ? v : inside));
+        const end = el.scrollTop + el.clientHeight >= el.scrollHeight - 40;
+        setAtEnd((v) => (v === end ? v : end));
+        const under = !!sheetRef.current && el.scrollTop > sheetRef.current.offsetTop - 64;
+        setUnderBar((v) => (v === under ? v : under));
       }),
     [],
   );
@@ -107,7 +117,7 @@ export default function App() {
           <img src="./hero-land.webp" alt="" decoding="async" fetchPriority="high" />
         </picture>
       )}
-      {/* while loading the screen stays dark, then the scene fades in slowly
+      {/* while loading the screen stays dark, then the scene fades in
           (Ocee, Dec 21) */}
       {!posterGone && !failed && <div className={`veil${ready ? " done" : ""}`} aria-hidden="true" />}
       {/* loading: an infinity sign drawn over and over until the 3D is in
@@ -134,91 +144,20 @@ export default function App() {
         </ErrorBoundary>
       </div>
 
-      <div className="scroller" ref={scroller}>
-        <main>
-          <section className="panel hero" aria-label={STOP_NAMES[0]}>
-            <p className="eyebrow">{profile.location}</p>
-            <h1>{profile.heading}</h1>
-            <p className="lead">{profile.title}</p>
-          </section>
-
-          {resume.map((r, i) => (
-            <section className="panel" key={i} aria-label={STOP_NAMES[i + 1]}>
-              <article className="card">
-                <h2>{r.role}</h2>
-                <p className="org">
-                  {r.orgHref ? (
-                    <a href={r.orgHref} target="_blank" rel="noopener noreferrer">
-                      {r.org} <span aria-hidden="true">↗</span>
-                      <span className="sr-only"> {ui.newTab}</span>
-                    </a>
-                  ) : (
-                    r.org
-                  )}
-                </p>
-                <ul>
-                  {r.points.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              </article>
-            </section>
-          ))}
-
-          {/* Projects (Ocee, Dec 21, after about.senbuzy.com): a dark grey
-              sheet that pulls up from the bottom over the last view, the
-              projects in rows split by hairlines, the credit at its foot */}
-          <section className={`panel works${active === STOP_NAMES.length - 1 ? " rise" : ""}`} aria-label={STOP_NAMES[STOP_NAMES.length - 1]} ref={worksRef}>
-            <div className="sheet">
-              <h2>{ui.works}</h2>
-              <ul className="rows">
-                {works.map((w) => (
-                  <li key={w.title}>
-                    {w.href ? (
-                      <a className="row" href={w.href} target="_blank" rel="noopener noreferrer">
-                        <RowBody w={w} open={ui.open} />
-                        <span className="sr-only"> {ui.newTab}</span>
-                      </a>
-                    ) : (
-                      <div className="row">
-                        <RowBody w={w} />
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-              <p className="sheet-credit">{ui.credit}</p>
-            </div>
-          </section>
-        </main>
-      </div>
-
-      <nav className={`stop-nav${sheetIn ? " away" : ""}`} aria-label={ui.nav}>
-        {STOP_NAMES.map((name, i) => (
-          <button
-            key={i}
-            type="button"
-            aria-label={ui.goTo(name)}
-            aria-current={active === i ? "step" : undefined}
-            data-label={name}
-            onClick={() => goToStop(i)}
-          />
-        ))}
-      </nav>
-      {/* the scroll prompt (Ocee, Dec 21): just "Scroll ↓" at the bottom
-          centre, on a slight dark gradient, at every stop but the last */}
-      {active < STOP_NAMES.length - 1 && (
-        <div className="scroll-cue" aria-hidden="true">
-          <span>{ui.scroll}</span>
-          <span className="cue-arrow">↓</span>
-        </div>
-      )}
-      {active === STOP_NAMES.length - 1 && (
-        <div className={`keep-scroll${sheetIn ? " gone" : ""}`} aria-hidden="true">
-          <span>{ui.keepScrolling}</span>
-          <i className="keep-line" />
-        </div>
-      )}
+      {/* keyboard visitors: the first Tab offers a way past the buttons. Hidden
+          until focused. It doesn't use a hash, since those name the stops. */}
+      <a
+        className="skip"
+        href="#content"
+        onClick={(e) => {
+          e.preventDefault();
+          mainRef.current?.focus({ preventScroll: true });
+        }}
+      >
+        {ui.skip}
+      </a>
+      {/* the buttons come before the page in the code, so Tab reaches them
+          first; on screen they are pinned to the top either way */}
       {/* quick links for visitors who want the essentials in one click */}
       <nav className="actions" aria-label={ui.quick}>
         <button type="button" onClick={() => goToStop(STOP_NAMES.length - 1)}>
@@ -269,8 +208,8 @@ export default function App() {
       <button
         type="button"
         className={`sound${sound ? " on" : ""}`}
-        aria-pressed={sound}
-        aria-label={ui.sound}
+        // named by the words it shows (phones show only the bars)
+        aria-label={sound ? ui.soundOn : ui.soundOff}
         onClick={(e) => {
           e.stopPropagation();
           toggleSound();
@@ -286,6 +225,92 @@ export default function App() {
         <span className="label">{sound ? ui.soundOn : ui.soundOff}</span>
       </button>
       </div>
+      <div className="scroller" ref={scroller}>
+        <main ref={mainRef} tabIndex={-1}>
+          <section className="panel hero" aria-label={STOP_NAMES[0]}>
+            <p className="eyebrow">{profile.location}</p>
+            <h1>{profile.heading}</h1>
+            <p className="lead">{profile.title}</p>
+          </section>
+
+          {resume.map((r, i) => (
+            <section className="panel" key={i} aria-label={STOP_NAMES[i + 1]}>
+              <article className="card">
+                <h2>{r.role}</h2>
+                <p className="org">
+                  {r.orgHref ? (
+                    <a href={r.orgHref} target="_blank" rel="noopener noreferrer">
+                      {r.org} <span aria-hidden="true">↗</span>
+                      <span className="sr-only"> {ui.newTab}</span>
+                    </a>
+                  ) : (
+                    r.org
+                  )}
+                </p>
+                <ul>
+                  {r.points.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </article>
+            </section>
+          ))}
+
+          {/* Projects (Ocee, Dec 21, after about.senbuzy.com): a dark grey
+              sheet that pulls up from the bottom over the last view, the
+              projects in rows split by hairlines, the credit at its foot */}
+          <section className={`panel works${active === STOP_NAMES.length - 1 ? " rise" : ""}`} aria-label={STOP_NAMES[STOP_NAMES.length - 1]} ref={worksRef}>
+            <div className="sheet" ref={sheetRef}>
+              <h2>{ui.works}</h2>
+              <ul className="rows">
+                {works.map((w) => (
+                  <li key={w.title}>
+                    {w.href ? (
+                      <a className="row" href={w.href} target="_blank" rel="noopener noreferrer">
+                        <RowBody w={w} open={ui.open} />
+                        <span className="sr-only"> {ui.newTab}</span>
+                      </a>
+                    ) : (
+                      <div className="row">
+                        <RowBody w={w} />
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <p className="sheet-credit">{ui.credit}</p>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <nav className={`stop-nav${sheetIn ? " away" : ""}`} aria-label={ui.nav}>
+        {STOP_NAMES.map((name, i) => (
+          <button
+            key={i}
+            type="button"
+            aria-label={ui.goTo(name)}
+            aria-current={active === i ? "step" : undefined}
+            data-label={name}
+            onClick={() => goToStop(i)}
+          />
+        ))}
+      </nav>
+      {/* the scroll prompt (Ocee, Dec 21): just "Scroll ↓" at the bottom
+          centre, on a slight dark gradient, at every stop but the last */}
+      {active < STOP_NAMES.length - 1 && (
+        <div className="scroll-cue" aria-hidden="true">
+          <span>{ui.scroll}</span>
+          <span className="cue-arrow">↓</span>
+        </div>
+      )}
+      {active === STOP_NAMES.length - 1 && (
+        <div className={`keep-scroll${sheetIn ? " reading" : ""}${atEnd ? " gone" : ""}`} aria-hidden="true">
+          <span>{ui.keepScrolling}</span>
+          <i className="keep-line" />
+        </div>
+      )}
+      <div className={`top-shade${underBar ? " on" : ""}`} aria-hidden="true" />
       {/* tells screen-reader users which stop they're on */}
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {`${STOP_NAMES[active]} (${active + 1} / ${STOP_NAMES.length})`}

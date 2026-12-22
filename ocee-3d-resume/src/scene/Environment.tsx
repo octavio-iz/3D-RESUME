@@ -108,9 +108,9 @@ export function Street() {
           ))}
           <Box p={[x, 0.32, FRONT + 0.5]} s={[0.42, 0.44, 0.42]} c="#5a3b2a" sharp />
           {/* the plant grows from the middle of the soil */}
-          <Tube a={[x, 0.54, FRONT + 0.5]} b={[x, 0.8, FRONT + 0.5]} r={0.014} c="#3f6b3a" metal={0} />
+          <Tube a={[x, 0.54, FRONT + 0.5]} b={[x, 0.86, FRONT + 0.5]} r={0.02} c="#3f6b3a" metal={0} />
           {/* tight: a negative seed used to push this clump off its stem */}
-          <Leaves at={[x, 0.84, FRONT + 0.5]} n={7} spread={0.12} size={0.14} smooth tight />
+          <Leaves at={[x, 0.84, FRONT + 0.5]} n={7} spread={0.12} size={0.14} smooth tight centred />
         </group>
       ))}
     </group>
@@ -1614,11 +1614,11 @@ export function SwimmingGator({
     body.current.rotation.z = (turned ? 0.15 : -0.15) * Math.sin(depth * Math.PI);
     body.current.visible = depth < 0.98;
     if (ripple.current) {
-      const k = (state.clock.elapsedTime * 0.6) % 1;
+      const k = (state.clock.elapsedTime * 0.3) % 1 /* half as often (Ocee, Dec 21) */;
       ripple.current.scale.setScalar(1 + k * 1.5);
       const busy = depth > 0 && depth < 1 ? 1.6 : 1;
       (ripple.current.material as THREE.MeshBasicMaterial).opacity =
-        Math.min(1, 0.5 * (1 - k) * busy) * (depth >= 1 ? 0.25 : 1);
+        0.7 * Math.min(1, 0.5 * (1 - k) * busy) /* 30% fainter (Ocee, Dec 21) */ * (depth >= 1 ? 0.25 : 1);
     }
   });
   return (

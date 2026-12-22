@@ -179,17 +179,47 @@ export function Reader({ position }: { position: V3 }) {
 
 // The open book in her lap, pages tilted up toward her face; a page turns
 // every 16 seconds. Shared by the code-built reader and the avatar one.
-// Page turns: one every 16 s (Ocee, Dec 21: twice the wait, same turn speed), the turn itself takes FLIP seconds, and the
-// turned page stays over on the left while her hand lets go (HOLD), then
-// quietly resets (the pages look the same). ReaderAvatar moves her right hand
+// Page turns: one every 16 s (Ocee, Dec 21: twice the wait). The turn itself
+// takes FLIP seconds; the turned page then lies on the left for HOLD seconds
+// and is put away (the page under it looks the same). ReaderAvatar moves her right hand
 // on the same clock, so she turns the page.
 export const PAGE_EVERY = 16;
-export const PAGE_FLIP = 1.2;
+export const PAGE_FLIP = 1.5;
 export const PAGE_HOLD = 1.0;
-// share of the turn (0..1) at which her fingers leave the page, and when
-// that is in seconds into the turn
-export const PAGE_LET_GO = 0.45;
-export const PAGE_RELEASE = 0.56;
+// seconds into the turn at which her fingers leave the page (it stands
+// upright then)
+export const PAGE_RELEASE = 0.72;
+// how long before the turn her fingers start to lift the corner
+const PAGE_LIFT = 0.4;
+// a page is a strip of paper that bends but never stretches: these are the
+// slopes it lies at on the right and on the left half of the open book
+const PAGE_W = 0.14, PAGE_H = 0.19;
+const LIE = 0.12, OVER = Math.PI - 0.12;
+const sstep = THREE.MathUtils.smoothstep;
+// The angle of the paper at `u` (0 spine .. 1 free edge) and `v` (0 top .. 1
+// bottom), `c` seconds into the page cycle. While she lifts, the free edge
+// curls ahead of the spine, most at the bottom corner she holds; once she
+// lets go it trails behind and rolls down flat.
+function pageAngle(c: number, u: number, v: number) {
+  const corner = u * u * (0.4 + 0.6 * v);
+  if (c >= PAGE_EVERY - PAGE_LIFT) return LIE + 0.8 * sstep(c, PAGE_EVERY - PAGE_LIFT, PAGE_EVERY) * corner;
+  const p = Math.min(1, c / PAGE_FLIP);
+  const q = Math.min(1, p + 0.16 * (v - 0.5) * p * (1 - p)); // the bottom runs a little ahead
+  const curl = (0.8 - 1.9 * sstep(c, PAGE_RELEASE - 0.3, PAGE_RELEASE + 0.3)) * (1 - sstep(p, 0.7, 1));
+  return THREE.MathUtils.clamp(LIE + (OVER - LIE) * q * q * (3 - 2 * q) + curl * corner, LIE, OVER);
+}
+// where that point of the paper is, across (x) and above (z) the spine
+const PAGE_SEG = 14;
+function pagePoint(c: number, u: number, v: number, out: { x: number; z: number }) {
+  out.x = out.z = 0;
+  const n = Math.max(1, Math.round(u * PAGE_SEG));
+  for (let k = 0; k < n; k++) {
+    const a = pageAngle(c, ((k + 0.5) / n) * u, v);
+    out.x += (Math.cos(a) * PAGE_W * u) / n;
+    out.z += (Math.sin(a) * PAGE_W * u) / n;
+  }
+  return out;
+}
 // seconds into the current page cycle
 export const pageClock = (t: number) => t % PAGE_EVERY;
 export type BookGrip = { pinch: THREE.Object3D | null };
@@ -253,39 +283,39 @@ export function Book({ grip }: { grip?: BookGrip } = {}) {
       }),
     [],
   );
+  // the other side of the page: the same print, so it isn't mirror writing
+  const backTex = useMemo(() => {
+    const t = pageTex.clone();
+    t.wrapS = THREE.RepeatWrapping;
+    t.repeat.x = -1;
+    return t;
+  }, [pageTex]);
   const page = useRef<THREE.Group>(null);
-  const hold = useRef<THREE.Group>(null);
   const pinch = useRef<THREE.Object3D | null>(null);
-  // the turning page bends: its lower corner lifts first under her
-  // fingertips, and once she lets go the free edge trails behind as it falls
-  const pageGeo = useMemo(() => {
-    const g = new THREE.PlaneGeometry(0.14, 0.19, 10, 4);
-    g.translate(0.07, 0, 0);
-    return { g, base: (g.attributes.position.array as Float32Array).slice() };
-  }, []);
-  const bent = useRef(true);
+  const pageGeo = useMemo(() => new THREE.PlaneGeometry(PAGE_W, PAGE_H, PAGE_SEG, 4), []);
+  const pt = useMemo(() => ({ x: 0, z: 0 }), []);
   useFrame((st) => {
     const c = pageClock(st.clock.elapsedTime);
-    const a = c < PAGE_FLIP ? THREE.MathUtils.smoothstep(c, 0, PAGE_FLIP) : c < PAGE_FLIP + PAGE_HOLD ? 1 : 0;
-    if (page.current) page.current.rotation.y = -Math.PI * a;
-    // her fingers only travel with the page until it stands up; then she
-    // lets go and it falls over on its own
-    if (hold.current) hold.current.rotation.y = -Math.PI * Math.min(a, PAGE_LET_GO);
-    const ss = THREE.MathUtils.smoothstep;
-    const lift = c >= PAGE_EVERY - 0.35 ? ss(c, PAGE_EVERY - 0.35, PAGE_EVERY) : c < PAGE_RELEASE ? 1 : 1 - ss(c, PAGE_RELEASE, PAGE_RELEASE + 0.3);
-    const trail = Math.sin(Math.PI * a) * (c < PAGE_RELEASE ? 0.25 : 1);
-    const bendZ = (u: number, v: number) => 0.02 * lift * u * u * (0.35 + 0.65 * v) - 0.035 * trail * u * u;
-    if (pinch.current) pinch.current.position.z = 0.012 + bendZ(0.125 / 0.14, (0.095 + 0.06) / 0.19);
-    if (lift === 0 && trail === 0 && !bent.current) return;
-    bent.current = lift > 0 || trail > 0;
-    const pos = pageGeo.g.attributes.position as THREE.BufferAttribute;
-    const arr = pos.array as Float32Array;
-    for (let i = 0; i < arr.length; i += 3) {
-      const u = pageGeo.base[i] / 0.14, v = (0.095 - pageGeo.base[i + 1]) / 0.19;
-      arr[i + 2] = bendZ(u, v);
+    // her fingertips stay on the lower outer corner until she lets go
+    if (pinch.current) {
+      const held = c >= PAGE_EVERY - PAGE_LIFT ? c : c > PAGE_FLIP + PAGE_HOLD ? PAGE_EVERY - PAGE_LIFT : Math.min(c, PAGE_RELEASE);
+      const v = 0.82;
+      pagePoint(held, 0.89, v, pt);
+      const n = pageAngle(held, 0.89, v); // a hair off the paper, on her side
+      pinch.current.position.set(pt.x - Math.sin(n) * 0.01, PAGE_H * (0.5 - v), pt.z + Math.cos(n) * 0.01);
     }
+    if (!page.current) return;
+    const turning = c >= PAGE_EVERY - PAGE_LIFT || c < PAGE_FLIP + PAGE_HOLD;
+    page.current.visible = turning;
+    if (!turning) return;
+    const pos = pageGeo.attributes.position as THREE.BufferAttribute;
+    for (let r = 0; r <= 4; r++)
+      for (let k = 0; k <= PAGE_SEG; k++) {
+        pagePoint(c, k / PAGE_SEG, r / 4, pt);
+        pos.setXYZ(r * (PAGE_SEG + 1) + k, pt.x, PAGE_H * (0.5 - r / 4), pt.z);
+      }
     pos.needsUpdate = true;
-    pageGeo.g.computeVertexNormals();
+    pageGeo.computeVertexNormals();
   });
   return (
     <>
@@ -316,21 +346,22 @@ export function Book({ grip }: { grip?: BookGrip } = {}) {
         <meshStandardMaterial color="#ff4f8b" roughness={0.7} />
       </mesh>
       {/* the page being turned, hinged at the spine */}
-      <group ref={page} position={[0, 0, 0.011]} rotation={[0, 0, 0]} userData={{ dynamic: true }}>
-        <mesh geometry={pageGeo.g}>
-          <meshStandardMaterial map={pageTex} side={THREE.DoubleSide} roughness={0.9} />
+      <group ref={page} position={[0, 0, 0.0035]} visible={false} userData={{ dynamic: true }}>
+        <mesh geometry={pageGeo} frustumCulled={false}>
+          <meshStandardMaterial map={pageTex} side={THREE.FrontSide} roughness={0.9} />
+        </mesh>
+        <mesh geometry={pageGeo} frustumCulled={false}>
+          <meshStandardMaterial map={backTex} side={THREE.BackSide} roughness={0.9} />
         </mesh>
       </group>
-      {/* where her fingertips hold the page's lower outer corner (on the
-          side facing her), following the page only up to where she lets go */}
+      {/* where her fingertips hold the page */}
       {grip && (
-        <group ref={hold} position={[0, 0, 0.011]} userData={{ dynamic: true }}>
+        <group position={[0, 0, 0.0035]} userData={{ dynamic: true }}>
           <object3D
             ref={(o) => {
               grip.pinch = o;
               pinch.current = o;
             }}
-            position={[0.125, -0.06, 0.012]}
           />
         </group>
       )}

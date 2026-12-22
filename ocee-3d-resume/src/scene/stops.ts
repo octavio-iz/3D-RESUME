@@ -10,7 +10,7 @@ export type Stop = { pos: [number, number, number]; look: [number, number, numbe
 
 export const STOPS: Stop[] = [
   { pos: [-12.5, 3.3, 12.5], look: [-4.0, 2.4, -0.4], mlook: [-1.6, 1.4, 0.6], fov: 50 }, // hero: three-quarter view of the mural wall
-  { pos: [-3.4, 1.9, 6.6], look: [-2.6, 1.6, FRONT], mlook: [-1.6, 1.65, FRONT], fov: 40 }, // kiosco
+  { pos: [-3.55, 1.85, 7.15], look: [-2.6, 1.6, FRONT], mlook: [-1.6, 1.82, FRONT], fov: 40 }, // kiosco: far enough back for the whole sign
   { pos: [1.0, 1.45, 4.02], look: [1.125, 1.25, 1.3], mlook: [1.3, 1.32, 1.3], fov: 34 }, // door: it opens onto the studio
   // roof + garden in one view (trial): high and looking down, the garden near
   // the middle and the rooftop (solar, turbine) to its right, clear of the card

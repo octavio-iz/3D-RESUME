@@ -42,7 +42,8 @@ export type Copy = {
     intro: string;
     goTo: (name: string) => string;
     nav: string;
-    sound: string;
+    // keyboard only: jumps past the top buttons
+    skip: string;
     soundOn: string;
     soundOff: string;
     motion: string;
@@ -92,8 +93,8 @@ const en: Copy = {
     {
       spot: "The kiosco",
       period: "2025 – now",
-      role: "Founder, Brand & Creative Direction",
-      org: "Kiosco · kiosco.us",
+      role: "Founder & creative director",
+      org: "Kiosco",
       // no link on the kiosco card (Ocee, Dec 21)
       points: [
         "Small batch lifestyle brand: tees, caps, totes, prints and art.",
@@ -117,23 +118,23 @@ const en: Copy = {
       // trial: the solar panels and community garden stops merged into one
       spot: "Roof and garden",
       period: "2024 – now", // TO CONFIRM
-      role: "Climate data and design projects",
-      org: "Independent projects · La Tetería",
+      role: "Climate, data, design",
+      org: "Independent projects",
       points: [
         "Built El Niño Américas, a public map of the 2026–27 El Niño in 17 regions, in 3 languages.",
         "Sources weekly data from NOAA, the UN and national agencies.",
         "Studying EDF Corporate Climate Action Essentials.",
-        "Designed La Tetería's logo and a vector logo kit for its social media team.",
       ],
     },
     {
       spot: "The mango tree",
       period: "Always",
-      role: "Outside work",
-      org: "Photography, sport and the night sky", // TO FILL: what drives you
+      role: "Other interests",
+      org: "Visual arts and speculative futures",
       points: [
         "Shoots action and sports photography, mostly polo.",
         "Into astrophotography and the night sky.",
+        "Solarpunk futures: cities that run on sun, shade and shared gardens.",
         // TO FILL: something people remember you by
       ],
     },
@@ -198,7 +199,7 @@ const en: Copy = {
     intro: "Intro",
     goTo: (n) => `Go to ${n}`,
     nav: "Section navigation",
-    sound: "Sound",
+    skip: "Skip to content",
     soundOn: "Sound on",
     soundOff: "Sound off",
     motion: "Motion",
@@ -237,8 +238,8 @@ const es: Copy = {
     {
       spot: "El kiosco",
       period: "2025 – hoy",
-      role: "Fundador, marca y dirección creativa",
-      org: "Kiosco · kiosco.us",
+      role: "Fundador y director creativo",
+      org: "Kiosco",
       // no link on the kiosco card (Ocee, Dec 21)
       points: [
         "Marca de estilo de vida en tiradas chicas: camisetas, gorras, bolsas, láminas y arte.",
@@ -261,23 +262,23 @@ const es: Copy = {
     {
       spot: "Techo y huerta",
       period: "2024 – hoy",
-      role: "Proyectos de datos climáticos y diseño",
-      org: "Proyectos independientes · La Tetería",
+      role: "Clima, datos, diseño",
+      org: "Proyectos independientes",
       points: [
         "Creé El Niño Américas, un mapa público de El Niño 2026–27 en 17 regiones, en 3 idiomas.",
         "Uso datos semanales de NOAA, la ONU y agencias nacionales.",
         "Cursando EDF Corporate Climate Action Essentials.",
-        "Diseñé el logo de La Tetería y un kit vectorial para su equipo de redes.",
       ],
     },
     {
       spot: "El mango",
       period: "Siempre",
-      role: "Fuera del trabajo",
-      org: "Fotografía, deporte y el cielo nocturno",
+      role: "Otros intereses",
+      org: "Artes visuales y futuros especulativos",
       points: [
         "Fotografía de acción y deportes, sobre todo polo.",
         "También astrofotografía y el cielo nocturno.",
+        "Futuros solarpunk: ciudades que funcionan con sol, sombra y huertas compartidas.",
       ],
     },
   ],
@@ -339,7 +340,7 @@ const es: Copy = {
     intro: "Inicio",
     goTo: (n) => `Ir a ${n}`,
     nav: "Navegación por secciones",
-    sound: "Sonido",
+    skip: "Saltar al contenido",
     soundOn: "Sonido sí",
     soundOff: "Sonido no",
     motion: "Movimiento",

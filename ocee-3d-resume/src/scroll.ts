@@ -261,7 +261,10 @@ export function trackScroll(el: HTMLElement) {
 
   const onKey = (e: KeyboardEvent) => {
     const t = e.target as HTMLElement | null;
-    if (t && (["A", "BUTTON", "INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable)) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return; // browser shortcuts
+    if (t && (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable)) return;
+    // Space presses the focused link or button; the arrows still move the page
+    if (t && e.key === " " && t.closest("a, button")) return;
     if (e.key === "Home" || e.key === "End") {
       e.preventDefault();
       return scrollToIndex(e.key === "Home" ? 0 : panels().length - 1);
@@ -270,8 +273,14 @@ export function trackScroll(el: HTMLElement) {
     const up = ["ArrowUp", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey);
     if (!down && !up) return;
     const dir = down ? 1 : -1;
-    if (canScrollInside(dir)) return;
     e.preventDefault();
+    // inside a tall section, move by hand: the focus may be on a button
+    // outside the scroller, where the browser wouldn't scroll it
+    if (canScrollInside(dir)) {
+      const by = e.key.startsWith("Arrow") ? 80 : el.clientHeight * 0.85;
+      el.scrollBy({ top: dir * by, behavior: e.repeat || reducedMotion() ? "auto" : "smooth" });
+      return;
+    }
     if (performance.now() >= lockUntil) step(dir);
   };
 

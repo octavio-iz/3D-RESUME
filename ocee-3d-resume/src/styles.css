@@ -767,7 +767,7 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
 }
 .keep-scroll.gone { opacity: 0; }
 /* it fades in as the sheet finishes rising */
-.keep-scroll:not(.gone) { animation: keep-in 0.6s 1.5s both; }
+.keep-scroll:not(.gone):not(.reading) { animation: keep-in 0.6s 1.5s both; }
 @keyframes keep-in { from { opacity: 0; } to { opacity: 1; } }
 .keep-line { position: relative; display: block; width: 1px; height: 44px; background: rgba(255, 255, 255, 0.7); animation: keep-drift 1.8s ease-in-out infinite; }
 .keep-line::after {
@@ -858,7 +858,7 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
 /* ── Fourth pass (Ocee, Dec 21) ──────────────────────────────────────────
    Loading: the screen stays dark under the infinity sign, then the scene
    fades in slowly once it's ready. Sits under the page text. */
-.veil { position: fixed; inset: 0; z-index: 1; background: #0b0c10; pointer-events: none; transition: opacity 1.8s ease; }
+.veil { position: fixed; inset: 0; z-index: 1; background: #0b0c10; pointer-events: none; transition: opacity 0.7s ease; }
 .veil.done { opacity: 0; }
 @media print { .veil { display: none !important; } }
 
@@ -942,3 +942,66 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
   background: linear-gradient(135deg, #2b2d33, #3a3027);
 }
 @media (max-width: 640px) { .row-thumb-empty { font-size: 0.95rem; } }
+
+/* ── Readability pass (Ocee, Dec 21) ─────────────────────────────────────
+   Everything below reaches a contrast of 4.5 to 1 against what sits behind. */
+/* language switch: its own light track and darker letters, so ES no longer
+   fades into the tree, the Kiosco sign or the dark projects sheet */
+.lang { background: rgba(232, 232, 238, 0.86); }
+.lang button { color: #3a3a40; }
+/* stop cards: a darker glass, so the text holds over pale sand and sky */
+.card { background: rgba(18, 20, 26, 0.72); }
+@media (max-width: 640px), (pointer: coarse) and (max-width: 900px) {
+  .card { background: rgba(20, 22, 28, 0.76) !important; }
+}
+.sheet-credit { color: rgba(255, 255, 255, 0.6); }
+/* once the projects sheet reaches the top buttons, a strip of its own grey
+   sits behind them, so the project text no longer runs under them */
+.top-shade {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 2;
+  height: calc(5.6rem + var(--safe-t));
+  background: linear-gradient(to bottom, #1f2023 72%, rgba(31, 32, 35, 0));
+  pointer-events: none; opacity: 0; transition: opacity 0.25s ease;
+}
+.top-shade.on { opacity: 1; }
+a.row { scroll-margin: calc(5.6rem + var(--safe-t)) 0 1.5rem; }
+
+/* Printing (Cmd+P / Save as PDF): black text on white, all of it */
+@media print {
+  @page { margin: 12mm 14mm; }
+  .top-shade, .skip, .row-link { display: none !important; }
+  .hero::before { display: none !important; }
+  .scroller, .hero { mask-image: none !important; -webkit-mask-image: none !important; }
+  .hero h1, .hero .lead, .hero .eyebrow, .card h2, .card ul, .card ul li::marker, .card .org, .card .org a,
+  .sheet > h2, .row h3, .row-line, .row .tags span, .sheet-credit { color: #000 !important; text-shadow: none !important; }
+  .hero h1 { font-size: 34pt !important; }
+  .hero .lead { max-width: none !important; }
+  .card { padding: 0.7rem 1rem !important; }
+  .works .sheet, .works.rise .sheet { transform: none !important; transition: none !important; background: #fff !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; display: block !important; }
+  .rows li { border-color: #ccc !important; break-inside: avoid; }
+  .row { grid-template-columns: 96px 1fr !important; padding: 0.5rem 0 !important; }
+  .row .tags span { background: none !important; border-color: #999 !important; }
+  .row-line { font-size: 0.88rem !important; line-height: 1.35 !important; }
+  .row .tags { margin-top: 0.4rem !important; }
+  .sheet-credit { padding-top: 0.8rem !important; }
+  .sheet > h2 { break-after: avoid; }
+}
+
+/* keyboard: "Skip to content" shows only while it has the focus */
+.skip {
+  position: fixed; left: 50%; top: calc(0.8rem + var(--safe-t)); z-index: 5;
+  transform: translate(-50%, -200%);
+  padding: 0.7rem 1.1rem; border-radius: 999px;
+  background: #fff; color: var(--label); font-size: 0.875rem; font-weight: 600; text-decoration: none;
+}
+.skip:focus { transform: translate(-50%, 0); outline: 3px solid var(--tint); outline-offset: 2px; }
+main:focus { outline: none; }
+/* the stop dots come back while the keyboard is on them */
+.stop-nav.away:focus-within { opacity: 1; }
+
+/* "Keep scrolling" stays on until the end of the projects page and only then
+   fades out (Ocee, Dec 21). While you read, its fade is lower, so it covers
+   about a line of text instead of a third of the screen. */
+.keep-scroll { transition: opacity 0.6s ease, height 0.4s ease; }
+.keep-scroll.reading { animation: none; background: linear-gradient(to bottom, rgba(32, 33, 35, 0), rgba(32, 33, 35, 0.94) 42%, rgb(32, 33, 35)); height: calc(6.4rem + var(--safe-b)); padding-bottom: calc(0.8rem + var(--safe-b)); gap: 0.4rem; }
+.keep-scroll.reading .keep-line { height: 22px; }
