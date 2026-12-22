@@ -55,7 +55,7 @@ export default function App() {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!ready) return;
-    const id = window.setTimeout(() => setPosterGone(true), 2000);
+    const id = window.setTimeout(() => setPosterGone(true), 1000);
     return () => window.clearTimeout(id);
   }, [ready]);
   const [active, setActive] = useState(0);
@@ -113,7 +113,7 @@ export default function App() {
           <img src="./hero-land.webp" alt="" decoding="async" fetchPriority="high" />
         </picture>
       )}
-      {/* while loading the screen stays dark, then the scene fades in slowly
+      {/* while loading the screen stays dark, then the scene fades in
           (Ocee, Dec 21) */}
       {!posterGone && !failed && <div className={`veil${ready ? " done" : ""}`} aria-hidden="true" />}
       {/* loading: an infinity sign drawn over and over until the 3D is in

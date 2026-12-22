@@ -858,7 +858,7 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
 /* ── Fourth pass (Ocee, Dec 21) ──────────────────────────────────────────
    Loading: the screen stays dark under the infinity sign, then the scene
    fades in slowly once it's ready. Sits under the page text. */
-.veil { position: fixed; inset: 0; z-index: 1; background: #0b0c10; pointer-events: none; transition: opacity 1.8s ease; }
+.veil { position: fixed; inset: 0; z-index: 1; background: #0b0c10; pointer-events: none; transition: opacity 0.7s ease; }
 .veil.done { opacity: 0; }
 @media print { .veil { display: none !important; } }
 
