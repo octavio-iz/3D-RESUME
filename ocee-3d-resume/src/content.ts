@@ -99,7 +99,8 @@ const en: Copy = {
       points: [
         "Small batch lifestyle brand: tees, caps, totes, prints and art.",
         "Sets each drop's sustainability stack: the material, print and packaging.",
-        // TO FILL: a launch, drop or collab you're proud of
+        // from the Kiosco page: keep in step with public/kiosco/index.html
+        "Artist tote bags with Octavio Fragueiro (Fo_Estudio) and Chuave, on organic cotton.",
       ],
     },
     {
@@ -110,7 +111,7 @@ const en: Copy = {
       points: [
         "B.S. in Sustainability, concentration in energy, 2024.",
         "UX/UI Design Bootcamp, Ironhack.",
-        "Finished Course 1 of Meta Social Media Marketing.",
+        "Currently: Meta Social Media Marketing and EDF Corporate Climate Action Essentials.",
         "Tools: system dynamics, Shopify, Adobe Creative Suite, Procreate, Obsidian.",
       ],
     },
@@ -123,7 +124,7 @@ const en: Copy = {
       points: [
         "Built El Niño Américas, a public map of the 2026–27 El Niño in 17 regions, in 3 languages.",
         "Sources weekly data from NOAA, the UN and national agencies.",
-        "Studying EDF Corporate Climate Action Essentials.",
+        "Built Interstellar Object Tracker, a 3D map of the three known interstellar objects.",
       ],
     },
     {
@@ -247,6 +248,7 @@ const es: Copy = {
       points: [
         "Marca de estilo de vida en tiradas chicas: camisetas, gorras, bolsas, láminas y arte.",
         "Defino los criterios de cada colección: material, estampado y empaque.",
+        "Bolsas con los artistas Octavio Fragueiro (Fo_Estudio) y Chuave, en algodón orgánico.",
       ],
     },
     {
@@ -257,7 +259,7 @@ const es: Copy = {
       points: [
         "Licenciatura en Sustentabilidad, orientación en energía, 2024.",
         "Bootcamp de Diseño UX/UI, Ironhack.",
-        "Terminé el Curso 1 de Meta Social Media Marketing.",
+        "Cursando ahora: Meta Social Media Marketing y EDF Corporate Climate Action Essentials.",
         "Herramientas: dinámica de sistemas, Shopify, Adobe Creative Suite, Procreate, Obsidian.",
       ],
     },
@@ -269,7 +271,7 @@ const es: Copy = {
       points: [
         "Creé El Niño Américas, un mapa público de El Niño 2026–27 en 17 regiones, en 3 idiomas.",
         "Uso datos semanales de NOAA, la ONU y agencias nacionales.",
-        "Cursando EDF Corporate Climate Action Essentials.",
+        "Creé el Rastreador de objetos interestelares, un mapa 3D de los tres que se conocen.",
       ],
     },
     {
