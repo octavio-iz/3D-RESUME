@@ -99,8 +99,6 @@ const en: Copy = {
       points: [
         "Small batch lifestyle brand: tees, caps, totes, prints and art.",
         "Sets each drop's sustainability stack: the material, print and packaging.",
-        // from the Kiosco page: keep in step with public/kiosco/index.html
-        "Artist tote bags with Octavio Fragueiro (Fo_Estudio) and Chuave, on organic cotton.",
       ],
     },
     {
@@ -248,7 +246,6 @@ const es: Copy = {
       points: [
         "Marca de estilo de vida en tiradas chicas: camisetas, gorras, bolsas, láminas y arte.",
         "Defino los criterios de cada colección: material, estampado y empaque.",
-        "Bolsas con los artistas Octavio Fragueiro (Fo_Estudio) y Chuave, en algodón orgánico.",
       ],
     },
     {
