@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { copy } from "./src/content";
 
 // base "./" keeps asset paths relative, so the build works on GitHub Pages
 // under /<repo>/ as well as at a domain root.
@@ -28,8 +29,30 @@ function preloadScene(): Plugin {
   };
 }
 
+// Search engines and visitors without scripts used to get the opening
+// paragraph and nothing else. This writes the English résumé cards and the
+// project links into the page's plain HTML too, straight from
+// src/content.ts. React replaces it, and it stays hidden while the 3D loads.
+function plainResume(): Plugin {
+  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const { resume, works, ui } = copy.en;
+  const cards = resume.map(
+    (r) =>
+      `<section class="panel"><article class="card"><h2>${esc(r.role)}</h2><p class="org">${esc(r.org)}</p><ul>${r.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></article></section>`,
+  );
+  const rows = works.map((w) => {
+    const text = `<div class="row-text"><h3>${esc(w.title)}</h3><p class="row-line">${esc(w.description)}</p></div>`;
+    return `<li>${w.href ? `<a class="row" href="${esc(w.href)}">${text}</a>` : `<div class="row">${text}</div>`}</li>`;
+  });
+  const html = `${cards.join("")}<section class="panel works rise"><div class="sheet"><h2>${esc(ui.works)}</h2><ul class="rows">${rows.join("")}</ul></div></section>`;
+  return {
+    name: "plain-resume",
+    transformIndexHtml: { order: "pre", handler: (page) => page.replace(/<!-- resume and projects:.*?-->/, () => html) },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), preloadScene()],
+  plugins: [react(), preloadScene(), plainResume()],
   base: "./",
   build: {
     chunkSizeWarningLimit: 800,
