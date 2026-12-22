@@ -16,6 +16,12 @@ const CELL = 9;
 const SPLIT_VERTS = 24000;
 const cellOf = (p: THREE.Vector3) => `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
 
+// Which materials snap to the palette. Glowing ones don't, and leaves and water
+// keep their own colours: snapping turned the mango tree olive and teal, and
+// the swamp bright green.
+const snaps = (m: THREE.MeshStandardMaterial) =>
+  m.toneMapped !== false && !["leaf", "water"].includes(guessSurface(m));
+
 const isDynamic = (o: THREE.Object3D, root: THREE.Object3D) => {
   for (let p: THREE.Object3D | null = o; p && p !== root; p = p.parent)
     if (p.userData.dynamic) return true;
@@ -84,7 +90,7 @@ export function StaticBatch({ children }: { children: ReactNode }) {
         const c = tc.copy(mat.color);
         if (tint) c.multiply(tint);
         // B4: lock every non-glowing surface to the 16-swatch pastel palette
-        if (mat.toneMapped !== false) snapToPalette(c);
+        if (snaps(mat)) snapToPalette(c);
         const n = geo.getAttribute("position").count;
         const col = new Float32Array(n * 3);
         for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
@@ -169,7 +175,7 @@ export function StaticBatch({ children }: { children: ReactNode }) {
         b.mats.push(mw);
         if (b.cols) {
           inst.getColorAt(i, ic);
-          if ((inst.material as THREE.Material).toneMapped !== false) snapToPalette(ic);
+          if (snaps(inst.material as THREE.MeshStandardMaterial)) snapToPalette(ic);
           b.cols.push(ic.clone());
         }
         if (b.srcs[b.srcs.length - 1] !== inst) b.srcs.push(inst);

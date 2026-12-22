@@ -153,7 +153,10 @@ export function cardsForSpheres(
   const out: { p: [number, number, number]; q: THREE.Quaternion; s: number; c: string }[] = [];
   const base = new THREE.Color(color);
   const dk = new THREE.Color(dark);
-  const hi = base.clone().lerp(new THREE.Color("#e8f4b4"), 0.18);
+  const hi = base.clone().lerp(new THREE.Color("#8fe07a"), 0.3);
+  // the belly stays in the crown's own green: the teal `dark` alone goes navy
+  // once the lavender shade is laid over it
+  const belly = base.clone().lerp(dk, 0.35);
   const c = new THREE.Color();
   // crown centroid so normals wrap the whole canopy as one cohesive mass
   let cx = 0, cy = 0, cz = 0;
@@ -180,9 +183,11 @@ export function cardsForSpheres(
       if (tmpCrown.lengthSq() > 1e-4) tmpCrown.normalize();
       else tmpCrown.copy(tmpN);
       tmpN.lerp(tmpCrown, 0.72);
-      tmpN.x += (rnd() - 0.5) * 0.18;
-      tmpN.y += (rnd() - 0.5) * 0.18;
-      tmpN.z += (rnd() - 0.5) * 0.18;
+      // enough scatter that cards at the outline still face the camera;
+      // too little turns them edge-on and the crown ends in dark streaks
+      tmpN.x += (rnd() - 0.5) * 1.1;
+      tmpN.y += (rnd() - 0.5) * 1.1;
+      tmpN.z += (rnd() - 0.5) * 1.1;
       tmpN.normalize();
       tmpQ.setFromUnitVectors(up, tmpN);
       tmpQ2.setFromAxisAngle(up, rnd() * Math.PI * 2);
@@ -190,7 +195,7 @@ export function cardsForSpheres(
       // 3 crisp tone masses by crown elevation: sunlit crown top, mid foliage, shaded belly
       if (tmpCrown.y > 0.32) c.copy(hi);
       else if (tmpCrown.y > -0.18) c.copy(base);
-      else c.copy(dk);
+      else c.copy(belly);
       out.push({
         p: [px, py, pz],
         q,

@@ -182,6 +182,8 @@ export function Instanced({
   );
 }
 
+// dark heart of a leaf clump; marked as leaf so its colour isn't snapped
+const leafCoreMat = new THREE.MeshStandardMaterial({ roughness: 1, userData: { surface: "leaf" } });
 export const leafGeometry = new THREE.IcosahedronGeometry(1, 1);
 // Smoother leaf for the house's vines and planters (higher-poly look).
 export const smoothLeafGeometry = new THREE.IcosahedronGeometry(1, 3);
@@ -310,7 +312,7 @@ export function Leaves({
         ? []
         : pts.map(([x, y, z, r]) => ({
             p: [x, y, z],
-            s: r * 0.45,
+            s: r * 0.38,
             c: dark,
           })),
     [pts, dark, size],
@@ -340,6 +342,7 @@ export function Leaves({
         <Instanced
           geometry={smooth ? smoothLeafGeometry : leafGeometry}
           items={items}
+          material={leafCoreMat}
           castShadow={false}
         />
       )}
