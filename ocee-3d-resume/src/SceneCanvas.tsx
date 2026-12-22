@@ -1,5 +1,4 @@
-import { STOP_COUNT } from "./scene/stops";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
@@ -16,7 +15,7 @@ export { LITE };
 const still = reducedMotion();
 
 // Loaded lazily (its own chunk with three.js), so the page text shows right away.
-export default function SceneCanvas({ onReady }: { onReady: () => void }) {
+const SceneCanvas = memo(function SceneCanvas({ onReady }: { onReady: () => void }) {
   // No frames until the pieces are merged and the shaders are ready: the loader
   // covers them, and drawing 2,400 separate pieces once was a good part of the wait.
   const [live, setLive] = useState(false);
@@ -64,7 +63,8 @@ export default function SceneCanvas({ onReady }: { onReady: () => void }) {
       />
     </Canvas>
   );
-}
+});
+export default SceneCanvas;
 
 // Lifts the loader once the first two frames are on screen.
 function FirstFrames({ onDrawn }: { onDrawn: () => void }) {
@@ -81,21 +81,21 @@ function FirstFrames({ onDrawn }: { onDrawn: () => void }) {
 }
 
 // Desktop: every display frame while the visitor scrolls or moves the mouse (and on the kiosk
-// and Works stops, where the wave and the 2CV play), but once the page has
-// been still for 2 s elsewhere, every other frame. The ambient motion (palms,
-// water, clouds) still reads smoothly at that rate, and the GPU does half
-// the work, so the fans and battery get a rest.
+// or while the 2CV is driving), but once the page has been still for 2 s elsewhere, every other
+// frame. When the opaque Projects sheet completely covers the screen, rendering pauses altogether
+// so reading and image decoding don't compete with WebGL.
 function DesktopClock() {
   const { invalidate } = useThree();
   const busy = useRef(true);
   // while busy, each frame asks for the next one: full display rate
   useFrame(() => {
-    if (busy.current) invalidate();
+    if (busy.current && !(scrollState.occluded && !carShadow.live)) invalidate();
   });
   useEffect(() => {
     let raf = 0;
     let movedAt = performance.now();
     const moved = () => {
+      if (scrollState.occluded && !carShadow.live) return;
       movedAt = performance.now();
       if (!busy.current) {
         busy.current = true;
@@ -107,9 +107,12 @@ function DesktopClock() {
     window.addEventListener("pointermove", moved, { passive: true });
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
-      if (document.hidden) return;
+      if (document.hidden || (scrollState.occluded && !carShadow.live)) {
+        busy.current = false;
+        return;
+      }
       const scrolling = t - movedAt < 2000;
-      busy.current = scrolling || (!still && (scrollState.activeIndex === 1 || scrollState.activeIndex === STOP_COUNT - 1));
+      busy.current = scrolling || (!still && (scrollState.activeIndex === 1 || carShadow.live));
       // reduced motion: draw only while the visitor scrolls or moves the mouse
       if (still && !busy.current) return;
       // at rest, asking from outside the render loop on every display frame
@@ -131,7 +134,8 @@ function DesktopClock() {
 // map drawn only when something new appears (scene/sunShadow.ts).
 // Once the page has been still for 2 s, stops without much motion drop to
 // ~15 frames a second, which saves battery and heat;
-// the kiosk (wave) and Works (the 2CV) keep 30.
+// the kiosk (wave) and active 2CV drive keep 30, and reading inside the
+// opaque Projects sheet pauses WebGL completely.
 function PhoneClock() {
   const { invalidate, gl } = useThree();
   useEffect(() => {
@@ -145,11 +149,12 @@ function PhoneClock() {
     });
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
+      if (document.hidden || (scrollState.occluded && !carShadow.live)) return;
       const scrolling = t - movedAt < 2000;
       // reduced motion: no frames unless the visitor is scrolling
       if (still && !scrolling) return;
-      const busy = scrolling || scrollState.activeIndex === 1 || scrollState.activeIndex === STOP_COUNT - 1;
-      if (document.hidden || t - last < (busy ? 32 : 64)) return;
+      const busy = scrolling || scrollState.activeIndex === 1 || carShadow.live;
+      if (t - last < (busy ? 32 : 64)) return;
       last = t;
       // never while the car drives by, or its shadow would stay on the road
       if (!carShadow.live && takeSunShadow()) gl.shadowMap.needsUpdate = true;

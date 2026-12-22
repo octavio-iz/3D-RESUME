@@ -8,7 +8,7 @@
 // - scrollState.progress (0 → 1) drives the camera; it's measured from section
 //   tops, so each stop lines up with its section even if sections differ in height.
 
-export const scrollState = { progress: 0, activeIndex: 0 };
+export const scrollState = { progress: 0, activeIndex: 0, occluded: false, sheetUp: false };
 
 type Listener = (index: number) => void;
 const listeners = new Set<Listener>();
@@ -85,6 +85,8 @@ export function trackScroll(el: HTMLElement) {
   };
 
   const wash = document.querySelector<HTMLElement>(".hero-wash");
+  const works = el.querySelector<HTMLElement>(".panel.works");
+  const sheet = el.querySelector<HTMLElement>(".works .sheet");
   let washOpacity = "";
   const update = () => {
     const ps = panels();
@@ -102,6 +104,11 @@ export function trackScroll(el: HTMLElement) {
       }
     }
     scrollState.progress = n > 1 ? progress : 0;
+    scrollState.sheetUp = !!works && st > works.offsetTop + el.clientHeight * 0.18;
+    // Once the opaque dark Projects sheet is scrolled past its rounded top
+    // corners and visually covers the viewport top, the 3D canvas behind it is
+    // completely hidden.
+    scrollState.occluded = !!sheet && st >= sheet.offsetTop + 32 && sheet.getBoundingClientRect().top <= -32;
     // The opening view's dark wash stays at the bottom of the screen and fades
     // out there over most of the swipe to the kiosco.
     const shown = (1 - clamp01(st / Math.max(1, el.clientHeight * 0.7))).toFixed(2);
@@ -356,9 +363,11 @@ export function trackScroll(el: HTMLElement) {
   window.addEventListener("resize", onResize);
   // iOS Safari resizes the visual viewport (toolbar collapsing) without always firing resize
   window.visualViewport?.addEventListener("resize", onResize);
+  sheet?.addEventListener("transitionend", update);
   return () => {
     offHash();
     release();
+    sheet?.removeEventListener("transitionend", update);
     window.visualViewport?.removeEventListener("resize", onResize);
     el.removeEventListener("touchcancel", onTouchCancel);
     el.classList.remove("snap");

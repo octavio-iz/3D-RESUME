@@ -357,10 +357,16 @@ const REPLY = [0.6, -4.6];
 export function Citroen2CV({ lane }: { lane: V3 }) {
   const ref = useRef<THREE.Group>(null);
   const wheels = useRef<THREE.Group[]>([]);
+  // armed: ready to drive by once after arriving at Works
+  // active: waiting the 1 s arrival delay or crossing the street
+  // done: finished its single pass — stays off until the visitor returns to
+  //       an anterior focus area (Mango Tree or earlier)
+  const phase = useRef<"armed" | "active" | "done">("armed");
   const held = useRef(0);
   const prevX = useRef(-99);
   const hail = useRef<Hail>({ up: 0, look: 0, reach: 0, press: 0 });
   const honked = useRef(0);
+  const soundLive = useRef(false);
 
   const SPEED = 2.8; // m/s (~10 km/h), half the earlier 5.6 (Ocee, Dec 22)
   const span = useRef(32); // metres from one end of the drive to the other
@@ -369,41 +375,104 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
     if (!g) return;
     const p = scrollState.progress * (STOP_COUNT - 1);
     const atWorks = p > STOP_COUNT - 1.1;
-    held.current = atWorks ? held.current + dt : 0;
+    // Re-arm only after leaving Works back to an anterior focus area (stop 4 /
+    // Mango Tree or earlier), so scroll bounce, mobile address-bar resizes, or
+    // scrolling inside the Projects sheet never reset and replay the car.
+    const atAnterior = p <= STOP_COUNT - 1.85;
+    const stopCar = () => {
+      g.visible = false;
+      carShadow.live = false;
+      greeting.carX = null;
+      greeting.reply = false;
+      prevX.current = -99;
+      honked.current = 0;
+      if (soundLive.current) {
+        soundLive.current = false;
+        carSound(0, 1, 0);
+      }
+    };
+
+    if (atAnterior) {
+      phase.current = "armed";
+      held.current = 0;
+      stopCar();
+      return;
+    }
+
+    if (phase.current === "armed") {
+      if (!atWorks || scrollState.sheetUp || scrollState.occluded) {
+        stopCar();
+        return;
+      }
+      phase.current = "active";
+      held.current = 0;
+      honked.current = 0;
+      span.current = 13 * (st.camera as THREE.PerspectiveCamera).aspect + 10;
+    }
+
+    if (phase.current === "done") {
+      stopCar();
+      return;
+    }
+
+    // Active pass: if the visitor heads back toward the anterior stop or slides
+    // the Projects sheet up over the street, end the pass quietly and stay done
+    // until reloaded from an anterior focus area.
+    if (p <= STOP_COUNT - 1.5 || scrollState.sheetUp || scrollState.occluded) {
+      phase.current = "done";
+      stopCar();
+      return;
+    }
+
+    const stepDt = Math.min(dt, 0.1);
+    held.current += stepDt;
     // one pass, 1 s after arriving on the view; it only drives by again
-    // after you leave the view and come back (held resets to 0)
+    // after returning to an anterior focus area and coming back
     const cyc = held.current - 1; // starts 1 s after arriving (Ocee's ask)
     // starts just out of sight, so a narrow screen doesn't wait for a slow car
-    if (cyc < 0) span.current = 13 * (st.camera as THREE.PerspectiveCamera).aspect + 10;
+    if (cyc < 0) {
+      span.current = 13 * (st.camera as THREE.PerspectiveCamera).aspect + 10;
+      stopCar();
+      return;
+    }
+
     const SPAN = span.current;
-    const driving = cyc >= 0 && cyc * SPEED < SPAN;
-    g.visible = driving;
-    carShadow.live = driving;
-    let x = -SPAN / 2;
-    if (driving) x = -SPAN / 2 + cyc * SPEED;
+    if (cyc * SPEED >= SPAN) {
+      phase.current = "done";
+      stopCar();
+      return;
+    }
+
+    g.visible = true;
+    carShadow.live = true;
+    const x = -SPAN / 2 + cyc * SPEED;
     // far lane, heading west (-x), as right-hand traffic would
     g.position.set(lane[0] - x, lane[1] + Math.abs(Math.sin(cyc * 9)) * 0.004, lane[2]);
     g.rotation.y = Math.PI;
     hailAt(g.position.x, hail.current);
-    greeting.carX = driving ? g.position.x : null;
-    greeting.reply = driving && g.position.x < REPLY[0] && g.position.x > REPLY[1];
-    if (!driving) honked.current = 0;
-    else if (honked.current < HORN_AT.length && g.position.x <= HORN_AT[honked.current]) {
+    greeting.carX = g.position.x;
+    greeting.reply = g.position.x < REPLY[0] && g.position.x > REPLY[1];
+    if (honked.current < HORN_AT.length && g.position.x <= HORN_AT[honked.current]) {
       honked.current++;
       honk(THREE.MathUtils.clamp((g.position.x - st.camera.position.x) / 10, -1, 1));
     }
     // soft body roll on the famously bouncy suspension
     g.rotation.x = Math.sin(st.clock.elapsedTime * 3.1) * 0.006;
-    if (driving) wheels.current.forEach((w) => w && (w.rotation.z = (-cyc * SPEED) / WHEEL_R));
+    wheels.current.forEach((w) => w && (w.rotation.z = (-cyc * SPEED) / WHEEL_R));
     // electric motor sound: louder and higher as it passes, panned with it
     const cam = st.camera.position;
     const dx = g.position.x - cam.x;
     const dz = g.position.z - cam.z;
     const dist = Math.hypot(dx, dz, g.position.y - cam.y);
-    const vel = driving && prevX.current > -90 ? (g.position.x - prevX.current) / Math.max(dt, 1e-3) : 0;
-    prevX.current = driving ? g.position.x : -99;
+    const vel = prevX.current > -90 ? (g.position.x - prevX.current) / Math.max(stepDt, 1e-3) : 0;
+    prevX.current = g.position.x;
     const approach = -(vel * dx) / Math.max(dist, 1); // + when coming closer
-    carSound(driving ? Math.min(1, 9 / (dist * dist) + 0.02) * Math.min(1, (SPAN / 2 - Math.abs(x)) / 3) : 0, driving ? 1 + approach / 60 : 1, THREE.MathUtils.clamp(dx / 10, -1, 1));
+    soundLive.current = true;
+    carSound(
+      Math.min(1, 9 / (dist * dist) + 0.02) * Math.min(1, (SPAN / 2 - Math.abs(x)) / 3),
+      1 + approach / 60,
+      THREE.MathUtils.clamp(dx / 10, -1, 1),
+    );
   });
 
   return (

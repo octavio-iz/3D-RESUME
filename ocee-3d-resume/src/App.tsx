@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { copy, initialLang, saveLang, type Lang, type Work } from "./content";
 import { setSceneLang } from "./lang";
 import { onSoundChange, toggleSound } from "./audio";
@@ -53,6 +53,8 @@ export default function App() {
   const [posterGone, setPosterGone] = useState(false);
   // no 3D on this device: stop the loading animation
   const [failed, setFailed] = useState(false);
+  const handleReady = useCallback(() => setReady(true), []);
+  const handleFail = useCallback(() => setFailed(true), []);
   useEffect(() => {
     if (!ready) return;
     const id = window.setTimeout(() => setPosterGone(true), 1000);
@@ -152,9 +154,9 @@ export default function App() {
         </div>
       )}
       <div className={`canvas-wrap${ready ? " ready" : ""}`} aria-hidden="true">
-        <ErrorBoundary onFail={() => setFailed(true)}>
+        <ErrorBoundary onFail={handleFail}>
           <Suspense fallback={null}>
-            <SceneCanvas onReady={() => setReady(true)} />
+            <SceneCanvas onReady={handleReady} />
           </Suspense>
         </ErrorBoundary>
       </div>
