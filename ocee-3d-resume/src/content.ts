@@ -176,6 +176,15 @@ const en: Copy = {
       href: "./kiosco/?lang=en",
     },
     {
+      // the page is public/sustainability-stack/index.html: keep its words in step
+      title: "The sustainability stack",
+      description: "A t-shirt described the way software describes itself: in three layers, Material, Print and Packaging.",
+      detail: "Borrowed from the tech stack, with the brands that did it before.",
+      thumb: "./thumbs/sustainability-stack.webp",
+      tags: ["Sustainability", "Concept", "Information design"],
+      href: "./sustainability-stack/?lang=en",
+    },
+    {
       title: "La Tetería brand guidelines",
       description: "Brand guidelines for La Tetería: main logo, five logo versions, five brand colors and usage rules.",
       detail: "It began as a logo hand-drawn in Procreate for Instagram and grew into a vector kit for its social media team.",
@@ -325,6 +334,14 @@ const es: Copy = {
       thumb: "./thumbs/kiosco.webp",
       tags: ["Marca", "Dirección creativa", "Tiradas chicas"],
       href: "./kiosco/?lang=es",
+    },
+    {
+      title: "El stack de sustentabilidad",
+      description: "Una camiseta descripta como se describe el software: en tres capas, Material, Estampado y Empaque.",
+      detail: "Una idea tomada del stack tecnológico, con las marcas que lo hicieron antes.",
+      thumb: "./thumbs/sustainability-stack.webp",
+      tags: ["Sustentabilidad", "Concepto", "Diseño de información"],
+      href: "./sustainability-stack/?lang=es",
     },
     {
       title: "Guía de marca de La Tetería",

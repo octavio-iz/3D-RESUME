@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The sustainability stack · Octavio Izaurralde</title>
+<meta name="description" content="A t-shirt described the way software describes itself: three layers, Material, Print and Packaging.">
+<link rel="canonical" href="https://octavio-iz.github.io/3D-RESUME/sustainability-stack/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://octavio-iz.github.io/3D-RESUME/sustainability-stack/">
+<meta property="og:title" content="The sustainability stack · Octavio Izaurralde">
+<meta property="og:description" content="A t-shirt described the way software describes itself: three layers, Material, Print and Packaging.">
+<meta property="og:image" content="https://octavio-iz.github.io/3D-RESUME/sustainability-stack/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#4ecdc4">
+<link rel="icon" type="image/png" href="../kiosco/icon.png">
+<style>
+@font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(../fonts/dm-sans.woff2) format("woff2")}
+/* aqua, navy and sand are Kiosco's own colors, as on the Kiosco page */
+:root{color-scheme:light;--aqua:#4ecdc4;--navy:#24305e;--sand:#f7cfc2;--sun:#ffd066;--bg:#fafaf8;--ink:#161918;--dim:#4f5c5a;--line:#dbe5e3}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+img{display:block;width:100%;height:auto}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:max(20px,4vw)}
+.top{background:var(--aqua)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}
+.bar a{text-decoration:none;font-size:15px;font-weight:500;display:inline-flex;align-items:center;min-height:44px}
+.bar a:hover{text-decoration:underline;text-underline-offset:4px}
+.lang{display:flex}
+.lang button{font:inherit;font-size:14px;min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);cursor:pointer}
+.lang button[aria-pressed="true"]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center;padding-block:clamp(20px,3vw,40px) clamp(40px,5vw,72px)}
+h1{margin:0 0 18px;font-size:clamp(38px,5vw,60px);line-height:1.02;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+h2{margin:0 0 14px;font-size:clamp(26px,3vw,36px);line-height:1.1;font-weight:700;letter-spacing:-.022em;text-wrap:balance}
+h3{margin:0 0 6px;font-size:18px;line-height:1.3;font-weight:700}
+p{margin:0 0 14px;max-width:60ch}
+.lead{font-size:clamp(18px,1.6vw,20px);line-height:1.5}
+.photo{border-radius:8px;max-width:460px;justify-self:end}
+section.band{padding-block:clamp(44px,6vw,84px)}
+.navy{background:var(--navy);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px)}
+.intro{max-width:680px;margin-bottom:clamp(28px,4vw,44px)}
+.pile{margin:0;padding:0;list-style:none}
+.pile li{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:20px;align-items:center;height:78px;position:relative}
+.pile svg{display:block;width:100%;height:auto;overflow:visible}
+.pile b{display:block;font-size:18px;line-height:1.25}
+.pile span{font-size:15px;line-height:1.35;color:#cfd6ee}
+.pile-h{margin:0 0 26px;font-size:18px;font-weight:700}
+.note{margin-top:clamp(28px,4vw,44px);max-width:70ch}
+.asks{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.asks li{border-radius:8px;padding:24px}
+.asks li:nth-child(1){background:var(--aqua)}.asks li:nth-child(2){background:var(--sand)}.asks li:nth-child(3){background:var(--sun)}
+.asks p{margin:0}
+.sand{background:var(--sand)}
+.rows{margin:0;padding:0;list-style:none;border-top:1px solid rgba(22,25,24,.25)}
+.rows li{display:grid;grid-template-columns:4em minmax(0,13em) minmax(0,1fr);gap:20px;padding:14px 0;border-bottom:1px solid rgba(22,25,24,.25)}
+.rows a{font-weight:700;text-underline-offset:4px}
+.rows time{font-variant-numeric:tabular-nums}
+footer{border-top:1px solid var(--line);padding-block:28px 48px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;font-size:15px}
+footer a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
+@media(max-width:760px){
+  .hero,.two,.asks{grid-template-columns:minmax(0,1fr)}
+  .photo{justify-self:start}
+  .rows li{grid-template-columns:3em minmax(0,1fr);gap:4px 14px}
+  .rows li span{grid-column:2}
+}
+@media(max-width:460px){.pile li{grid-template-columns:120px minmax(0,1fr);height:74px;gap:16px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <header class="wrap bar">
+    <a id="back" href="../#works"><span aria-hidden="true">←&nbsp;</span><span data-t="back"></span></a>
+    <div class="lang" role="group" aria-label="Language" id="lang">
+      <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+      <button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
+    </div>
+  </header>
+  <div class="wrap hero">
+    <div>
+      <h1 data-t="title">The sustainability stack</h1>
+      <p class="lead" data-t="lead"></p>
+      <p data-t="lead2"></p>
+    </div>
+    <img class="photo" id="photo" src="./tee-energetic-540.webp" srcset="./tee-energetic-540.webp 540w, ./tee-energetic-1080.webp 1080w" sizes="(max-width: 760px) 92vw, 460px" width="1080" height="1350" fetchpriority="high" alt="">
+  </div>
+</div>
+
+<main>
+  <section class="band navy">
+    <div class="wrap">
+      <div class="intro">
+        <h2 data-t="fromH"></h2>
+        <p data-t="fromP"></p>
+        <p data-t="fromP2"></p>
+      </div>
+      <div class="two">
+        <div><p class="pile-h" data-t="softH"></p><ol class="pile" id="soft"></ol></div>
+        <div><p class="pile-h" data-t="teeH"></p><ol class="pile" id="tee"></ol></div>
+      </div>
+      <p class="note" data-t="fromNote"></p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="intro">
+        <h2 data-t="asksH"></h2>
+        <p data-t="asksP"></p>
+      </div>
+      <ol class="asks" id="asks"></ol>
+    </div>
+  </section>
+
+  <section class="band sand">
+    <div class="wrap">
+      <div class="intro">
+        <h2 data-t="preH"></h2>
+        <p data-t="preP"></p>
+      </div>
+      <ul class="rows" id="pre"></ul>
+    </div>
+  </section>
+
+</main>
+
+<footer><div class="wrap"><a id="kiosco" href="../kiosco/" data-t="more"></a></div></footer>
+
+
+<script>
+const T = {
+  en: {
+    back: "Projects", group: "Language", newTab: "(opens in a new tab)",
+    title: "The sustainability stack",
+    lead: "Software teams publish their tech stack. The sustainability stack does the same for a t-shirt.",
+    lead2: "It reads a shirt as three layers, Material, Print and Packaging, and asks what each one is made of. Octavio developed it for Kiosco, a small batch lifestyle brand.",
+    fromH: "Borrowed from software",
+    fromP: "Octavio worked as a QA analyst at Electronic Arts, trained in UX/UI design, then earned a degree in sustainability. The idea of a stack came along from the first of those.",
+    fromP2: "A tech stack names every layer an application runs on, so anyone can see what it's built from. A shirt can be read the same way.",
+    softH: "A classic web stack", teeH: "A Kiosco tee",
+    soft: [["Language", "PHP"], ["Database", "MySQL"], ["Web server", "Apache"], ["Operating system", "Linux"]],
+    tee: [["Packaging", "Bag and mailer"], ["Print", "Ink and heat press"], ["Material", "Fiber and factory"]],
+    fromNote: "The comparison has a limit. Software layers depend on each other while they run, and a mailer doesn't run on a print. The closest match in software is the bill of materials, a formal list of every component inside a program.",
+    asksH: "What each layer asks",
+    asksP: "The same three questions, in the same order, for every shirt. The stack describes what goes into a shirt. It doesn't measure its footprint.",
+    asks: [["Material", "What is the fiber, and where was the shirt made?"], ["Print", "What is the ink, and how is it put on the fabric?"], ["Packaging", "What does the shirt travel in, and what happens to it after?"]],
+    preH: "Who did it before",
+    preP: "Brands were publishing product facts long before Kiosco, and the words “sustainability stack” were already in use, from local news funding to fashion software. What's particular here is the software logic, kept to three layers.",
+    pre: [["2006", "Timberland", "A box label modeled on nutrition facts"], ["2007", "Patagonia", "The route of five products, with carbon and distance"], ["2012", "Honest By", "Factory, certificates, cost and markup, down to the thread"], ["2015", "Reformation", "Carbon and water for each garment"], ["2020", "Allbirds", "One carbon number on every product"], ["2020", "Asket", "A receipt for carbon, water and energy"]],
+    more: "See the Kiosco project",
+    alt: { hero: "Black Energetic Resilience tee with a wind turbine drawn like metal band artwork, lying on solar panels" },
+  },
+  es: {
+    back: "Proyectos", group: "Idioma", newTab: "(se abre en una pestaña nueva)",
+    title: "El stack de sustentabilidad",
+    lead: "Los equipos de software publican su stack tecnológico. El stack de sustentabilidad hace lo mismo con una camiseta.",
+    lead2: "Lee una camiseta en tres capas, Material, Estampado y Empaque, y pregunta de qué está hecha cada una. Octavio lo desarrolló para Kiosco, una marca de estilo de vida en tiradas chicas.",
+    fromH: "Una idea que viene del software",
+    fromP: "Octavio trabajó como analista de QA en Electronic Arts, se formó en diseño UX/UI y después se recibió en sustentabilidad. La idea del stack viene de esa primera etapa.",
+    fromP2: "Un stack tecnológico nombra cada capa sobre la que corre una aplicación, para que cualquiera vea con qué está hecha. Una camiseta se puede leer igual.",
+    softH: "Un stack web clásico", teeH: "Una camiseta de Kiosco",
+    soft: [["Lenguaje", "PHP"], ["Base de datos", "MySQL"], ["Servidor web", "Apache"], ["Sistema operativo", "Linux"]],
+    tee: [["Empaque", "Bolsa y sobre"], ["Estampado", "Tinta y plancha"], ["Material", "Fibra y fábrica"]],
+    fromNote: "La comparación tiene un límite. Las capas del software dependen unas de otras mientras funcionan, y un sobre no corre sobre un estampado. Lo más parecido en software es la lista de materiales: un registro formal de cada componente de un programa.",
+    asksH: "Qué pregunta cada capa",
+    asksP: "Las mismas tres preguntas, en el mismo orden, para cada camiseta. El stack describe de qué está hecha una camiseta, no mide su huella.",
+    asks: [["Material", "¿Qué fibra es y dónde se hizo la camiseta?"], ["Estampado", "¿Qué tinta es y cómo llega a la tela?"], ["Empaque", "¿En qué viaja la camiseta y qué pasa después con eso?"]],
+    preH: "Quiénes lo hicieron antes",
+    preP: "Las marcas ya publicaban datos de sus productos mucho antes de Kiosco, y las palabras “sustainability stack” ya se usaban, desde el financiamiento de medios locales hasta el software de moda. Lo particular acá es la lógica del software, llevada a tres capas.",
+    pre: [["2006", "Timberland", "Una etiqueta en la caja inspirada en la tabla nutricional"], ["2007", "Patagonia", "El recorrido de cinco productos, con carbono y distancia"], ["2012", "Honest By", "Fábrica, certificados, costo y margen, hasta el hilo"], ["2015", "Reformation", "Carbono y agua de cada prenda"], ["2020", "Allbirds", "Un número de carbono en cada producto"], ["2020", "Asket", "Un recibo de carbono, agua y energía"]],
+    more: "Ver el proyecto Kiosco",
+    alt: { hero: "Camiseta negra Energetic Resilience con una turbina eólica dibujada como arte de banda de metal, sobre paneles solares" },
+  },
+};
+const LINKS = [
+  "https://www.csrwire.com/press_releases/24450--Timberland-Sets-New-Standard-for-Product-Transparency-and-Increases-Efforts-to-Minimize-Environmental-Impact-Environmentally-Friendly-Packaging-and-Our-Footprint-Labeling-Arrives-on-Shelves-with-Fall-2006-Line",
+  "https://www.patagonia.ca/stories/planet/our-footprint/announcing-the/story-20729.html",
+  "https://triplepundit.com/2012/02/honest-new-fashion-label-100-transparency-policy",
+  "https://www.thereformation.com/timeline.html",
+  "https://ae.fashionnetwork.com/news/Allbirds-launches-carbon-footprint-indicator-number-concept,1206873.html",
+  "https://fashionunited.com/news/fashion/asket-to-highlight-environmental-costs-of-their-garments/2020092835661",
+];
+const SOFT = [["#aab4d8", "#7d89b6"], ["#94a0ca", "#6a76a5"], ["#7e8bbb", "#596594"], ["#6977a9", "#495482"]];
+const TEE = [["#ffd066", "#d9a73c"], ["#f7cfc2", "#d3a293"], ["#4ecdc4", "#2f9f97"]];
+const $ = (id) => document.getElementById(id);
+
+const plate = ([top, side]) => `<svg viewBox="0 0 190 104" aria-hidden="true"><path fill="${side}" d="M0 46v14l95 44 95-44V46L95 90z"/><path fill="${top}" d="M95 2l95 44-95 44L0 46z"/></svg>`;
+const pile = (rows, colors) => rows.map(([a, b], i) => `<li style="z-index:${9 - i}">${plate(colors[i])}<div><b>${a}</b><span>${b}</span></div></li>`).join("");
+
+function firstLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "en" || q === "es") return q;
+  try { const s = localStorage.getItem("lang"); if (s === "en" || s === "es") return s; } catch {}
+  return (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
+}
+
+function show(l) {
+  const t = T[l];
+  document.documentElement.lang = l;
+  document.title = t.title + " · Octavio Izaurralde";
+  document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t[e.dataset.t]; });
+  $("photo").alt = t.alt.hero;
+  $("soft").innerHTML = pile(t.soft, SOFT);
+  $("tee").innerHTML = pile(t.tee, TEE);
+  $("asks").innerHTML = t.asks.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join("");
+  $("pre").innerHTML = t.pre.map(([y, n, p], i) => `<li><time>${y}</time><a href="${LINKS[i]}" target="_blank" rel="noopener noreferrer" aria-label="${n} ${t.newTab}">${n}</a><span>${p}</span></li>`).join("");
+  $("lang").setAttribute("aria-label", t.group);
+  $("back").href = "../?lang=" + l + "#works";
+  $("kiosco").href = "../kiosco/?lang=" + l;
+  document.querySelectorAll("#lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+}
+
+$("lang").addEventListener("click", (e) => {
+  const l = e.target.dataset.lang;
+  if (!l) return;
+  try { localStorage.setItem("lang", l); } catch {}
+  history.replaceState(null, "", "?lang=" + l);
+  show(l);
+});
+show(firstLang());
+</script>
+</body>
+</html>
