@@ -18,11 +18,10 @@ A scroll-driven 3D résumé: a solarpunk kiosco house on a Miami street. Each sc
 - `ocee-3d-resume/`: the source. All the words on the site are in `ocee-3d-resume/src/content.ts`.
 - The repo root (`index.html`, `assets/`, the `.webp` and `.glb` files) is the built site that GitHub Pages publishes. Don't edit it by hand.
 - To publish: `cd ocee-3d-resume && npm ci && npm run build`, then replace the root's `index.html` and `assets/` with the contents of `ocee-3d-resume/dist/`.
-- The `HANDOFF-*`, `PROMPT-*` and `CRITIQUE-BRIEF.md` files in `ocee-3d-resume/` are the working notes from each build and review round.
 
 ## Built with AI
 
-[I designed this site and built it with AI coding assistants. I set the look, the story and every locked decision, asked for each change and reviewed each round on a phone and a desktop. The handoff and critique files are the record. Edit this paragraph so it matches exactly what you did.]
+[I designed this site and built it with AI coding assistants. I set the look, the story and every locked decision, asked for each change and reviewed each round on a phone and a desktop. Edit this paragraph so it matches exactly what you did.]
 
 ## Author
 
