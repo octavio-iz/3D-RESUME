@@ -6,9 +6,9 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 // A Moebius solarpunk airship (Ocee, Dec 21, second pass). A soft, plump
 // seed-pod envelope with terracotta bands, a tall dorsal solar sail and two
 // rows of solar panels round its flanks, so the cells show from the ground; a
-// woven gondola with round portholes and hanging plants; mint tail fins, a
-// long streaming pennant and a lazy propeller. It drifts slowly round a wide
-// oval behind the house, one lap every seven minutes.
+// woven gondola with round portholes and hanging plants; mint tail fins and a
+// lazy propeller. No pennant: Ocee had the ribbon behind it removed. It drifts
+// slowly round a wide oval behind the house, one lap every seven minutes.
 const LAP = 420; // seconds per lap
 // Dec 21 (Ocee): the orbit moved to the right of the opening view, so the
 // airship starts right of centre on desktop (and on screen on phones), then
@@ -58,7 +58,6 @@ function sailTexture() {
 export function Blimp() {
   const ship = useRef<THREE.Group>(null);
   const prop = useRef<THREE.Group>(null);
-  const pennant = useRef<THREE.Mesh>(null);
   const m = useMemo(
     () => ({
       skin: mat("#f4ead7"),
@@ -72,7 +71,6 @@ export function Blimp() {
       port: new THREE.MeshBasicMaterial({ color: "#ffe2a8" }),
       leaf: mat("#3fae5c"),
       fin: mat("#9fd8c9"),
-      pennant: mat("#f08a24", { side: THREE.DoubleSide }),
       dark: mat("#5b5f6e", { metalness: 0.3 }),
     }),
     [],
@@ -147,14 +145,10 @@ export function Blimp() {
     );
     const fins = mergeGeometries([0, 1, 2, 3].map((i) => place(new THREE.BoxGeometry(1.0, 0.05, 1.9), new THREE.Vector3(-A + 0.6, 0, 0), rotX((i * Math.PI) / 2 + Math.PI / 4))));
     const blades = mergeGeometries([0, 1, 2].map((i) => place(new THREE.BoxGeometry(0.05, 1.0, 0.14), new THREE.Vector3(), rotX((i * Math.PI * 2) / 3))));
-    // pennant: a long ribbon streaming off the tail
-    const pen = new THREE.PlaneGeometry(2.4, 0.22, 24, 1);
-    pen.translate(-1.2, 0, 0);
-    return { env, bands, frames: mergeGeometries(frames), cells: mergeGeometries(cells), sail, edge, struts, ports, leaves, fins, blades, pen };
+    return { env, bands, frames: mergeGeometries(frames), cells: mergeGeometries(cells), sail, edge, struts, ports, leaves, fins, blades };
   }, []);
 
   const tmp = useMemo(() => new THREE.Vector3(), []);
-  const penBase = useMemo(() => Float32Array.from(g.pen.getAttribute("position").array as Float32Array), [g]);
   useFrame((state, dt) => {
     const t = state.clock.elapsedTime;
     const th = (t / LAP) * Math.PI * 2;
@@ -166,16 +160,6 @@ export function Blimp() {
       s.rotation.y = Math.atan2(-tmp.z, tmp.x);
     }
     if (prop.current) prop.current.rotation.x += dt * 1.6;
-    // the pennant ripples in a slow wave
-    const p = pennant.current;
-    if (p) {
-      const pos = p.geometry.getAttribute("position") as THREE.BufferAttribute;
-      for (let i = 0; i < pos.count; i++) {
-        const x = penBase[i * 3];
-        pos.setZ(i, Math.sin(x * 2.2 + t * 1.5) * 0.12 * (-x / 2.4));
-      }
-      pos.needsUpdate = true;
-    }
   });
 
   return (
@@ -198,12 +182,11 @@ export function Blimp() {
       </mesh>
       <mesh material={m.port} geometry={g.ports} />
       <mesh material={m.leaf} geometry={g.leaves} />
-      {/* tail fins, propeller and the streaming pennant */}
+      {/* tail fins and propeller */}
       <mesh material={m.fin} geometry={g.fins} />
       <group ref={prop} position={[-A - 0.1, 0, 0]}>
         <mesh material={m.dark} geometry={g.blades} />
       </group>
-      <mesh ref={pennant} material={m.pennant} geometry={g.pen} position={[-A - 0.15, 0.25, 0]} />
     </group>
   );
 }
