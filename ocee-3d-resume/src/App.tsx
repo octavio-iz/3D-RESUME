@@ -240,6 +240,7 @@ export default function App() {
         <span className="label">{sound ? ui.soundOn : ui.soundOff}</span>
       </button>
       </div>
+      <div className="hero-wash" aria-hidden="true" />
       <div className="scroller" ref={scroller}>
         <main ref={mainRef} tabIndex={-1}>
           <section className="panel hero" aria-label={STOP_NAMES[0]}>

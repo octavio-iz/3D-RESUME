@@ -278,22 +278,18 @@ main { position: relative; z-index: 1; pointer-events: none; }
   align-items: flex-start;
   justify-content: flex-end;
   padding-bottom: calc(5.5vh + var(--safe-b));
-  position: relative;
-  isolation: isolate;
 }
-/* the wash rises from the bottom of the screen, runs on past the panel's
-   foot and fades out there, so it has no hard edge while it scrolls up; the
-   whole of it fades on the way to the kiosco */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 calc(var(--sh, 100dvh) * -0.5);
-  z-index: -1;
+/* the wash behind the opening text is pinned to the screen, not to the text:
+   it stays at the bottom and fades out where it is on the way to the kiosco
+   (opacity set in scroll.ts), so no dark shape travels up the page */
+.hero-wash {
+  position: fixed;
+  left: 0; right: 0; top: 0;
+  height: var(--sh, 100dvh);
+  z-index: 1; /* over the scene; the text comes later in the page, so on top */
   pointer-events: none;
-  opacity: calc(1 - var(--hero-out, 0));
   background: linear-gradient(to bottom,
-    rgba(10, 12, 18, 0) 32%, rgba(10, 12, 18, 0.5) 44%, rgba(10, 12, 18, 0.78) 62%,
-    rgba(10, 12, 18, 0.6) 76%, rgba(10, 12, 18, 0) 100%);
+    rgba(10, 12, 18, 0) 48%, rgba(10, 12, 18, 0.5) 66%, rgba(10, 12, 18, 0.78) 93%, rgba(10, 12, 18, 0.72) 100%);
 }
 .hero h1, .hero .lead, .hero .eyebrow { color: #fff; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35); }
 .hero .eyebrow { margin: 0 0 0.4rem; font-size: 0.8125rem; font-weight: 600; color: rgba(255, 255, 255, 0.82); }
@@ -309,10 +305,9 @@ main { position: relative; z-index: 1; pointer-events: none; }
 .hero .lead { max-width: 34rem; margin: 0.7rem 0 0; font-size: clamp(1rem, 1.35vw, 1.2rem); font-weight: 500; letter-spacing: -0.01em; line-height: 1.45; }
 @media (max-width: 640px) {
   .hero { padding-bottom: calc(8vh + var(--safe-b)); }
-  .hero::before {
+  .hero-wash {
     background: linear-gradient(to bottom,
-      rgba(10, 12, 18, 0) 36%, rgba(10, 12, 18, 0.5) 46%, rgba(10, 12, 18, 0.8) 63%,
-      rgba(10, 12, 18, 0.6) 76%, rgba(10, 12, 18, 0) 100%);
+      rgba(10, 12, 18, 0) 54%, rgba(10, 12, 18, 0.5) 69%, rgba(10, 12, 18, 0.8) 94.5%, rgba(10, 12, 18, 0.74) 100%);
   }
   .hero .eyebrow { font-size: 0.75rem; }
   .hero h1 { font-size: clamp(1.56rem, 7.8vw, 2.04rem); } /* stays on one line */
@@ -530,8 +525,8 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
    Dec 22). The class is set in index.html and taken off in App.tsx; the page
    then fades in with the scene. */
 @media screen {
-  .loading :is(.scroller, .actions, .topbar, .stop-nav, .scroll-cue, .keep-scroll, .skip), .arriving .keep-scroll { visibility: hidden; }
-  .arriving :is(.scroller, .actions, .topbar, .stop-nav, .scroll-cue) { animation: ui-in 0.6s 0.3s both; }
+  .loading :is(.hero-wash, .scroller, .actions, .topbar, .stop-nav, .scroll-cue, .keep-scroll, .skip), .arriving .keep-scroll { visibility: hidden; }
+  .arriving :is(.hero-wash, .scroller, .actions, .topbar, .stop-nav, .scroll-cue) { animation: ui-in 0.6s 0.3s both; }
 }
 @keyframes ui-in { from { opacity: 0; } }
 
@@ -540,7 +535,7 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
   @page { margin: 12mm 14mm; }
   html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
   .poster, .canvas-wrap, .veil, .loader, .sunrays, .grain, .actions, .topbar, .top-shade, .stop-nav, .scroll-cue, .keep-scroll,
-  .skip, .sr-only, .row-link, .hero::before { display: none !important; }
+  .skip, .sr-only, .row-link, .hero-wash { display: none !important; }
   .scroller { position: static !important; height: auto !important; overflow: visible !important; }
   .panel { min-height: 0 !important; height: auto !important; display: block !important; padding: 0.6rem 0 !important; background: none !important; }
   a, .hero h1, .hero .lead, .hero .eyebrow, .card h2, .card ul, .card ul li::marker, .card .org, .card .org a,

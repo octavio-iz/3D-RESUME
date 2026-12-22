@@ -84,7 +84,8 @@ export function trackScroll(el: HTMLElement) {
     return idx;
   };
 
-  let heroOut = "";
+  const wash = document.querySelector<HTMLElement>(".hero-wash");
+  let washOpacity = "";
   const update = () => {
     const ps = panels();
     const st = el.scrollTop;
@@ -101,14 +102,12 @@ export function trackScroll(el: HTMLElement) {
       }
     }
     scrollState.progress = n > 1 ? progress : 0;
-    // The opening panel's dark wash fades out over most of the swipe to the
-    // kiosco (Dec 21).
-    // Set on the opening panel alone, and only when it changes, so the rest
-    // of the page isn't restyled on every scroll frame (that slowed desktop).
-    const out = clamp01(st / Math.max(1, el.clientHeight * 0.7)).toFixed(2);
-    if (out !== heroOut) {
-      heroOut = out;
-      (ps[0] as HTMLElement | undefined)?.style.setProperty("--hero-out", out);
+    // The opening view's dark wash stays at the bottom of the screen and fades
+    // out there over most of the swipe to the kiosco.
+    const shown = (1 - clamp01(st / Math.max(1, el.clientHeight * 0.7))).toFixed(2);
+    if (wash && shown !== washOpacity) {
+      washOpacity = shown;
+      wash.style.opacity = shown;
     }
     moveListeners.forEach((fn) => fn());
     const idx = currentIndex();
