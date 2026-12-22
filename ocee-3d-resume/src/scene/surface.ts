@@ -124,6 +124,7 @@ const FRAG_DECL = /* glsl */ `
 uniform sampler2D uSurfNoise;
 uniform float uSurfTime;
 uniform int uSurfKind;
+uniform float uSurfNoSweep;
 uniform float uSurfBump;
 varying vec3 vSWPos;
 varying vec3 vSWNrm;
@@ -431,6 +432,13 @@ const LIGHTS_BEGIN =
   THREE.ShaderChunk.lights_fragment_begin.replace(
     "directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadows[ i ].shadowMapSize, directionalLightShadows[ i ].shadowIntensity, directionalLightShadows[ i ].shadowBias, directionalLightShadows[ i ].shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;",
     "float _dSh = ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadows[ i ].shadowMapSize, directionalLightShadows[ i ].shadowIntensity, directionalLightShadows[ i ].shadowBias, directionalLightShadows[ i ].shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;\n\t\tdirectLight.color *= _dSh;\n\t\tif ( UNROLLED_LOOP_INDEX == 0 ) surfCastSh = _dSh;",
+  )
+  // The murals sit out the travelling sun sweep (Ocee, Dec 21). It swings round
+  // to their wall mid-move, and the flat light steps below turned that into a
+  // pale flash. SunSweep is the last directional light in Scene.tsx.
+  .replace(
+    "getDirectionalLightInfo( directionalLight, directLight );",
+    "getDirectionalLightInfo( directionalLight, directLight );\n\t\tif ( UNROLLED_LOOP_INDEX == NUM_DIR_LIGHTS - 1 && uSurfNoSweep > 0.5 ) directLight.color = vec3( 0.0 );",
   );
 
 // Patches a material in place. Safe to call more than once.
@@ -439,7 +447,7 @@ export function applySurface(
   kind: Surface,
   lite = false,
 ) {
-  const m = mat as THREE.MeshStandardMaterial & { userData: { surfDone?: string } };
+  const m = mat as THREE.MeshStandardMaterial & { userData: { surfDone?: string; noSweep?: boolean } };
   if (kind === "none" || m.userData.surfDone === kind) return;
   m.userData.surfDone = kind;
   m.userData.surface = kind;
@@ -453,6 +461,7 @@ export function applySurface(
     s.uniforms.uSurfNoise = { value: noise(lite) };
     s.uniforms.uSurfTime = surfTime;
     s.uniforms.uSurfKind = { value: k };
+    s.uniforms.uSurfNoSweep = { value: m.userData.noSweep ? 1 : 0 };
     if (lite) s.defines = { ...(s.defines || {}), SURF_LITE: "" };
     if (attr) s.defines = { ...(s.defines || {}), SURF_ATTR: "" };
     s.uniforms.uSurfBump = { value: bump };

@@ -7,7 +7,8 @@ import { STOP_COUNT } from "./stops";
 // While the camera travels between stops, a warm shaft of sunlight sweeps
 // across the scene and its colour drifts (gold → peach → pink → aqua), so
 // surfaces like Ocee's polo pick up a passing tint, then it fades out once
-// the camera settles.
+// the camera settles. The murals ignore it (see surface.ts), which relies on
+// this staying the last directional light in Scene.tsx.
 const HUES = ["#ffd27a", "#ffb48a", "#ff9ec4", "#9fe7ff", "#ffe39a", "#ffc0a0", "#b8f0ff"];
 const ca = new THREE.Color(), cb = new THREE.Color();
 export function SunSweep() {

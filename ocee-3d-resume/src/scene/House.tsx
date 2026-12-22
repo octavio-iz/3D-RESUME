@@ -1034,7 +1034,7 @@ export function Mural({ lite = false }: { lite?: boolean }) {
       >
         <planeGeometry args={[D - 0.1, H - 0.05]} />
         {/* lit only by the scene (Ocee, Dec 21: the soft self-glow is off) */}
-        <meshStandardMaterial map={tex} roughness={0.85} />
+        <meshStandardMaterial map={tex} roughness={0.85} userData={{ noSweep: true }} />
       </mesh>
     </group>
   );
@@ -1055,7 +1055,7 @@ export function EvergladesMural() {
   return (
     <mesh position={[W / 2 + 0.011, H / 2, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
       <planeGeometry args={[D - 0.1, H - 0.05]} />
-      <meshStandardMaterial map={tex} roughness={0.85} />
+      <meshStandardMaterial map={tex} roughness={0.85} userData={{ noSweep: true }} />
     </mesh>
   );
 }
