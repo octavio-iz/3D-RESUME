@@ -8,17 +8,19 @@ import type { V3 } from "./palette";
 import { canvasTexture } from "./Primitives";
 import { StaticBatch } from "./StaticBatch";
 import {
-  along, BELT, cabin, cabinGeometry, clothRoof, COWL_SEAM, decal, DOOR_ARCH, DOOR_FOOT, DOOR_FRONT, DOOR_MID, DOOR_REAR,
-  frontWing, hood, HOOD_SEAM, hoodGeometry, inside, mapSide, rearWing, ribbon, roundBox, sideZ, WIN_BACK_DOOR, WIN_FRONT_DOOR, WIN_REAR,
+  along, BELT, cabin, COWL_SEAM, decal, DOOR_ARCH, DOOR_FOOT, DOOR_FRONT, DOOR_MID, DOOR_REAR,
+  frontWing, hood, HOOD_SEAM, hoodGeometry, inside, mapSide, openCabin, openCloth, rearWing, ribbon, roundBox, sideZ, WIN_BACK_DOOR, WIN_FRONT_DOOR, WIN_REAR, windowFrame, wound,
   type P2,
 } from "./deuxChevaux";
+import { donkWheel, WHEEL_R } from "./donkWheel";
 
 // An electric-converted Citroën 2CV that rolls along the street while the
 // camera sits on the final (Works) view: 1 s after arriving it drives by
 // once; it comes again only after leaving the view and returning. Its shape
 // comes from deuxChevaux.ts, traced from the real car: one long arc for the
 // roof, a fluted bonnet falling into the grille, domed wings, and round lamps
-// on a bar. Sizes are real-world metres (3.83 m long, 1.48 m wide, 1.6 m tall).
+// on a bar. Sizes are real-world metres (3.83 m long, 1.48 m wide), riding 20 cm
+// high on tall, thin wheels.
 
 const BODY = "#1f3a6d"; // dark blue
 const ACCENT = "#f6f4ee"; // white accents
@@ -37,32 +39,6 @@ function plateTexture() {
     g.fillText("EV · 2CV", 142, 34);
   });
 }
-// door roundel: cream ring with an eight-point aqua star
-function emblemTexture() {
-  const t = canvasTexture(128, 128, (g) => {
-    g.clearRect(0, 0, 128, 128);
-    g.fillStyle = "#fff4dc";
-    g.beginPath();
-    g.arc(64, 64, 60, 0, Math.PI * 2);
-    g.fill();
-    g.strokeStyle = "#2a1b3d";
-    g.lineWidth = 4;
-    g.stroke();
-    g.fillStyle = "#5ee0c8";
-    g.beginPath();
-    for (let i = 0; i < 16; i++) {
-      const r = i % 2 ? 20 : 46;
-      const a = (i / 16) * Math.PI * 2 - Math.PI / 2;
-      g.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r);
-    }
-    g.closePath();
-    g.fill();
-    g.lineWidth = 2.5;
-    g.stroke();
-  });
-  return t;
-}
-
 function shadowTexture() {
   return canvasTexture(128, 64, (g) => {
     const grd = g.createRadialGradient(64, 32, 4, 64, 32, 62);
@@ -77,7 +53,8 @@ function shadowTexture() {
 }
 
 const SIDES = [1, -1];
-const WHEEL_R = 0.3; // 125 R 15 tyres
+const SEE_THROUGH = 0.15; // how much of the cabin shows through the windows
+const LIFT = 0.2; // the body rides high so the tall wheels clear the wings
 const WHEELS: V3[] = [
   [1.2, WHEEL_R, 0.63],
   [1.2, WHEEL_R, -0.63],
@@ -109,22 +86,21 @@ function buildParts() {
     [[0.001, -0.15], [0.036, -0.143], [0.066, -0.115], [0.087, -0.065], [0.095, 0], [0.093, 0.008]].map(([r, y]) => new THREE.Vector2(r, y)),
     28,
   ).rotateZ(-Math.PI / 2); // open end forward (+x)
-  const tyre = new THREE.TorusGeometry(0.243, 0.057, 10, 32).scale(1, 1, 1.12);
-  const rim = new THREE.CylinderGeometry(0.2, 0.2, 0.085, 28).rotateX(Math.PI / 2);
-  const hub = new THREE.SphereGeometry(0.1, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.4);
+  const shellCut = openCabin([screen, back], windows);
   return {
-    body: [cabinGeometry(), hoodGeometry(), ...front, ...rear],
-    arches: front.map(inside),
-    cloth: clothRoof(cloth0 - 0.02, cloth1),
+    body: [shellCut, hoodGeometry(), ...front, ...rear],
+    // dark lining: the wheel arches, and the cabin seen from inside
+    arches: [...front, shellCut].map(inside),
+    cloth: openCloth(cloth0 - 0.02, cloth1, back),
     glass: [
-      decal(screen, onCabin(0.008)),
-      decal(back, onCabin(0.017)),
-      ...windows.flatMap((w) => SIDES.map((s) => decal(w, mapSide(s, 0.009)))),
+      decal(wound(screen, -1), onCabin(0.008)),
+      decal(wound(back, -1), onCabin(0.017)),
+      ...windows.flatMap((w) => SIDES.map((s) => decal(wound(w, s), mapSide(s, 0.009)))),
     ],
     seals: [
-      decal(screen, onCabin(0.004), 2, 0.018),
-      decal(back, onCabin(0.014), 3, 0.014),
-      ...windows.flatMap((w) => SIDES.map((s) => decal(w, mapSide(s, 0.005), 2, 0.016))),
+      windowFrame(screen, onCabin(0.004), 0.018),
+      windowFrame(back, onCabin(0.014), 0.014),
+      ...windows.flatMap((w) => SIDES.map((s) => windowFrame(w, mapSide(s, 0.005), 0.016))),
       ...[DOOR_FRONT, DOOR_REAR, DOOR_MID, DOOR_FOOT].flatMap((l) => sides(l, 0.012, 0.003)),
       ...sides(COWL_SEAM, 0.01, 0.003),
       ...sides(HOOD_SEAM, 0.014, 0.005),
@@ -132,7 +108,7 @@ function buildParts() {
     ],
     chrome: [
       ...sides(DOOR_ARCH, 0.02, 0.01),
-      decal(back, onCabin(0.012), 3, 0.028),
+      windowFrame(back, onCabin(0.012), 0.028),
       decal(grille, onHood(0.007), 3, 0.022),
       // bar at the top of the boot lid, slats of the grille
       tube(span(8).map((u) => cabin.at(cloth1, u * 0.52, 0.012)), 0.013),
@@ -148,7 +124,9 @@ function buildParts() {
     ribs: [-0.055, 0, 0.055].map((z) => tube([0.05, 0.3, 0.6, 0.95].map((f) => cabin.at(cloth1 + (lid1 - cloth1) * f, z, 0.004)), 0.008, 12)),
     lidEdge: tube(span(6).map((u) => cabin.at(lid1, u * 0.5, 0.002)), 0.005, 14),
     handle: cabin.at(lid1 - 0.06, 0, 0.02),
-    bucket, tyre, rim, hub,
+    bucket,
+    // left and right wheels are mirror images, like a directional rim
+    wheels: [donkWheel(1), donkWheel(-1)],
   };
 }
 
@@ -158,19 +136,22 @@ export function CarBody({ wheels }: { wheels?: React.MutableRefObject<THREE.Grou
   const mats = useMemo(
     () => ({
       body: new THREE.MeshPhysicalMaterial({ color: BODY, roughness: 0.32, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.3, shadowSide: THREE.DoubleSide }),
-      glass: new THREE.MeshPhysicalMaterial({ color: "#1c2733", roughness: 0.03, metalness: 0.6, clearcoat: 1, envMapIntensity: 1.6, side: THREE.DoubleSide }),
+      // tinted glass, 15% see-through (Ocee, Dec 22). Only the panes facing the
+      // viewer draw, so the tint isn't doubled by the far side of the car.
+      glass: new THREE.MeshPhysicalMaterial({ color: "#1c2733", roughness: 0.03, metalness: 0.6, clearcoat: 1, envMapIntensity: 1.6, transparent: true, opacity: 1 - SEE_THROUGH, depthWrite: false, userData: { surface: "metal" } }),
+      seat: new THREE.MeshStandardMaterial({ color: "#e6d2ae", roughness: 0.9 }),
       soft: new THREE.MeshStandardMaterial({ color: "#1d1e26", roughness: 0.95, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }),
       chrome: new THREE.MeshStandardMaterial({ ...CHROME, side: THREE.DoubleSide }),
       tyre: new THREE.MeshStandardMaterial({ color: "#1d1d20", roughness: 0.9 }),
-      rim: new THREE.MeshStandardMaterial({ color: ACCENT, roughness: 0.35 }),
+      rim: new THREE.MeshStandardMaterial({ color: "#eef2f7", metalness: 0.3, roughness: 0.22 }),
       accent: new THREE.MeshPhysicalMaterial({ color: ACCENT, roughness: 0.3, clearcoat: 1, side: THREE.DoubleSide }),
       lamp: new THREE.MeshPhysicalMaterial({ color: "#fff8e6", emissive: "#fff1c9", emissiveIntensity: 0.9, roughness: 0.05, clearcoat: 1 }),
       reflector: new THREE.MeshStandardMaterial({ color: "#f2f4f7", metalness: 1, roughness: 0.08 }),
       red: new THREE.MeshStandardMaterial({ color: "#c81d25", emissive: "#7a0a10", emissiveIntensity: 0.6, userData: { keepColor: true } }),
       amber: new THREE.MeshStandardMaterial({ color: "#f48c1e", roughness: 0.3, userData: { keepColor: true } }),
       seal: new THREE.MeshStandardMaterial({ color: "#1b1b1f", roughness: 0.7, side: THREE.DoubleSide }),
+      lining: new THREE.MeshStandardMaterial({ color: "#1b1b1f", roughness: 0.9 }), // one-sided: seen only from inside
       plate: new THREE.MeshStandardMaterial({ map: plateTexture(), roughness: 0.4 }),
-      emblem: new THREE.MeshStandardMaterial({ map: emblemTexture(), transparent: true, alphaTest: 0.5, roughness: 0.35 }),
       shadow: new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, toneMapped: false }),
     }),
     [],
@@ -179,9 +160,10 @@ export function CarBody({ wheels }: { wheels?: React.MutableRefObject<THREE.Grou
   return (
     <>
       {/* the body moves as one piece: merge its static parts (wheels spin, so they stay out) */}
+      <group position={[0, LIFT, 0]}>
       <StaticBatch>
         {parts.body.map((g, i) => <mesh key={i} geometry={g} material={mats.body} castShadow />)}
-        {parts.arches.map((g, i) => <mesh key={i} geometry={g} material={mats.seal} />)}
+        {parts.arches.map((g, i) => <mesh key={i} geometry={g} material={mats.lining} />)}
         <mesh geometry={parts.cloth} material={mats.soft} castShadow />
         {parts.glass.map((g, i) => <mesh key={i} geometry={g} material={mats.glass} />)}
         {parts.seals.map((g, i) => <mesh key={i} geometry={g} material={mats.seal} />)}
@@ -196,15 +178,31 @@ export function CarBody({ wheels }: { wheels?: React.MutableRefObject<THREE.Grou
         <mesh position={[-0.1, 0.4, 0]} material={mats.seal}>
           <boxGeometry args={[3.2, 0.1, 0.92]} />
         </mesh>
+        {/* cabin: bulkhead and dash, two front seats, rear bench, steering wheel */}
+        <mesh position={[0.56, 0.72, 0]} material={mats.seal}>
+          <boxGeometry args={[0.1, 0.6, 1.12]} />
+        </mesh>
+        <mesh position={[-0.45, 0.46, 0]} material={mats.seal}>
+          <boxGeometry args={[2.1, 0.04, 1.16]} />
+        </mesh>
+        {[...SIDES.map((s) => [-0.12, s * 0.29, 0.46]), [-0.95, 0, 1.04]].map(([x, z, w]) => (
+          <group key={x + z} position={[x, 0, z]}>
+            <mesh position={[0.2, 0.68, 0]} rotation={[0, 0, 0.1]} material={mats.seat}>
+              <boxGeometry args={[0.46, 0.1, w]} />
+            </mesh>
+            <mesh position={[-0.08, 0.93, 0]} rotation={[0, 0, 0.2]} material={mats.seat}>
+              <boxGeometry args={[0.08, 0.54, w]} />
+            </mesh>
+          </group>
+        ))}
+        <mesh position={[0.32, 1.02, -0.29]} rotation={[0, Math.PI / 2, 0.55, "ZYX"]} material={mats.accent}>
+          <torusGeometry args={[0.18, 0.012, 8, 28]} />
+        </mesh>
         {SIDES.map((s) => (
           <group key={s}>
             {/* sill under the doors */}
             <mesh position={[-0.05, 0.372, s * 0.6]} material={mats.seal}>
               <boxGeometry args={[1.42, 0.055, 0.05]} />
-            </mesh>
-            {/* door roundel */}
-            <mesh position={[0.21, 0.7, s * (sideZ(0.21, 0.7) + 0.006)]} rotation={[0, s > 0 ? 0.03 : Math.PI - 0.03, 0]} material={mats.emblem}>
-              <planeGeometry args={[0.26, 0.26]} />
             </mesh>
             {/* door handles, by the middle pillar and the rear edge */}
             {[-0.13, -0.86].map((x) => (
@@ -249,6 +247,12 @@ export function CarBody({ wheels }: { wheels?: React.MutableRefObject<THREE.Grou
             <mesh position={[-1.965, 0.545, s * 0.41]} rotation={[0, 0, -0.45]} material={mats.red}>
               <boxGeometry args={[0.05, 0.1, 0.13]} />
             </mesh>
+            {/* rounded ends of the bumpers */}
+            {[1.65, -1.87].map((x) => (
+              <mesh key={x} position={[x, 0.43, s * 0.71]} scale={[0.03, 0.0405, 0.03]} material={mats.chrome}>
+                <sphereGeometry args={[1, 10, 8]} />
+              </mesh>
+            ))}
             {/* wipers resting on the screen */}
             <mesh position={cabin.at(0.155, s * 0.2, 0.018)} rotation={[s * 0.1, 0, 0.71]} material={mats.seal}>
               <boxGeometry args={[0.01, 0.012, 0.34]} />
@@ -265,21 +269,34 @@ export function CarBody({ wheels }: { wheels?: React.MutableRefObject<THREE.Grou
         <mesh position={[-1.99, 0.55, 0]} rotation={[0, -Math.PI / 2, 0]} material={mats.plate}>
           <planeGeometry args={[0.4, 0.1]} />
         </mesh>
-        {/* soft contact shadow so it sits on the road. It rides 3 cm up: the
-            body roll tilts it by up to ±6 mm, and lower it dipped into the
-            lane dashes and crosswalk stripes (1 cm tall) and flickered. */}
-        <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.shadow} renderOrder={1}>
-          <planeGeometry args={[4.4, 1.9]} />
-        </mesh>
+        {/* axles, in the gap under the lifted body */}
+        {[1.2, -1.2].map((x) => (
+          <mesh key={x} position={[x, WHEEL_R - LIFT, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.seal}>
+            <cylinderGeometry args={[0.03, 0.03, 1.16, 8]} />
+          </mesh>
+        ))}
       </StaticBatch>
-      {/* tall thin tyres, cream rims, chrome hub caps */}
-      {WHEELS.map((p, i) => (
-        <group key={i} position={p} ref={(g) => { if (g && wheels) wheels.current[i] = g; }}>
-          <mesh geometry={parts.tyre} material={mats.tyre} castShadow />
-          <mesh geometry={parts.rim} material={mats.rim} />
-          <mesh geometry={parts.hub} material={mats.chrome} position={[0, 0, p[2] > 0 ? 0.04 : -0.04]} rotation={[p[2] > 0 ? 0 : Math.PI, 0, 0]} />
-        </group>
-      ))}
+      </group>
+      {/* soft contact shadow so it sits on the road. It rides 3 cm up: the
+          body roll tilts it by up to ±6 mm, and lower it dipped into the
+          lane dashes and crosswalk stripes (1 cm tall) and flickered. */}
+      <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.shadow} renderOrder={1}>
+        <planeGeometry args={[4.4, 1.9]} />
+      </mesh>
+      {/* tall, thin show wheels (see donkWheel.ts) */}
+      {WHEELS.map((p, i) => {
+        const w = parts.wheels[p[2] > 0 ? 0 : 1];
+        return (
+          <group key={i} position={p} ref={(g) => { if (g && wheels) wheels.current[i] = g; }}>
+            <group rotation={[0, p[2] > 0 ? 0 : Math.PI, 0]}>
+              <mesh geometry={w.tyre} material={mats.tyre} castShadow />
+              <mesh geometry={w.metal} material={mats.rim} />
+              <mesh geometry={w.paint} material={mats.body} />
+              <mesh geometry={w.dark} material={mats.seal} />
+            </group>
+          </group>
+        );
+      })}
     </>
   );
 }

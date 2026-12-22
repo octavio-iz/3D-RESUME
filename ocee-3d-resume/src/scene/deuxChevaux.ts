@@ -134,7 +134,9 @@ export function inside(g: THREE.BufferGeometry) {
   const i = [...g.index!.array];
   for (let k = 0; k < i.length; k += 3) [i[k + 1], i[k + 2]] = [i[k + 2], i[k + 1]];
   b.setIndex(i);
-  b.computeVertexNormals();
+  b.setAttribute("normal", g.getAttribute("normal").clone());
+  const n = b.getAttribute("normal").array;
+  for (let k = 0; k < n.length; k++) n[k] = -n[k];
   return b;
 }
 
@@ -155,23 +157,45 @@ export const cabin = shell(CABIN, 84, cabinSide, (x) => {
 export const hood = shell(HOOD, 44, hoodSide, (x) => [0.13 - 0.04 * smooth(x, 1.3, 1.65), 3.2], (_, v, x) =>
   0.013 * Math.pow(0.5 + 0.5 * Math.cos(v * 2 * Math.PI * 2.9), 1.6) * (1 - smooth(Math.abs(v), 0.8, 0.88)) * smooth(x, 0.6, 0.72) * (1 - smooth(x, 1.3, 1.55)));
 
-export const cabinGeometry = () => cabin.geometry(0.39, across(0.6, 5, 7), 6);
+const cabinGeometry = () => cabin.geometry(0.39, across(0.6, 5, 7), 6);
 export const hoodGeometry = () => hood.geometry(0.4, across(0.88, 17, 5), 4);
 /** Distance along a shell's centre line at which `test` first holds. */
 export const along = (s: Shell, test: (r: { x: number; y: number }) => boolean) => s.rows.find(test)?.d ?? s.length;
 
 /** The cloth roof: a skin just over the cabin, from the lip above the
  *  windscreen to the bar at the top of the boot lid. */
-export function clothRoof(from: number, to: number) {
+const CLOTH_ROWS = 42;
+function clothRoof(from: number, to: number) {
   const vs = across(0.6, 5, 6).map((v) => v * 0.985);
   const grid: P3[][] = [];
-  const n = 42;
+  const n = CLOTH_ROWS;
   for (let i = 0; i <= n; i++) {
     const d = from + ((to - from) * i) / n;
     const s = cabin.rows[Math.round((d / cabin.length) * (cabin.rows.length - 1))];
     grid.push(vs.map((v) => cabin.at(d, v * s.w, 0.009)));
   }
   return sheet(grid);
+}
+
+/** Where a corner of the cabin or the cloth sits, as [across, distance along]. */
+const alongPanel = (g: THREE.BufferGeometry, rows: number, d: (row: number) => number) => {
+  const count = g.getAttribute("position").count;
+  // corners made by an earlier cut have no row; nothing needs cutting there twice
+  return (_x: number, _y: number, z: number, i: number): P2 | null => (i < count ? [z, d(Math.floor(i / (count / rows)))] : null);
+};
+/** The cabin with its windows cut out: outlines across it ([across, along]),
+ *  then outlines on its sides ([x, y]). */
+export function openCabin(over: P2[][], side: P2[][]) {
+  const g = cabinGeometry();
+  const flat = alongPanel(g, cabin.rows.length, (row) => cabin.rows[row].d);
+  return cut(g, [
+    ...over.map((outline) => ({ outline, flat })),
+    ...side.flatMap((outline) => [1, -1].map((s) => ({ outline, flat: (x: number, y: number, z: number): P2 | null => (z * s > 0.2 ? [x, y] : null) }))),
+  ]);
+}
+export function openCloth(from: number, to: number, back: P2[]) {
+  const g = clothRoof(from, to);
+  return cut(g, [{ outline: back, flat: alongPanel(g, CLOTH_ROWS + 1, (row) => from + ((to - from) * row) / CLOTH_ROWS) }]);
 }
 
 const resample = (t: P2[], n: number) =>
@@ -252,6 +276,90 @@ export function decal(outline: P2[], map: (x: number, y: number) => P3, rings = 
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
+}
+
+const area = (o: P2[]) => o.reduce((sum, [x, y], i) => sum + x * o[(i + 1) % o.length][1] - o[(i + 1) % o.length][0] * y, 0) / 2;
+/** Turns an outline so that a decal of it faces out (dir 1) or in (dir -1). */
+export const wound = (o: P2[], dir: number) => (area(o) * dir > 0 ? o : [...o].reverse());
+const middle = (o: P2[]): P2 => [o.reduce((t, p) => t + p[0], 0) / o.length, o.reduce((t, p) => t + p[1], 0) / o.length];
+const grown = (o: P2[], by: number): P2[] => {
+  const [cx, cy] = middle(o);
+  return o.map(([x, y]) => {
+    const f = 1 + by / (Math.hypot(x - cx, y - cy) || 1);
+    return [cx + (x - cx) * f, cy + (y - cy) * f];
+  });
+};
+
+/** The rim of a window: a band around the outline, open in the middle. */
+export function windowFrame(outline: P2[], map: (x: number, y: number) => P3, width: number) {
+  const loops = [grown(outline, width), grown(outline, -0.004)].map((o) => [...o, o[0]].map(([x, y]) => map(x, y)));
+  return sheet(loops);
+}
+
+/** Cuts window openings out of a panel. `flat` gives each corner of a triangle
+ *  its place in the outline's own 2D space, or null where it can't be cut. */
+function cut(g: THREE.BufferGeometry, holes: { outline: P2[]; flat: (x: number, y: number, z: number, i: number) => P2 | null }[]) {
+  type V = { q: P2; a: number[] }; // place in 2D, then position and normal
+  const pos = [...g.getAttribute("position").array], nor = [...g.getAttribute("normal").array];
+  let idx = [...g.index!.array];
+  // the part of a polygon on the left of the line a -> b (or the right)
+  const clip = (poly: V[], a: P2, b: P2, left: boolean) => {
+    const side = (v: V) => ((b[0] - a[0]) * (v.q[1] - a[1]) - (b[1] - a[1]) * (v.q[0] - a[0])) * (left ? 1 : -1);
+    const out: V[] = [];
+    poly.forEach((v, i) => {
+      const w = poly[(i + 1) % poly.length], d = side(v), e = side(w);
+      if (d >= 0) out.push(v);
+      if ((d > 0 && e < 0) || (d < 0 && e > 0)) {
+        const t = d / (d - e), mix = (m: number, n: number) => m + (n - m) * t;
+        out.push({ q: [mix(v.q[0], w.q[0]), mix(v.q[1], w.q[1])], a: v.a.map((m, k) => mix(m, w.a[k])) });
+      }
+    });
+    return out;
+  };
+  for (const { outline, flat } of holes) {
+    const o = wound(grown(outline, 0.007), 1), c = middle(o);
+    const xs = o.map((p) => p[0]), ys = o.map((p) => p[1]);
+    const box = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const next: number[] = [];
+    for (let k = 0; k < idx.length; k += 3) {
+      const ids = idx.slice(k, k + 3);
+      const tri = ids.map((i) => {
+        const p = pos.slice(i * 3, i * 3 + 3);
+        return { q: flat(p[0], p[1], p[2], i), a: [...p, ...nor.slice(i * 3, i * 3 + 3)] };
+      });
+      const far = (t: V[]) => t.every((v) => v.q[0] < box[0]) || t.every((v) => v.q[0] > box[1]) || t.every((v) => v.q[1] < box[2]) || t.every((v) => v.q[1] > box[3]);
+      if (tri.some((v) => !v.q) || far(tri as V[])) {
+        next.push(...ids);
+        continue;
+      }
+      // take it apart slice by slice around the window's middle, keeping what
+      // lies beyond the window's edge
+      const parts: V[][] = [];
+      let kept = 0;
+      o.forEach((a, i) => {
+        const b = o[(i + 1) % o.length];
+        const part = clip(clip(clip(tri as V[], c, a, true), c, b, false), a, b, false);
+        const size = part.length > 2 ? Math.abs(area(part.map((v) => v.q))) : 0;
+        if (size > 1e-8) parts.push(part);
+        kept += size;
+      });
+      if (kept > Math.abs(area(tri.map((v) => v.q!))) * 0.9999 || kept === 0 && area(tri.map((v) => v.q!)) === 0) {
+        next.push(...ids);
+        continue;
+      }
+      for (const part of parts) {
+        const first = pos.length / 3;
+        part.forEach((v) => (pos.push(...v.a.slice(0, 3)), nor.push(...v.a.slice(3))));
+        for (let i = 1; i < part.length - 1; i++) next.push(first, first + i, first + i + 1);
+      }
+    }
+    idx = next;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  out.setIndex(idx);
+  return out;
 }
 
 /** A thin ribbon along a line drawn on the car's side (mouldings and seams). */
