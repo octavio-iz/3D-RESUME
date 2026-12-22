@@ -181,12 +181,13 @@ const en: Copy = {
       href: "https://octavio-iz.github.io/Polo-photos-/",
     },
     {
+      // the page is public/3d-resume/index.html: keep its facts in step
       title: "This 3D résumé",
       description: "This site: a scroll-driven 3D résumé set in a solarpunk kiosco house. Built with React, Three.js and TypeScript, in English and Spanish.",
       detail: "Four stops around the house cover the kiosco, education, climate and design projects, and life outside work. The whole scene is modelled in code, from the kiosco and garden to the mango tree and a passing 2CV.",
       thumb: "./thumbs/resume.webp",
       tags: ["React", "Three.js", "TypeScript"],
-      href: "",
+      href: "./3d-resume/?lang=en",
     },
   ],
   ui: {
@@ -327,7 +328,7 @@ const es: Copy = {
       detail: "Cuatro paradas alrededor de la casa cubren el kiosco, los estudios, los proyectos de clima y diseño, y la vida fuera del trabajo. Toda la escena está modelada en código, del kiosco y la huerta al mango y un 2CV que pasa.",
       thumb: "./thumbs/resume.webp",
       tags: ["React", "Three.js", "TypeScript"],
-      href: "",
+      href: "./3d-resume/?lang=es",
     },
   ],
   ui: {
