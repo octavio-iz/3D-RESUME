@@ -689,10 +689,10 @@ footer { background: var(--material); border-color: var(--hairline); box-shadow:
 }
 
 /* Projects: the last stop is a dark grey sheet that pulls up from the
-   bottom (it starts half a screen down, so at the stop its heading and the
+   bottom (it starts part way down the screen, so at the stop its heading and the
    top of the first project show under the street). Scrolling on reads the
    projects, split by hairlines, down to the credit at the foot. */
-.panel.works { display: block; min-height: 0; padding: calc(var(--sh, 100dvh) * 0.5) 0 0; text-align: left; }
+.panel.works { display: block; min-height: 0; padding: calc(var(--sh, 100dvh) * 0.47) 0 0; text-align: left; }
 .works .sheet {
   pointer-events: auto;
   min-height: var(--sh, 100dvh);
@@ -784,10 +784,11 @@ a.row:focus-visible { outline: 2px solid #7fe3d3; outline-offset: 4px; border-ra
 .actions a.icon-link svg { width: 17px; height: 17px; display: block; }
 @media (max-width: 640px) { .actions a.icon-link { width: 34px; } .actions a.icon-link svg { width: 16px; height: 16px; } }
 
-/* the sheet comes to rest on the middle of the road: half way down on
-   phones, about three quarters down in a wide window */
+/* the sheet comes to rest a little above the middle of the road (moved up a
+   touch, Ocee, Dec 21): just under half way down on
+   phones, about two thirds down in a wide window */
 @media (orientation: landscape) and (min-width: 641px) {
-  .panel.works { padding-top: calc(var(--sh, 100dvh) * 0.72); }
+  .panel.works { padding-top: calc(var(--sh, 100dvh) * 0.64); }
   .keep-scroll { height: calc(var(--sh, 100dvh) * 0.2); padding-bottom: calc(0.9rem + var(--safe-b)); gap: 0.5rem; }
   .keep-line { height: 30px; }
 }
