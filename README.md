@@ -1,4 +1,4 @@
-# 3D résumé · Octavio Izaurralde
+# 3D résumé · about Octavio
 
 A scroll-driven 3D résumé: a solarpunk kiosco house on a Miami street. Each scroll stop pairs a part of the house with a chapter of the résumé, in English and Spanish.
 
