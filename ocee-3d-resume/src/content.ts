@@ -120,8 +120,7 @@ const en: Copy = {
       role: "Climate, data, design",
       org: "Independent projects",
       points: [
-        "Built El Niño Américas, a public map of the 2026–27 El Niño in 17 regions, in 3 languages.",
-        "Sources weekly data from NOAA, the UN and national agencies.",
+        "Built El Niño Américas, a public map of the 2026–27 El Niño in 17 regions and 3 languages, with weekly data from NOAA, the UN and national agencies.",
         "Built Interstellar Object Tracker, a 3D map of the three known interstellar objects.",
       ],
     },
@@ -266,8 +265,7 @@ const es: Copy = {
       role: "Clima, datos, diseño",
       org: "Proyectos independientes",
       points: [
-        "Creé El Niño Américas, un mapa público de El Niño 2026–27 en 17 regiones, en 3 idiomas.",
-        "Uso datos semanales de NOAA, la ONU y agencias nacionales.",
+        "Creé El Niño Américas, un mapa público de El Niño 2026–27 en 17 regiones y 3 idiomas, con datos semanales de NOAA, la ONU y agencias nacionales.",
         "Creé el Rastreador de objetos interestelares, un mapa 3D de los tres que se conocen.",
       ],
     },
