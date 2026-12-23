@@ -48,10 +48,15 @@ p{margin:0 0 14px;max-width:58ch}
 .pics{margin-top:24px}
 figure{margin:0}
 figcaption{margin-top:12px;font-size:15px;line-height:1.45;color:var(--dim)}
+.reasons{margin:0;padding:0;list-style:none;columns:2;column-gap:clamp(28px,5vw,64px)}
+.reasons li{break-inside:avoid;padding:0 0 12px;color:var(--dim)}
+.reasons b{color:var(--ink);font-weight:600}
+.note{margin:12px 0 0;font-size:15px;line-height:1.5;color:var(--dim)}
 .hood{padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--line)}
 
 @media(max-width:840px){
   .hero,.two{grid-template-columns:minmax(0,1fr)}
+  .reasons{columns:1}
 }
 </style>
 <script src="../popup.js"></script>
@@ -94,6 +99,12 @@ figcaption{margin-top:12px;font-size:15px;line-height:1.45;color:var(--dim)}
     </div>
   </section>
 
+  <section class="sec">
+    <h2 data-t="reasonsH"></h2>
+    <ul class="reasons" id="reasons"></ul>
+    <p class="note" data-t="note"></p>
+  </section>
+
   <section class="sec two hood body">
     <div><h2 data-t="whyH"></h2><p data-t="whyP"></p></div>
     <div><h2 data-t="madeH"></h2><p data-t="madeP"></p></div>
@@ -101,6 +112,20 @@ figcaption{margin-top:12px;font-size:15px;line-height:1.45;color:var(--dim)}
 </main>
 
 <script>
+// Why each stop is on the back graphic. The names match the graphic, so they stay in English.
+const REASONS = [
+  ["Planet Earth", "renewables passed coal in 2025.", "las renovables superaron al carbón en 2025."],
+  ["Beijing", "solar capacity overtakes coal in the biggest coal-burning country.", "la capacidad solar supera a la del carbón en el país que más carbón quema."],
+  ["Ptolemaïda", "Greece moved its coal exit from 2028 to 2026.", "Grecia adelantó su salida del carbón de 2028 a 2026."],
+  ["Des Moines", "Iowa gets more of its power from wind than any other state.", "en Iowa, el viento aporta una parte mayor de la electricidad que en cualquier otro estado."],
+  ["Global Grid", "no day, because a worldwide shift only shows up in yearly data.", "no tiene día, porque un cambio mundial solo se ve en los datos anuales."],
+  ["Paris", "the energy agency’s forecast that solar would pass nuclear.", "el pronóstico de la agencia de energía de que la solar superaría a la nuclear."],
+  ["New Delhi", "India added more solar than the US in 2025.", "India sumó más energía solar que Estados Unidos en 2025."],
+  ["Abu Dhabi", "oil money betting on solar.", "plata del petróleo que apuesta por la solar."],
+  ["Antalya", "the UN climate summit, with leaders meeting that day.", "la cumbre climática de la ONU, con los líderes reunidos ese día."],
+  ["Washington", "the honest bad night, as US policy slows renewables.", "la mala noche honesta, mientras la política de Estados Unidos frena las renovables."],
+  ["Hormuz", "the oil chokepoint as the cancelled show.", "el paso clave del petróleo, como el show cancelado."],
+];
 const T = {
   en: {
     back: "Projects", group: "Language", newTab: "(opens in a new tab)",
@@ -111,6 +136,8 @@ const T = {
     datesH: "The tour dates",
     datesP: "The world is quietly winning a fight most people think it’s still losing. In 2025, renewables passed coal in global electricity for the first time in 100 years. India out-built the United States on new solar. Greece’s power company moved its coal exit up by two years. Even Abu Dhabi, an oil state, is building solar to run day and night. None of this was inevitable.",
     datesP2: "The Farewell to Fossils tour never happened, and most of the days are made up. What its ten stops point to is real, though the last two aren’t wins. The encore is pure fiction, stamped CANCELLED.",
+    reasonsH: "Why these stops*",
+    note: "* Not everything here is exact. I made up the days so it reads like a real tour, all but Nov 11. A few stops were still forecasts when I made the list in May 2026, and some numbers are rough, like Iowa’s two-thirds.",
     whyH: "Louder packaging",
     whyP: "Climate optimism often looks like a children’s book. I think the data deserves louder packaging, so this is solarpunk dressed as thrash merch: wind turbines and solar panels under a storm, in cream and acid green.",
     madeH: "It practices what it prints",
@@ -131,6 +158,8 @@ const T = {
     datesH: "Las fechas de la gira",
     datesP: "El mundo está ganando, sin hacer ruido, una pelea que casi todos creen que sigue perdiendo. En 2025, las renovables superaron al carbón en la electricidad mundial por primera vez en 100 años. India instaló más energía solar nueva que Estados Unidos. La eléctrica griega adelantó dos años su salida del carbón. Hasta Abu Dabi, un estado petrolero, está construyendo una planta solar para dar energía de día y de noche. Nada de esto era inevitable.",
     datesP2: "La gira Farewell to Fossils nunca pasó, y casi todos los días son inventados. Lo que señalan sus diez paradas es real, aunque las dos últimas no son logros. El bis es pura ficción y lleva el sello CANCELLED.",
+    reasonsH: "Por qué estas paradas*",
+    note: "* No todo acá es exacto. Inventé los días para que se lea como una gira real, salvo el 11 de noviembre. Algunas paradas todavía eran pronósticos cuando armé la lista en mayo de 2026, y algunos números son aproximados, como los dos tercios de Iowa.",
     whyH: "Un envase más ruidoso",
     whyP: "El optimismo climático suele parecer un libro infantil. Creo que los datos merecen un envase más ruidoso, así que esto es solarpunk vestido de merch de thrash: turbinas eólicas y paneles solares bajo una tormenta, en crema y verde ácido.",
     madeH: "Hace lo que dice",
@@ -160,6 +189,7 @@ function show(l) {
   document.querySelectorAll("[data-alt]").forEach((e) => { e.alt = t[e.dataset.alt]; });
   $("store").setAttribute("aria-label", t.store.replace(" ↗", "") + " " + t.newTab);
   $("tags").innerHTML = t.tags.map((x) => `<span>${x}</span>`).join("");
+  $("reasons").innerHTML = REASONS.map(([n, en, es]) => `<li><b lang="en">${n}:</b> ${l === "es" ? es : en}</li>`).join("");
   $("lang").setAttribute("aria-label", t.group);
   $("back").href = "../?lang=" + l + "#works";
   document.querySelectorAll("#lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
