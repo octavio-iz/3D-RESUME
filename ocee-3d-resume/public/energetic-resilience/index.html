@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Energetic Resilience · Octavio Izaurralde</title>
+<meta name="description" content="Merch for a band that doesn’t exist: climate wins, posed as tour dates.">
+<link rel="canonical" href="https://octavio-iz.github.io/3D-RESUME/energetic-resilience/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://octavio-iz.github.io/3D-RESUME/energetic-resilience/">
+<meta property="og:title" content="Energetic Resilience · Octavio Izaurralde">
+<meta property="og:description" content="Merch for a band that doesn’t exist: climate wins, posed as tour dates.">
+<meta property="og:image" content="https://octavio-iz.github.io/3D-RESUME/energetic-resilience/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fff4e6">
+<link rel="icon" type="image/png" href="../kiosco/icon.png">
+<style>
+@font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(../fonts/dm-sans.woff2) format("woff2")}
+/* same layout as the sustainability stack page; the black, cream and green of the dates come from the tee's print */
+:root{color-scheme:light;--bg:#fff4e6;--accent:#4b2350;--accent-hover:#6a3870;--tint:#f7cfc2;--ink:#3b1b40;--dim:#66496a;--surface:#fffaf3;--line:#ead7c4;--black:#000;--cream:#f2ead8;--ash:#b9b0a0;--acid:#c9e82f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(14px + env(safe-area-inset-top)) max(20px,4vw) 14px;border-bottom:1px solid var(--line)}
+a{color:inherit}
+header a{text-decoration:none;font-weight:500;display:inline-flex;align-items:center;min-height:44px}
+header a:hover{text-decoration:underline;text-underline-offset:4px}
+.lang{display:flex}
+.lang button{font:inherit;font-size:15px;min-width:44px;min-height:44px;border:0;background:none;color:var(--dim);cursor:pointer}
+.lang button[aria-pressed="true"]{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+main{width:100%;max-width:1160px;margin:0 auto;padding:clamp(28px,5vw,56px) max(20px,4vw) clamp(56px,7vw,96px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tags span{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--tint);color:var(--ink)}
+h1{margin:0 0 14px;font-size:clamp(34px,4.8vw,54px);line-height:1.04;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+h2{margin:0 0 18px;font-size:clamp(21px,2.2vw,26px);line-height:1.2;font-weight:600;letter-spacing:-.015em}
+p{margin:0 0 14px;max-width:58ch}
+.lead{font-size:clamp(17px,1.5vw,19px);line-height:1.5;color:var(--dim)}
+.cta{display:inline-flex;align-items:center;min-height:48px;margin-top:10px;padding:0 22px;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;text-decoration:none}
+.cta:hover{background:var(--accent-hover)}
+.frame{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:0 8px 28px rgba(36,48,94,.09)}
+.frame img{display:block;width:100%;height:auto}
+.sec{margin-top:clamp(44px,6vw,72px)}
+.body p{color:var(--dim)}
+.body a{text-underline-offset:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,64px)}
+.hood{padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--line)}
+
+/* the tour panel: the print on one side, its dates on the other */
+.tour{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);margin-top:24px;border-radius:12px;overflow:clip;background:var(--black);color:var(--cream)}
+.tour a:focus-visible{outline-color:var(--acid)}
+.art{padding:clamp(20px,3vw,36px)}
+.art img{display:block;width:100%;height:auto;position:sticky;top:24px}
+.dates{padding:clamp(24px,3vw,40px) clamp(20px,3vw,40px) clamp(24px,3vw,40px) clamp(0px,1vw,12px)}
+.name{max-width:none;margin:0 0 18px;font-size:clamp(17px,1.7vw,20px);font-weight:700;line-height:1.3;color:var(--acid)}
+.stops{margin:0;padding:0;list-style:none}
+.stops li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:4px 14px;padding:15px 0;border-top:1px solid #2e2b27}
+.when{font:600 14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--acid);white-space:nowrap}
+.where{font-size:16px;font-weight:700;line-height:1.4}
+.where span{font-weight:400}
+.fact{grid-column:2;margin:0;font-size:14.5px;line-height:1.5;color:var(--ash);max-width:56ch}
+.fact a{color:var(--cream);text-underline-offset:3px;white-space:nowrap}
+.fact a:hover{color:var(--acid)}
+.stops .encore{border-top:1px dashed #6b655a}
+.encore s{text-decoration-thickness:2px}
+
+@media(max-width:840px){
+  .hero,.two,.tour{grid-template-columns:minmax(0,1fr)}
+  .art{padding:24px 20px 0}
+  .art img{position:static;max-width:440px;margin:0 auto}
+  .dates{padding:24px 20px}
+}
+@media(max-width:480px){
+  .stops li{grid-template-columns:minmax(0,1fr)}
+  .fact{grid-column:1}
+}
+</style>
+<script src="../popup.js"></script>
+</head>
+<body>
+<header>
+  <a id="back" href="../#works"><span aria-hidden="true">←&nbsp;</span><span data-t="back">Projects</span></a>
+  <div class="lang" role="group" aria-label="Language" id="lang">
+    <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+    <button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <div class="tags" id="tags"></div>
+      <h1 lang="en">Energetic Resilience</h1>
+      <p class="lead" data-t="lead"></p>
+      <p data-t="lead2"></p>
+      <p data-t="lead3"></p>
+      <a class="cta" id="store" href="https://kiosco.us/products/energetic-resilience" target="_blank" rel="noopener noreferrer" data-t="store"></a>
+    </div>
+    <div class="frame">
+      <img src="./tee-1080.webp" srcset="./tee-540.webp 540w, ./tee-1080.webp 1080w" sizes="(max-width: 840px) 92vw, 520px" width="1080" height="1350" fetchpriority="high" data-alt="teeAlt" alt="">
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 data-t="datesH"></h2>
+    <div class="body"><p data-t="datesP"></p></div>
+    <div class="tour">
+      <div class="art"><img src="./art-1200.webp" srcset="./art-600.webp 600w, ./art-1200.webp 1200w" sizes="(max-width: 840px) 440px, 420px" width="1200" height="1609" loading="lazy" decoding="async" data-alt="artAlt" alt=""></div>
+      <div class="dates">
+        <p class="name" lang="en">Farewell to Fossils World Tour ’26</p>
+        <ol class="stops" id="stops"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec two hood body">
+    <div><h2 data-t="whyH"></h2><p data-t="whyP"></p></div>
+    <div><h2 data-t="madeH"></h2><p><span data-t="madeP"></span> <a href="https://www.blankstyle.com/econscious-ec1070-unisex-reclaimist-vibes-t-shirt" target="_blank" rel="noopener noreferrer" id="madeA" data-t="madeA"></a></p></div>
+  </section>
+</main>
+
+<script>
+// The dates and their short lines are the artwork's own words (June 2026), so
+// they stay in English in both languages. The facts under them were checked at
+// the linked sources on Dec 23, 2026.
+const STOPS = [
+  { when: "JAN 16", where: "PLANET EARTH", line: "renewables pass coal worldwide",
+    links: [["Ember", "https://ember-energy.org/latest-insights/global-electricity-review-2026/"]],
+    en: "In 2025, renewables made 33.8% of the world’s electricity and coal 33.0%. They hadn’t been ahead in 100 years.",
+    es: "En 2025, las renovables generaron el 33,8% de la electricidad del mundo y el carbón, el 33,0%. Hacía 100 años que no iban adelante." },
+  { when: "FEB 27", where: "BEIJING / GONGHE", line: "solar capacity overtakes coal",
+    links: [["AFP", "https://www.ecr.co.za/news/news/china-solar-capacity-surpasses-coal/"]],
+    en: "By the end of July 2026, China had 1,286 GW of solar installed and 1,285 GW of coal.",
+    es: "A fines de julio de 2026, China tenía 1.286 GW solares instalados y 1.285 GW a carbón." },
+  { when: "MAR 14", where: "PTOLEMAÏDA, GR", line: "coal exit pulled forward two years",
+    links: [["Balkan Green Energy News", "https://balkangreenenergynews.com/ppc-pushes-its-coal-exit-target-date-forward-to-2026/"], ["Serbia Energy", "https://serbia-energy.eu/greeces-lignite-exit-meets-a-winter-test-as-last-major-unit-faces-reserve-extension/"]],
+    en: "Greece’s power company moved its coal exit from 2028 to 2026. In December, Greece was considering a few extra months in reserve for the last big plant.",
+    es: "La eléctrica griega adelantó su salida del carbón de 2028 a 2026. En diciembre, Grecia evaluaba dejar la última planta grande unos meses más en reserva." },
+  { when: "APR 04", where: "DES MOINES, IA", line: "2/3 of state runs on wind + sun",
+    links: [["Climate Central", "https://climatecentral.org/climate-matters/solar-and-wind-2026"]],
+    en: "Now closer to six in ten: wind alone made 58% of Iowa’s electricity in 2025, the largest share of any state.",
+    es: "Hoy está más cerca de seis de cada diez: solo el viento generó el 58% de la electricidad de Iowa en 2025, la mayor proporción de todos los estados." },
+  { when: "APR TBD", where: "GLOBAL GRID", line: "solar leads world energy growth — a first",
+    links: [["IEA", "https://www.iea.org/news/global-energy-demand-growth-was-met-by-diverse-range-of-sources-in-2025-led-by-solar-and-then-gas"]],
+    en: "Solar did more than any other source to grow the world’s energy supply in 2025, a first for a modern renewable.",
+    es: "En 2025, la solar fue la fuente que más hizo crecer la oferta mundial de energía, algo inédito para una renovable moderna." },
+  { when: "JUL 11", where: "PARIS — IEA", line: "solar overtakes nuclear",
+    links: [["BBC, via Energy in Demand", "https://energyindemand.com/2026/10/31/solar-power-overtakes-nuclear-a-turning-point-in-the-energy-transition/"]],
+    en: "In the 12 months to September 2026, solar made 13% more electricity than nuclear worldwide.",
+    es: "En los 12 meses hasta septiembre de 2026, la solar generó un 13% más de electricidad que la nuclear en todo el mundo." },
+  { when: "SEP 19", where: "NEW DELHI, IN", line: "out-builds the US on solar",
+    links: [["SolarQuarter", "https://solarquarter.com/2026/06/23/global-solar-capacity-surpasses-3-tw-as-record-664-gw-added-in-2025-and-india-becomes-second-largest-solar-market/"]],
+    en: "India installed 45.7 GW of new solar in 2025. The United States installed 43.2 GW.",
+    es: "India instaló 45,7 GW solares nuevos en 2025. Estados Unidos, 43,2 GW." },
+  { when: "OCT 10", where: "ABU DHABI, UAE", line: "oil state breaks ground on 24/7 solar",
+    links: [["Masdar", "https://masdar.ae/en/news/newsroom/worlds-1st-gigascale-round-the-clock-renewable-energy-project-worth-aed22bn"]],
+    en: "Work began in October 2025 on 5.2 GW of solar with 19 GWh of batteries, planned to supply 1 GW day and night.",
+    es: "En octubre de 2025 empezó la obra de 5,2 GW solares con 19 GWh de baterías, pensada para entregar 1 GW de día y de noche." },
+  { when: "NOV 11", where: "ANTALYA, TR — COP31", line: "the follow-through, TBD",
+    links: [["Diplo", "https://www.diplomacy.edu/blog/cop31-antalya-fossil-fuels/"]],
+    en: "The UN climate talks closed on November 22, 2026, two days late and without an overall deal.",
+    es: "Las negociaciones climáticas de la ONU cerraron el 22 de noviembre de 2026, dos días tarde y sin un acuerdo general." },
+  { when: "DEC 05", where: "WASHINGTON, DC", line: "the headwind set",
+    links: [["Utility Dive", "https://www.utilitydive.com/news/2026-tests-if-rising-demand-for-power-can-boost-renewables-above-policy-obs/809938/"]],
+    en: "To keep their US tax credits, wind and solar projects had to start building by July 4, 2026, or be running by the end of 2027.",
+    es: "Para conservar sus créditos fiscales en Estados Unidos, los proyectos eólicos y solares tenían que empezar la obra a más tardar el 4 de julio de 2026 o estar funcionando a fines de 2027." },
+  { when: "ENCORE", where: "STRAIT OF HORMUZ", line: "the date that never sold tickets", encore: true,
+    links: [], en: "The one stop that’s pure fiction.", es: "La única parada que es pura ficción." },
+];
+const T = {
+  en: {
+    back: "Projects", group: "Language", newTab: "(opens in a new tab)", source: "Source",
+    lead: "Merch for a band that doesn’t exist, on a tour that never happened.",
+    lead2: "The tee celebrates climate wins, posed as the dates of a world tour. The band is Energetic Resilience, and the tour is Farewell to Fossils.",
+    lead3: "I designed it for Kiosco, my small batch lifestyle brand. It came out on June 1, 2026.",
+    store: "See the tee on kiosco.us ↗",
+    datesH: "The tour dates",
+    datesP: "Ten stops and an encore, set out like the back of a tour shirt. The tour is made up, and most of the days are too. What the ten stops point to is real, even the last two, which aren’t wins, so each one has a source.",
+    whyH: "Louder packaging",
+    whyP: "Climate optimism often looks like a children’s book. I think the data deserves louder packaging, so this is solarpunk dressed as thrash merch: wind turbines and solar panels under a storm, in cream and acid green.",
+    madeH: "It practices what it prints",
+    madeP: "The shirt under the print is 100% recycled cotton. According to the listing for the blank, solar panels provide 85% of the energy its factory uses in a year.",
+    madeA: "Source: Blankstyle",
+    tags: ["T-shirt design", "Climate storytelling", "Renewable energy"],
+    teeAlt: "Black tee lying on solar panels next to a wrench and a coil of cable. The print shows a giant wind turbine under storm clouds, with Energetic Resilience in spiked metal band lettering",
+    artAlt: "The print up close: Energetic Resilience in spiked lettering with green lightning, five wind turbines in a storm, rows of solar panels, and the line Farewell to Fossils World Tour ’26",
+  },
+  es: {
+    back: "Proyectos", group: "Idioma", newTab: "(se abre en una pestaña nueva)", source: "Fuente",
+    lead: "Merch de una banda que no existe, en una gira que nunca pasó.",
+    lead2: "La remera celebra logros climáticos como si fueran las fechas de una gira mundial. La banda es Energetic Resilience y la gira, Farewell to Fossils: adiós a los fósiles.",
+    lead3: "La diseñé para Kiosco, mi marca de estilo de vida en tiradas chicas. Salió el 1 de junio de 2026.",
+    store: "Ver la remera en kiosco.us ↗",
+    datesH: "Las fechas de la gira",
+    datesP: "Diez paradas y un bis, ordenados como en la espalda de una remera de gira. La gira es inventada, y casi todos los días también. Lo que señalan las diez paradas es real, incluso las dos últimas, que no son logros, y por eso cada una tiene su fuente.",
+    whyH: "Un envase más ruidoso",
+    whyP: "El optimismo climático suele parecer un libro infantil. Creo que los datos merecen un envase más ruidoso, así que esto es solarpunk vestido de merch de thrash: turbinas eólicas y paneles solares bajo una tormenta, en crema y verde ácido.",
+    madeH: "Hace lo que dice",
+    madeP: "La remera que lleva la estampa es de algodón 100% reciclado. Según la ficha de la remera lisa, los paneles solares cubren el 85% de la energía que usa su fábrica en un año.",
+    madeA: "Fuente: Blankstyle",
+    tags: ["Diseño de remeras", "Narrativa climática", "Energía renovable"],
+    teeAlt: "Remera negra sobre paneles solares, junto a una llave y un rollo de cable. La estampa muestra una turbina eólica gigante bajo nubes de tormenta, con Energetic Resilience en letras puntiagudas de banda de metal",
+    artAlt: "La estampa de cerca: Energetic Resilience en letras puntiagudas con rayos verdes, cinco turbinas eólicas en una tormenta, filas de paneles solares y la frase Farewell to Fossils World Tour ’26",
+  },
+};
+
+const $ = (id) => document.getElementById(id);
+
+function firstLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "en" || q === "es") return q;
+  try { const s = localStorage.getItem("lang"); if (s === "en" || s === "es") return s; } catch {}
+  return (navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en";
+}
+
+function show(l) {
+  const t = T[l];
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t[e.dataset.t]; });
+  document.querySelectorAll("[data-alt]").forEach((e) => { e.alt = t[e.dataset.alt]; });
+  for (const [id, k] of [["store", "store"], ["madeA", "madeA"]]) $(id).setAttribute("aria-label", t[k].replace(" ↗", "") + " " + t.newTab);
+  $("tags").innerHTML = t.tags.map((x) => `<span>${x}</span>`).join("");
+  $("stops").innerHTML = STOPS.map((s) => {
+    const src = s.links.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer" aria-label="${t.source}: ${n} ${t.newTab}">${n}</a>`).join(", ");
+    const place = s.encore ? `<s>${s.where}</s> [CANCELLED]` : s.where;
+    return `<li${s.encore ? ' class="encore"' : ""}><span class="when" lang="en">${s.when}</span><div class="where" lang="en">${place}<br><span>${s.line}</span></div><p class="fact">${s[l]} ${src}</p></li>`;
+  }).join("");
+  $("lang").setAttribute("aria-label", t.group);
+  $("back").href = "../?lang=" + l + "#works";
+  document.querySelectorAll("#lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+}
+
+$("lang").addEventListener("click", (e) => {
+  const l = e.target.dataset.lang;
+  if (!l) return;
+  try { localStorage.setItem("lang", l); } catch {}
+  history.replaceState(null, "", "?lang=" + l);
+  show(l);
+});
+
+show(firstLang());
+</script>
+</body>
+</html>
