@@ -177,7 +177,7 @@ const en: Copy = {
       description: "How hot was each match of the 2026 World Cup? All 104, scored against each host city’s own normal.",
       detail: "Each score is how far the gameday high ran above the city’s 1961–1990 normal (ERA5). 16 host cities, a trend chart and a newsfeed, in English and Spanish.",
       thumb: "./thumbs/copa-caliente.webp",
-      tags: ["Climate data", "D3.js", "Data visualization"],
+      tags: ["Climate data", "Sports & climate", "D3.js", "Data visualization"],
       href: "https://octavio-iz.github.io/Copa-Caliente/",
     },
     {
@@ -186,7 +186,7 @@ const en: Copy = {
       description: "What is a t-shirt made of? Three layers answer: Material, Print and Packaging.",
       detail: "An idea borrowed from the tech stack, with the brands that published product facts before.",
       thumb: "./thumbs/sustainability-stack.webp",
-      tags: ["Sustainability", "Concept", "Information design"],
+      tags: ["Sustainability", "Product transparency", "Information design"],
       href: "./sustainability-stack/?lang=en",
     },
     {
@@ -307,7 +307,7 @@ const es: Copy = {
       points: [
         "Futuros solarpunk: ciudades que funcionan con sol, sombra y huertas compartidas.",
         "Fotografía: polo y naturaleza.",
-        "Un deporte más sustentable.",
+        "Iniciativas de sustentabilidad en el deporte.",
       ],
     },
   ],
@@ -341,7 +341,7 @@ const es: Copy = {
       description: "¿Cuánto calor hizo en cada partido del Mundial 2026? Los 104, comparados con lo normal en cada ciudad sede.",
       detail: "El puntaje es cuánto superó la máxima del día a la normal de 1961–1990 de la ciudad (ERA5). 16 sedes, un gráfico de tendencia y noticias, en inglés y español.",
       thumb: "./thumbs/copa-caliente.webp",
-      tags: ["Datos climáticos", "D3.js", "Visualización de datos"],
+      tags: ["Datos climáticos", "Deporte y clima", "D3.js", "Visualización de datos"],
       href: "https://octavio-iz.github.io/Copa-Caliente/",
     },
     {
@@ -349,7 +349,7 @@ const es: Copy = {
       description: "¿De qué está hecha una remera? Responden tres capas: Material, Estampado y Empaque.",
       detail: "Una idea prestada del stack tecnológico, con las marcas que publicaron estos datos antes.",
       thumb: "./thumbs/sustainability-stack.webp",
-      tags: ["Sustentabilidad", "Concepto", "Diseño de información"],
+      tags: ["Sustentabilidad", "Transparencia de producto", "Diseño de información"],
       href: "./sustainability-stack/?lang=es",
     },
     {
