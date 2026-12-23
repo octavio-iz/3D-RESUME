@@ -1,4 +1,5 @@
 import { useLangMap } from "../lang";
+import { Coontie } from "./NativePlants";
 import { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { StaticBatch } from "./StaticBatch";
@@ -107,10 +108,8 @@ export function Street() {
             <Box key={i} p={[x + dx, 0.35, FRONT + 0.5 + dz]} s={[w, 0.5, d]} c="#ff9f68" />
           ))}
           <Box p={[x, 0.32, FRONT + 0.5]} s={[0.42, 0.44, 0.42]} c="#5a3b2a" sharp />
-          {/* the plant grows from the middle of the soil */}
-          <Tube a={[x, 0.54, FRONT + 0.5]} b={[x, 0.86, FRONT + 0.5]} r={0.02} c="#3f6b3a" metal={0} />
-          {/* tight: a negative seed used to push this clump off its stem */}
-          <Leaves at={[x, 0.84, FRONT + 0.5]} n={7} spread={0.12} size={0.14} smooth tight centred />
+          {/* a coontie (native Florida cycad) grows from the soil (Ocee, Dec 23) */}
+          <Coontie p={[x, 0.54, FRONT + 0.5]} size={0.34} seed={x + 5} />
         </group>
       ))}
     </group>

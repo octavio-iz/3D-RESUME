@@ -180,7 +180,7 @@ const T = {
     viewsHint: "Click any view to enlarge",
     views: [
       ["kiosco", "The kiosco", "Octavio's own brand at the counter, with real Kiosco tees clipped across the window, a mate set and a spinning turntable.", "The Kiosco counter, with a shopkeeper in white sunglasses, tees on a line, a mate and a turntable"],
-      ["roof", "Roof & visible systems", "Solar PV, wind turbine, solar water heater, rain catchment, compost and raised garden beds — every system keeping the house running is visible.", "The house from above: solar panels, a water tank and a wind turbine on the roof, a garden beside it, and the swamp around"],
+      ["roof", "Roof & visible systems", "Solar PV, wind turbine, solar water heater, rain catchment, compost, raised garden beds and native Florida plants — every system keeping the house running is visible.", "The house from above: solar panels, a water tank and a wind turbine on the roof, a garden beside it, and the swamp around"],
       ["look-3", "Flat color & ink look", "Custom shader ramp snaps sunlight into three flat tones, cools shade toward lavender, locks plain colors to 16 swatches and draws ink lines over depth and creases.", "Close-up of the kiosco showing flat cel shading, lavender shade, cross-hatching and crisp dark ink outlines"],
     ],
     nowH: "From the first house to this one",
@@ -194,6 +194,7 @@ const T = {
     specs: [
       ["Stack", "React 18, React Three Fiber, Three.js, TypeScript and Vite. The house, garden, trees, swamp and passing 2CV are modeled in code; the two people are model files"],
       ["Visible systems", "Energy (solar PV, wind turbine, front-wall battery), Water (solar heater, rain chain & barrel, free refill station), Food (raised beds, mango tree), Waste (recycling bins, compost), Transport (bikes, electric 2CV)"],
+      ["Native plants", "Florida natives picked for resilience: coontie in the sidewalk and hanging planters, firebush on the window sill, muhly grass in the planters along the roof edge and beautyberry inside the window, with bald cypress, sawgrass and water lilies in the swamp. They handle heat and dry spells once settled and feed local butterflies and birds. The coconut palms stay as part of the Miami landscape"],
       ["Performance", "StaticBatch merges hundreds of plain meshes into per-cell batches; WarmUp compiles shaders before lifting the poster"],
       ["Phones", "Lighter mode of the same scene: up to 30 fps on demand, sky light probe instead of reflection map, and inverted-hull ink outlines baked into meshes"],
       ["Sound", "Off by default until switched on; lo-fi beat, ocean and 2CV motor are synthesized in the browser with Web Audio"],
@@ -218,7 +219,7 @@ const T = {
     viewsHint: "Tocá cualquier vista para ampliarla",
     views: [
       ["kiosco", "El kiosco", "La marca que fundó Octavio en el mostrador, con remeras reales colgadas en la ventana, mate, termo y tocadiscos.", "El mostrador de Kiosco, con quien atiende con lentes blancos, remeras colgadas, mate y tocadiscos"],
-      ["roof", "Techo y sistemas visibles", "Paneles solares, turbina eólica, termotanque solar, recolección de lluvia, compost y huerta elevada: todos los sistemas que sostienen la casa están a la vista.", "La casa desde arriba: paneles solares, tanque de agua y turbina eólica en el techo, huerta al costado y pantano alrededor"],
+      ["roof", "Techo y sistemas visibles", "Paneles solares, turbina eólica, termotanque solar, recolección de lluvia, compost, huerta elevada y plantas nativas de Florida: todos los sistemas que sostienen la casa están a la vista.", "La casa desde arriba: paneles solares, tanque de agua y turbina eólica en el techo, huerta al costado y pantano alrededor"],
       ["look-3", "Color plano y líneas de tinta", "El shader lleva la luz a tres tonos planos, enfría la sombra a lavanda, fija los colores lisos en 16 tonos y dibuja tinta sobre bordes y pliegues.", "Primer plano del kiosco mostrando sombreado plano, sombras lavanda, achurado y contornos de tinta"],
     ],
     nowH: "De la primera casa a esta",
@@ -232,6 +233,7 @@ const T = {
     specs: [
       ["Stack", "React 18, React Three Fiber, Three.js, TypeScript y Vite. La casa, la huerta, los árboles, el pantano y el 2CV se modelan en código; las dos personas son archivos de modelo"],
       ["Sistemas visibles", "Energía (paneles, eólica, batería), Agua (termotanque solar, lluvia a barril, recarga gratis), Comida (huerta, mango), Residuos (reciclaje, compost), Transporte (bicis, 2CV eléctrico)"],
+      ["Plantas nativas", "Nativas de Florida elegidas por su resiliencia: coontie en los canteros de la vereda y las macetas colgantes, firebush en el alféizar, muhly grass en los canteros del borde del techo y beautyberry adentro de la ventana, con cipreses calvos, sawgrass y nenúfares en el pantano. Aguantan el calor y la sequía una vez establecidas y alimentan a mariposas y pájaros locales. Las palmeras de coco se quedan como parte del paisaje de Miami"],
       ["Rendimiento", "StaticBatch agrupa cientos de piezas en pocos bloques por zona; WarmUp compila shaders antes de mostrar la escena"],
       ["Teléfonos", "Versión liviana de la misma escena: hasta 30 fps bajo demanda, sonda de luz simplificada y contornos de tinta integrados"],
       ["Sonido", "Apagado hasta que lo prendés; ritmo lo-fi, mar y motor del 2CV sintetizados en el navegador con Web Audio"],

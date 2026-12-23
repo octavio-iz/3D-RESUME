@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Beautyberry } from "./NativePlants";
 import * as THREE from "three";
 import { Leaves, Tube } from "./Primitives";
 
@@ -215,8 +216,9 @@ export function WindowNook({ lite = false }: { lite?: boolean }) {
         <cylinderGeometry args={[0.16, 0.12, 0.4, 10]} />
         <meshStandardMaterial color="#c8653e" roughness={0.9} />
       </mesh>
-      <Tube a={[0.3, 0.4, -0.75]} b={[0.26, 1.15, -0.78]} r={0.015} c="#4e7a3a" metal={0} />
-      <Leaves at={[0.27, 1.25, -0.78]} n={7} spread={0.26} size={0.16} color="#2f8f46" smooth />
+      {/* American beautyberry, a native Florida shrub (Ocee, Dec 23) */}
+      <Tube a={[0.3, 0.4, -0.75]} b={[0.27, 0.85, -0.78]} r={0.015} c="#6b5446" metal={0} />
+      <Beautyberry p={[0.28, 0.95, -0.77]} r={0.24} seed={4} />
       {/* framed print on the right inner wall */}
       <group position={[0.57, 1.75, -1.4]} rotation={[0, -Math.PI / 2, 0]}>
         <mesh>
