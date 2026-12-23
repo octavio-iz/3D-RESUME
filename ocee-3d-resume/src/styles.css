@@ -37,8 +37,8 @@ body { background: linear-gradient(#3f8fe8, #bfe6ff 55%, #ffe8cf); overscroll-be
 
 /* keyboard: focus rings, and "Skip to content", which shows only while it
    has the focus */
-.stop-nav button:focus-visible, .sound:focus-visible, .card .org a:focus-visible { outline: 3px solid var(--tint); outline-offset: 3px; }
-.actions a:focus-visible, .actions button:focus-visible, .lang button:focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; }
+.stop-nav button:focus-visible, .sound:focus-visible, .card .org a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #17181c; }
+.actions a:focus-visible, .actions button:focus-visible, .lang button:focus-visible { outline: 3px solid #17181c; outline-offset: -4px; border-radius: 999px; }
 .card .org a:focus-visible { border-radius: 4px; }
 main:focus { outline: none; }
 .skip {
@@ -47,7 +47,7 @@ main:focus { outline: none; }
   padding: 0.7rem 1.1rem; border-radius: 999px;
   background: #fff; color: var(--label); font-size: 0.875rem; font-weight: 600; text-decoration: none;
 }
-.skip:focus { transform: translate(-50%, 0); outline: 3px solid var(--tint); outline-offset: 2px; }
+.skip:focus { transform: translate(-50%, 0); outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #17181c; }
 
 /* ── Scene and the layers over it ──────────────────────────────────────── */
 .poster { position: fixed; inset: 0; z-index: 0; }
@@ -347,6 +347,14 @@ main { position: relative; z-index: 1; pointer-events: none; }
   .card li + li { margin-top: 0.15rem; }
 }
 
+/* phones held sideways: smaller cards, clear of the top bar and the prompt */
+@media (max-height: 480px) and (min-width: 641px) {
+  .card { max-width: min(62vw, 520px); padding: 0.8rem 1.1rem; }
+  .card h2 { font-size: 1.125rem; }
+  .card ul { font-size: 0.8125rem; line-height: 1.35; }
+  .card li + li { margin-top: 0.1rem; }
+}
+
 /* ── Projects: a dark grey sheet that pulls up from the bottom ─────────── */
 /* It starts part way down the screen, so at the stop its heading and the top
    of the first project show under the street. Scrolling on reads the
@@ -354,7 +362,7 @@ main { position: relative; z-index: 1; pointer-events: none; }
 .panel.works { display: block; min-height: 0; padding: calc(var(--sh, 100dvh) * 0.47) 0 0; }
 @media (orientation: landscape) and (min-width: 641px) { .panel.works { padding-top: calc(var(--sh, 100dvh) * 0.64); } }
 /* the sheet waits below the screen until the last stop is reached, then
-   slides up over two seconds (Ocee, Dec 21) */
+   slides up over two seconds (Ocee, Dec 21), or one when Projects is pressed */
 .works .sheet {
   pointer-events: auto;
   display: flex;
@@ -368,7 +376,8 @@ main { position: relative; z-index: 1; pointer-events: none; }
   transition: transform 0.4s ease-in;
 }
 .works.rise .sheet { transform: none; transition: transform 2s cubic-bezier(0.22, 1, 0.36, 1); }
-@media (prefers-reduced-motion: reduce) { .works .sheet, .works.rise .sheet { transition: none; } }
+.works.rise.quick .sheet { transition-duration: 1s; }
+@media (prefers-reduced-motion: reduce) { .works .sheet, .works.rise .sheet, .works.rise.quick .sheet { transition: none; } }
 .sheet > h2, .rows { width: 100%; max-width: 880px; margin: 0 auto; }
 .sheet > h2 { margin-bottom: 0.9rem; font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -0.02em; color: #fff; }
 .rows { list-style: none; padding: 0; }
@@ -398,11 +407,11 @@ a.row { scroll-margin: calc(5.6rem + var(--safe-t)) 0 1.5rem; }
 a.row:hover .row-link { background: var(--mint); border-color: var(--mint); color: var(--sheet); }
 a.row:hover h3 { color: var(--mint); }
 a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; border-radius: 6px; }
-.sheet-credit { margin: 0; padding-top: 2.2rem; text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.6); }
+.sheet-credit { margin: 0; padding-top: 1rem; text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.6); }
 @media (max-width: 640px) {
   .works .sheet { border-radius: 22px 22px 0 0; padding: 1.4rem calc(1.25rem + var(--safe-r)) calc(1.2rem + var(--safe-b)) calc(1.25rem + var(--safe-l)); }
   .sheet > h2 { font-size: 1.4rem; margin-bottom: 0.5rem; }
-  .row { grid-template-columns: 84px 1fr auto; gap: 0.85rem; padding: 1.05rem 0; align-items: start; }
+  .row { grid-template-columns: 84px 1fr; gap: 0.85rem; padding: 1.05rem 0; align-items: start; }
   .row-thumb { border-radius: 9px; margin-top: 0.15rem; }
   .row-thumb-empty { font-size: 0.8rem; }
   .row h3 { font-size: 0.98rem; letter-spacing: -0.02em; margin-bottom: 0.2rem; } /* titles stay on one line */
@@ -410,8 +419,7 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
   .tags { margin-top: 0.5rem; gap: 0.3rem; }
   .tags span { font-size: 0.7rem; padding: 0.15rem 0.5rem; }
   /* the link becomes a round arrow button */
-  .row-link { align-self: center; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; }
-  .row-link-label { display: none; }
+  .row-link { display: none; } /* the whole row is the link: more room for the text */
 }
 /* phones: one description per project, so the next project shows too; the
    rest is on the project's own page (and still in print) */
@@ -477,9 +485,9 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
 /* it fades in as the sheet finishes rising */
 .keep-scroll:not(.gone):not(.reading) { animation: keep-in 0.6s 1.5s both; }
 @keyframes keep-in { from { opacity: 0; } to { opacity: 1; } }
-/* while you read it is lower, so it covers about a line of text */
-.keep-scroll.reading { background: linear-gradient(to bottom, rgba(32, 33, 35, 0), rgba(32, 33, 35, 0.94) 42%, rgb(32, 33, 35)); height: calc(6.4rem + var(--safe-b)); padding-bottom: calc(0.8rem + var(--safe-b)); gap: 0.4rem; }
-.keep-scroll.reading .keep-line { height: 22px; }
+/* while you read it is lower and a little smaller, so it covers less text (Ocee, Dec 23) */
+.keep-scroll.reading { background: linear-gradient(to bottom, rgba(32, 33, 35, 0), rgba(32, 33, 35, 0.94) 42%, rgb(32, 33, 35)); height: calc(5.2rem + var(--safe-b)); padding-bottom: calc(0.7rem + var(--safe-b)); gap: 0.3rem; font-size: 0.75rem; }
+.keep-scroll.reading .keep-line { height: 18px; }
 .keep-scroll.gone { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .cue-arrow, .keep-line { animation: none; } }
 
@@ -552,3 +560,21 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
   .tags span { background: none !important; border-color: #999 !important; }
   .sheet-credit { padding-top: 0.8rem !important; }
 }
+
+/* ── A project page in its pop-up, over the résumé ─────────────────────── */
+.popup { width: min(1180px, 94vw); height: 90dvh; max-width: none; max-height: none; margin: auto; padding: 0; border: 0; border-radius: 18px; background: #fff4e6; overflow: hidden; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5); }
+.popup::backdrop { background: rgba(14, 14, 18, 0.72); }
+.popup[open] { animation: popup-in 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes popup-in { from { opacity: 0; transform: translateY(24px); } }
+.popup-box { display: flex; flex-direction: column; height: 100%; }
+.popup-bar { display: flex; align-items: center; justify-content: space-between; padding: 0 0.75rem; background: #202123; color: #fff; }
+.popup-bar :is(a, button) { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 48px; padding: 0 0.75rem; border: 0; background: none; color: inherit; font: inherit; font-size: 0.9375rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+.popup-bar :is(a, button):hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.popup-bar :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: -6px; border-radius: 8px; }
+.popup iframe { flex: 1; width: 100%; min-height: 0; border: 0; opacity: 0; transition: opacity 0.2s; }
+.popup iframe.ready { opacity: 1; }
+/* phones: nearly the whole screen, with a strip of the résumé left on top */
+@media (max-width: 640px) {
+  .popup { width: 100vw; height: calc(100dvh - 2.5rem - var(--safe-t, 0px)); margin: auto 0 0; border-radius: 18px 18px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .popup[open] { animation: none; } .popup iframe { transition: none; } }

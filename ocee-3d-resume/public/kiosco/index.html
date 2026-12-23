@@ -14,11 +14,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fafaf8">
+<meta name="theme-color" content="#fff4e6">
 <link rel="icon" type="image/png" href="./icon.png">
 <style>
 /* V2 Sticky Editorial Split (Lookbook) — aqua read from the Kiosco logo */
-:root{color-scheme:light;--bg:#fafaf8;--ink:#161918;--dim:#4f5c5a;--line:#dbe5e3;--accent:#4ecdc4;--plate-bg:#eceee9}
+:root{color-scheme:light;--bg:#fff4e6;--ink:#3b1b40;--dim:#66496a;--line:#ead7c4;--accent:#4ecdc4;--plate-bg:#f6e6d3}
 @font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(../fonts/dm-sans.woff2) format("woff2")}
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
@@ -89,6 +89,7 @@ dialog::backdrop{background:rgba(10,12,11,.84);backdrop-filter:blur(4px)}
   .sticky{position:static}
 }
 </style>
+<script src="../popup.js"></script>
 </head>
 <body>
 <header>
@@ -157,7 +158,7 @@ const T = {
     kicker: "2025 – now · Brand · Creative direction · Small batch",
     title: "Kiosco",
     summary: "Small batch lifestyle brand: tees, caps, totes, prints and art.",
-    detail: "Founder, brand and creative direction, since 2025. Every drop gets a sustainability stack: three layers, each published with the materials, certification and spec behind it.",
+    detail: "Founder, brand and creative direction, since 2025. Every drop gets a sustainability stack in three layers: the material, print and packaging.",
     stackH: "The sustainability stack",
     example: "For example, the Kiosco Polo Club T-Shirt:",
     specs: [
@@ -173,10 +174,10 @@ const T = {
     newTab: "(se abre en una pestaña nueva)",
     kicker: "2025 – hoy · Marca · Dirección creativa · Tiradas chicas",
     title: "Kiosco",
-    summary: "Marca de estilo de vida en tiradas chicas: camisetas, gorras, bolsas, láminas y arte.",
-    detail: "Fundador, marca y dirección creativa, desde 2025. Cada colección tiene sus criterios de sustentabilidad: tres capas, cada una publicada con sus materiales, su certificación y sus especificaciones.",
-    stackH: "Los criterios de sustentabilidad",
-    example: "Por ejemplo, la camiseta Kiosco Polo Club:",
+    summary: "Marca de estilo de vida en tiradas chicas: remeras, gorras, totes, láminas y arte.",
+    detail: "Fundador, marca y dirección creativa, desde 2025. Cada colección tiene un stack de sustentabilidad en tres capas: material, estampado y empaque.",
+    stackH: "El stack de sustentabilidad",
+    example: "Por ejemplo, la remera Kiosco Polo Club:",
     specs: [
       ["Material", "Fibra 100% recuperada, hecha en una planta con certificación Fair Trade"],
       ["Estampado", "Tinta a base de agua"],
@@ -194,49 +195,49 @@ const PLATES = [
     w: 1672, h: 941, cls: "wide",
     name: "Kiosco",
     en: ["Create. Wear. Sustain.", "Illustration of a street kiosk with an aqua awning and solar panels, hung with tees, caps and tote bags, as a pale green 2CV and cyclists go by"],
-    es: ["Create. Wear. Sustain.", "Ilustración de un kiosco en la calle con toldo turquesa y paneles solares, lleno de camisetas, gorras y bolsas, mientras pasan un 2CV verde claro y ciclistas"],
+    es: ["Create. Wear. Sustain.", "Ilustración de un kiosco en la calle con toldo turquesa y paneles solares, lleno de remeras, gorras y totes, mientras pasan un 2CV verde claro y ciclistas"],
   },
   {
     src: "./energetic-960.webp", srcset: "./energetic-480.webp 480w, ./energetic-960.webp 960w",
     w: 960, h: 1200, cls: "tall",
     name: "Energetic Resilience",
     en: ["Merch for Farewell to Fossils, a tour that never happened.", "Black tee with a wind turbine drawn like a metal band's artwork, lying on solar panels"],
-    es: ["Merch de Farewell to Fossils, una gira que nunca existió.", "Camiseta negra con una turbina eólica dibujada como arte de banda de metal, sobre paneles solares"],
+    es: ["Merch de Farewell to Fossils, una gira que nunca existió.", "Remera negra con una turbina eólica dibujada como arte de banda de metal, sobre paneles solares"],
   },
   {
     src: "./nature-960.webp", srcset: "./nature-480.webp 480w, ./nature-960.webp 960w",
     w: 960, h: 1200, cls: "tall",
     name: "Mother Nature tee",
     en: ["Small run, on 100% recycled cotton.", "Person at a market in a teal tee that reads: Mother Nature is the real superintelligence"],
-    es: ["Tirada chica, en algodón 100% reciclado.", "Persona en un mercado con una camiseta azul petróleo que dice: Mother Nature is the real superintelligence"],
+    es: ["Tirada chica, en algodón 100% reciclado.", "Persona en un mercado con una remera azul petróleo que dice: Mother Nature is the real superintelligence"],
   },
   {
     src: "./polo-960.webp", srcset: "./polo-480.webp 480w, ./polo-960.webp 960w",
     w: 960, h: 1200, cls: "tall",
     name: "Kiosco Polo Club T-Shirt",
     en: ["From the side fields in Wellington, 2026 polo season.", "White tee with the Kiosco logo in navy and a polo player swinging a mallet over it"],
-    es: ["De las canchas laterales de Wellington, temporada de polo 2026.", "Camiseta blanca con el logo de Kiosco en azul marino y un jugador de polo con el taco en alto"],
+    es: ["De las canchas laterales de Wellington, temporada de polo 2026.", "Remera blanca con el logo de Kiosco en azul marino y un jugador de polo con el taco en alto"],
   },
   {
     src: "./collins-960.webp", srcset: "./collins-480.webp 480w, ./collins-960.webp 960w",
     w: 960, h: 1200, cls: "tall",
     name: "73rd & Collins souvenir tshirt",
     en: ["A souvenir for a North Beach spot that never had merch.", "White tee with a beach drawing full of Argentina fans, in front of a crowd waving Argentine flags"],
-    es: ["Un recuerdo de un rincón de North Beach que nunca tuvo merch.", "Camiseta blanca con un dibujo de playa lleno de hinchas argentinos, delante de una multitud con banderas argentinas"],
+    es: ["Un recuerdo de un rincón de North Beach que nunca tuvo merch.", "Remera blanca con un dibujo de playa lleno de hinchas argentinos, delante de una multitud con banderas argentinas"],
   },
   {
     src: "./tote-fo-960.webp", srcset: "./tote-fo-480.webp 480w, ./tote-fo-960.webp 960w",
     w: 960, h: 1200, cls: "tall",
     name: "Fo_Estudio x Kiosco Tote bag",
     en: ["With Argentine artist Octavio Fragueiro, on organic cotton.", "Navy tote bag with South America drawn in light blue lettering, on a wooden floor in the sun"],
-    es: ["Con el artista argentino Octavio Fragueiro, en algodón orgánico.", "Bolsa azul marino con Sudamérica dibujada en letras celestes, sobre un piso de madera al sol"],
+    es: ["Con el artista argentino Octavio Fragueiro, en algodón orgánico.", "Tote azul marino con Sudamérica dibujada en letras celestes, sobre un piso de madera al sol"],
   },
   {
     src: "./tote-chuave-960.webp", srcset: "./tote-chuave-480.webp 480w, ./tote-chuave-960.webp 960w",
     w: 960, h: 1200, cls: "tall",
     name: "Chuave x Kiosco tote bag",
     en: ["Original artwork by Chuave, on organic cotton.", "Navy tote bag with a cream line drawing of tangled faces and shapes"],
-    es: ["Obra original de Chuave, en algodón orgánico.", "Bolsa azul marino con un dibujo de líneas color crema de caras y formas entrelazadas"],
+    es: ["Obra original de Chuave, en algodón orgánico.", "Tote azul marino con un dibujo de líneas color crema de caras y formas entrelazadas"],
   },
 ];
 

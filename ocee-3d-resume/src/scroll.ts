@@ -10,6 +10,10 @@
 
 export const scrollState = { progress: 0, activeIndex: 0, occluded: false, sheetUp: false };
 
+// A project page is open over the résumé: the 3D rests behind it, and the
+// address belongs to the pop-up until it closes.
+export const popup = { open: false };
+
 type Listener = (index: number) => void;
 const listeners = new Set<Listener>();
 export function onActiveIndex(fn: Listener) {
@@ -226,7 +230,7 @@ export function trackScroll(el: HTMLElement) {
   const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
   if (start > 0 && nav?.type !== "reload") requestAnimationFrame(() => scrollToIndex(start));
   const offHash = onActiveIndex((i) => {
-    if (!SLUGS[i]) return;
+    if (!SLUGS[i] || popup.open) return;
     const url = i ? `#${SLUGS[i]}` : location.pathname + location.search;
     if (url !== (i ? location.hash : location.pathname + location.search + location.hash)) history.replaceState(null, "", url);
   });

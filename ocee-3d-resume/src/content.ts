@@ -32,7 +32,7 @@ export type Copy = {
     hint: string;
     location: string;
     links: { label: string; href: string }[];
-    // résumé PDF; "" hides the Résumé button until there is one
+    // no résumé PDF on the site: people email for it (Ocee, Dec 23); "" hides the button
     resumeHref: string;
   };
   resume: ResumeEntry[];
@@ -54,6 +54,9 @@ export type Copy = {
     credit: string;
     // the prompt under the projects block on the last stop
     keepScrolling: string;
+    // the pop-up a project page opens in
+    close: string;
+    fullPage: string;
     // the link label on the right of each project row
     open: string;
     // read out while the 3D loads
@@ -79,7 +82,7 @@ const en: Copy = {
     name: "Octavio Izaurralde",
     heading: "about Octavio",
     // the short bio under the title (Ocee, Dec 21)
-    title: "I'm Octavio, a sustainability designer and founder working where climate data meets storytelling. I'm interested in making invisible systems visible, so people can see them and act on them.",
+    title: "I'm a sustainability designer and founder. I'm interested in bringing design, science and business together to make sustainable choices easier.",
     hint: "Scroll to walk through my story in 3D.",
     location: "Miami, FL",
     resumeHref: "",
@@ -105,12 +108,14 @@ const en: Copy = {
     {
       spot: "The door",
       period: "2024", // TO FILL: start year
-      role: "Education",
+      role: "Education & experience",
       org: "Arizona State University · Ironhack",
       points: [
         "B.S. in Sustainability, concentration in energy, 2024.",
         "UX/UI Design Bootcamp, Ironhack.",
         "Currently: Meta Social Media Marketing and EDF Corporate Climate Action Essentials.",
+        // same fact as the sustainability stack page (Ocee, Dec 23: include it)
+        "Earlier: QA analyst at Electronic Arts.",
         "Tools: Shopify, Adobe Creative Suite, Procreate, Obsidian.",
       ],
     },
@@ -118,12 +123,12 @@ const en: Copy = {
       // trial: the solar panels and community garden stops merged into one
       spot: "Roof and garden",
       period: "2024 – now", // TO CONFIRM
-      role: "Climate, data, design",
+      role: "Sustainability, data, design",
       org: "Independent projects",
       points: [
-        "Built El Niño Américas, a bilingual public map of the 2026–27 El Niño in 20 regions, with weekly data from NOAA, the UN and national agencies.",
-        "Built Interstellar Object Tracker, a 3D map of the three known interstellar objects.",
-        "Built La Copa Caliente, a bilingual dashboard that scores all 104 matches of the 2026 World Cup by host-city heat.",
+        "El Niño Américas: a bilingual public map of the 2026–27 El Niño in 20 regions, with weekly data from NOAA, the UN and national agencies.",
+        "Interstellar Object Tracker: a 3D map of the three known interstellar objects.",
+        "La Copa Caliente: a bilingual dashboard that scores all 104 matches of the 2026 World Cup by host-city heat.",
       ],
     },
     {
@@ -143,51 +148,51 @@ const en: Copy = {
     {
       // the page is public/el-nino-americas/index.html: keep its facts in step
       title: "El Niño Américas",
-      description: "Bilingual public map of the 2026–27 El Niño's impacts in 20 regions. Updated weekly with data from NOAA, the UN and national agencies.",
-      detail: "Each region is colored by hazard or by who is most at risk, and the event's strength is tracked against NOAA's forecast. Weekly news, plain-language explainers and the history and data sit alongside the map.",
+      description: "Where the 2026–27 El Niño is hitting, and who is most at risk, in 20 regions of the Americas. Updated every week.",
+      detail: "Color the map by hazard or by risk to people, and follow the event against NOAA’s forecast. Data from NOAA, the UN and national agencies.",
       thumb: "./thumbs/el-nino.webp",
       tags: ["Climate", "Data viz", "Bilingual"],
       href: "./el-nino-americas/?lang=en",
     },
     {
+      // the page is public/kiosco/index.html: keep its words in step
+      title: "Kiosco",
+      description: "Small batch lifestyle brand: tees, caps, totes, prints and art.",
+      detail: "I founded it in 2025 and direct the brand and the creative work. Every drop gets a sustainability stack: the material, print and packaging.",
+      thumb: "./thumbs/kiosco.webp",
+      tags: ["Brand", "Creative direction", "Small batch"],
+      href: "./kiosco/?lang=en",
+    },
+    {
       // the page is public/interstellar/index.html: keep its facts in step
       title: "Interstellar Object Tracker",
-      description: "3D map of the three known interstellar objects, using NASA JPL orbit data. Shows where each one is today, and how many more the Rubin Observatory may find.",
-      detail: "A watchlist gives each object's speed and distance from the Sun today, plus two candidate interstellar meteors. A timeline covers the three discoveries from 2017 to 2025, with data, news and sources views.",
+      description: "Three known objects have come from other stars. See where each one is today.",
+      detail: "A 3D map built on NASA JPL orbit data, with each object’s speed and distance from the Sun, two candidate meteors and the outlook for the Rubin Observatory.",
       thumb: "./thumbs/interstellar.webp",
       tags: ["Astronomy", "3D map", "Three.js"],
       href: "./interstellar/?lang=en",
     },
     {
       title: "La Copa Caliente",
-      description: "Bilingual dashboard that scores all 104 matches of the 2026 FIFA World Cup by heat, across 16 host cities in the USA, Mexico and Canada.",
-      detail: "Each match is scored by how far the host city's gameday high ran above its own 1961–1990 normal (ERA5), averaged per match, with a D3 tournament trend chart and a newsfeed.",
+      description: "How hot was each match of the 2026 World Cup? All 104, scored against each host city’s own normal.",
+      detail: "Each score is how far the gameday high ran above the city’s 1961–1990 normal (ERA5). 16 host cities, a trend chart and a newsfeed, in English and Spanish.",
       thumb: "./thumbs/copa-caliente.webp",
       tags: ["Climate data", "D3.js", "Data visualization"],
       href: "https://octavio-iz.github.io/Copa-Caliente/",
     },
     {
-      // the page is public/kiosco/index.html: keep its words in step
-      title: "Kiosco",
-      description: "Small batch lifestyle brand: tees, caps, totes, prints and art.",
-      detail: "Founder, brand and creative direction, since 2025. Every drop gets a sustainability stack: the material, print and packaging.",
-      thumb: "./thumbs/kiosco.webp",
-      tags: ["Brand", "Creative direction", "Small batch"],
-      href: "./kiosco/?lang=en",
-    },
-    {
       // the page is public/sustainability-stack/index.html: keep its words in step
       title: "The sustainability stack",
-      description: "A t-shirt described the way software describes itself: in three layers, Material, Print and Packaging.",
-      detail: "Borrowed from the tech stack, with the brands that did it before.",
+      description: "What is a t-shirt made of? Three layers answer: Material, Print and Packaging.",
+      detail: "An idea borrowed from the tech stack, with the brands that published product facts before.",
       thumb: "./thumbs/sustainability-stack.webp",
       tags: ["Sustainability", "Concept", "Information design"],
       href: "./sustainability-stack/?lang=en",
     },
     {
       title: "La Tetería brand guidelines",
-      description: "Brand guidelines for La Tetería: main logo, five logo versions, five brand colors and usage rules.",
-      detail: "It began as a logo hand-drawn in Procreate for Instagram and grew into a vector kit for its social media team.",
+      description: "The look of a new tea house in Río Ceballos, Argentina.",
+      detail: "It began as a logo hand-drawn in Procreate for Instagram and grew into a vector kit: five logo versions, five colors and usage rules.",
       thumb: "./thumbs/la-teteria.webp",
       tags: ["Brand guidelines", "Logo design", "Vector"],
       href: "./la-teteria/?lang=en",
@@ -195,8 +200,8 @@ const en: Copy = {
     {
       // the page is public/polo/index.html: keep its words in step
       title: "Wellington Polo Season, 2026",
-      description: "Black-and-white action photography from the 2026 Wellington polo season.",
-      detail: "A 10-photo monochrome series shot fieldside during the 2026 Wellington polo season.",
+      description: "Full gallops, turf dust and quiet moments between chukkers, in black and white.",
+      detail: "Ten photos, shot fieldside in Florida.",
       thumb: "./thumbs/polo.webp",
       tags: ["Photography", "Sports photography"],
       href: "./polo/?lang=en",
@@ -204,8 +209,8 @@ const en: Copy = {
     {
       // the page is public/3d-resume/index.html: keep its facts in step
       title: "This 3D résumé",
-      description: "This site: a scroll-driven 3D résumé set in a solarpunk kiosco house. Built with React, Three.js and TypeScript, in English and Spanish.",
-      detail: "Four stops around the house cover the kiosco, education, climate and design projects, and other interests. The whole scene is modeled in code, from the kiosco and garden to the mango tree and a passing 2CV.",
+      description: "The house you just walked around, and how it was made.",
+      detail: "Built with React, Three.js and TypeScript. The house, garden, trees and passing 2CV are modeled in code; the two people are model files.",
       thumb: "./thumbs/resume.webp",
       tags: ["React", "Three.js", "TypeScript"],
       href: "./3d-resume/?lang=en",
@@ -215,7 +220,8 @@ const en: Copy = {
     works: "Projects",
     quick: "Quick links",
     resume: "Résumé",
-    contact: "Contact",
+    // hover text of the mail icon (Ocee, Dec 23): the résumé is by email only
+    contact: "Contact for résumé",
     intro: "Intro",
     goTo: (n) => `Go to ${n}`,
     nav: "Section navigation",
@@ -229,14 +235,16 @@ const en: Copy = {
     langLabel: "Language",
     credit: "© 2026 Kiosco Studios",
     keepScrolling: "Keep scrolling",
+    close: "Close",
+    fullPage: "Open full page",
     open: "Visit",
     loading: "Loading the 3D scene",
     scroll: "Scroll",
   },
   meta: {
-    title: "about Octavio",
+    title: "Octavio Izaurralde · Sustainability designer",
     description:
-      "Octavio Izaurralde: sustainability, climate data and brand storytelling, told through a 3D kiosco house in Miami.",
+      "Design and sustainability projects, a small batch brand and photography by Octavio Izaurralde. Take a walk around the 3D kiosco house.",
   },
 };
 
@@ -244,7 +252,7 @@ const es: Copy = {
   profile: {
     name: "Octavio Izaurralde",
     heading: "sobre Octavio",
-    title: "Soy Octavio, diseñador y fundador en sustentabilidad, y trabajo donde los datos climáticos se encuentran con la narrativa. Me interesa hacer visibles los sistemas invisibles, para que la gente pueda verlos y actuar sobre ellos.",
+    title: "Soy diseñador en sustentabilidad y fundador de Kiosco. Me interesa unir diseño, ciencia y negocios para que elegir lo sustentable sea más fácil.",
     hint: "Deslizá para recorrer mi historia en 3D.",
     location: "Miami, FL",
     resumeHref: "",
@@ -262,107 +270,108 @@ const es: Copy = {
       org: "Kiosco",
       // no link on the kiosco card (Ocee, Dec 21)
       points: [
-        "Marca de estilo de vida en tiradas chicas: camisetas, gorras, bolsas, láminas y arte.",
-        "Defino los criterios de cada colección: material, estampado y empaque.",
+        "Marca de estilo de vida en tiradas chicas: remeras, gorras, totes, láminas y arte.",
+        "Defino el stack de sustentabilidad de cada colección: material, estampado y empaque.",
         "Diseño y curo colaboraciones con artistas.",
       ],
     },
     {
       spot: "La puerta",
       period: "2024",
-      role: "Educación",
+      role: "Formación y experiencia",
       org: "Arizona State University · Ironhack",
       points: [
         "Licenciatura en Sustentabilidad, orientación en energía, 2024.",
         "Bootcamp de Diseño UX/UI, Ironhack.",
-        "Cursando ahora: Meta Social Media Marketing y EDF Corporate Climate Action Essentials.",
+        "En curso: Meta Social Media Marketing y EDF Corporate Climate Action Essentials.",
+        "Antes: analista de QA en Electronic Arts.",
         "Herramientas: Shopify, Adobe Creative Suite, Procreate, Obsidian.",
       ],
     },
     {
       spot: "Techo y huerta",
       period: "2024 – hoy",
-      role: "Clima, datos, diseño",
+      role: "Sustentabilidad, datos, diseño",
       org: "Proyectos independientes",
       points: [
-        "Creé El Niño Américas, un mapa público bilingüe de El Niño 2026–27 en 20 regiones, con datos semanales de NOAA, la ONU y agencias nacionales.",
-        "Creé el Rastreador de objetos interestelares, un mapa 3D de los tres que se conocen.",
-        "Creé La Copa Caliente, un panel bilingüe que puntúa los 104 partidos del Mundial 2026 según el calor en cada ciudad sede.",
+        "El Niño Américas: un mapa público bilingüe de El Niño 2026–27 en 20 regiones, con datos semanales de NOAA, la ONU y agencias nacionales.",
+        "Rastreador de objetos interestelares: un mapa 3D de los tres que se conocen.",
+        "La Copa Caliente: un panel bilingüe que puntúa los 104 partidos del Mundial 2026 según el calor en cada ciudad sede.",
       ],
     },
     {
-      spot: "El mango",
+      spot: "El árbol de mango",
       period: "Siempre",
       role: "Intereses",
       org: "Artes visuales y futuros especulativos",
       points: [
         "Futuros solarpunk: ciudades que funcionan con sol, sombra y huertas compartidas.",
         "Fotografía: polo y naturaleza.",
-        "Iniciativas de sustentabilidad en el deporte.",
+        "Un deporte más sustentable.",
       ],
     },
   ],
   works: [
     {
       title: "El Niño Américas",
-      description: "Mapa público bilingüe de los impactos de El Niño 2026–27 en 20 regiones. Se actualiza cada semana con datos de NOAA, la ONU y agencias nacionales.",
-      detail: "Cada región se colorea por amenaza o por quiénes corren más riesgo, y la fuerza del evento se sigue frente al pronóstico de NOAA. Junto al mapa hay noticias semanales, explicaciones en lenguaje simple y la historia y los datos.",
+      description: "Dónde está pegando El Niño 2026–27 y quiénes corren más riesgo, en 20 regiones de América. Se actualiza cada semana.",
+      detail: "Mirá el mapa por amenaza o por riesgo para la gente, y seguí el evento frente al pronóstico de NOAA. Datos de NOAA, la ONU y agencias nacionales.",
       thumb: "./thumbs/el-nino.webp",
       tags: ["Clima", "Visualización de datos", "Bilingüe"],
       href: "./el-nino-americas/?lang=es",
     },
     {
+      title: "Kiosco",
+      description: "Marca de estilo de vida en tiradas chicas: remeras, gorras, totes, láminas y arte.",
+      detail: "La fundé en 2025 y dirijo la marca y lo creativo. Cada colección tiene su stack de sustentabilidad: material, estampado y empaque.",
+      thumb: "./thumbs/kiosco.webp",
+      tags: ["Marca", "Dirección creativa", "Tiradas chicas"],
+      href: "./kiosco/?lang=es",
+    },
+    {
       title: "Rastreador de objetos interestelares",
-      description: "Mapa 3D de los tres objetos interestelares conocidos, con datos de órbita de NASA JPL. Muestra dónde está cada uno hoy y cuántos más podría encontrar el Observatorio Rubin.",
-      detail: "Una lista da la velocidad y la distancia al Sol de cada objeto hoy, más dos meteoros interestelares candidatos. Una línea de tiempo recorre los tres descubrimientos de 2017 a 2025, con vistas de datos, noticias y fuentes.",
+      description: "Se conocen tres objetos que llegaron de otras estrellas. Mirá dónde está hoy cada uno.",
+      detail: "Un mapa 3D con datos de órbita de NASA JPL: la velocidad y la distancia al Sol de cada objeto, dos meteoros candidatos y lo que podría encontrar el Observatorio Rubin.",
       thumb: "./thumbs/interstellar.webp",
       tags: ["Astronomía", "Mapa 3D", "Three.js"],
       href: "./interstellar/?lang=es",
     },
     {
       title: "La Copa Caliente",
-      description: "Panel bilingüe que puntúa los 104 partidos del Mundial 2026 de la FIFA según el calor, en 16 ciudades sede de Estados Unidos, México y Canadá.",
-      detail: "Cada partido se puntúa por cuánto superó la máxima del día en la ciudad sede a su propia normal de 1961–1990 (ERA5), con promedio por partido, un gráfico de tendencia del torneo en D3 y un canal de noticias.",
+      description: "¿Cuánto calor hizo en cada partido del Mundial 2026? Los 104, comparados con lo normal en cada ciudad sede.",
+      detail: "El puntaje es cuánto superó la máxima del día a la normal de 1961–1990 de la ciudad (ERA5). 16 sedes, un gráfico de tendencia y noticias, en inglés y español.",
       thumb: "./thumbs/copa-caliente.webp",
       tags: ["Datos climáticos", "D3.js", "Visualización de datos"],
       href: "https://octavio-iz.github.io/Copa-Caliente/",
     },
     {
-      title: "Kiosco",
-      description: "Marca de estilo de vida en tiradas chicas: camisetas, gorras, bolsas, láminas y arte.",
-      detail: "Fundador, marca y dirección creativa, desde 2025. Cada colección tiene sus criterios de sustentabilidad: material, estampado y empaque.",
-      thumb: "./thumbs/kiosco.webp",
-      tags: ["Marca", "Dirección creativa", "Tiradas chicas"],
-      href: "./kiosco/?lang=es",
-    },
-    {
       title: "El stack de sustentabilidad",
-      description: "Una camiseta descripta como se describe el software: en tres capas, Material, Estampado y Empaque.",
-      detail: "Una idea tomada del stack tecnológico, con las marcas que lo hicieron antes.",
+      description: "¿De qué está hecha una remera? Responden tres capas: Material, Estampado y Empaque.",
+      detail: "Una idea prestada del stack tecnológico, con las marcas que publicaron estos datos antes.",
       thumb: "./thumbs/sustainability-stack.webp",
       tags: ["Sustentabilidad", "Concepto", "Diseño de información"],
       href: "./sustainability-stack/?lang=es",
     },
     {
       title: "Guía de marca de La Tetería",
-      description: "Guía de marca para La Tetería: logo principal, cinco versiones, cinco colores y reglas de uso.",
-      detail: "Empezó como un logo dibujado a mano en Procreate para Instagram y creció hasta ser un kit vectorial para su equipo de redes.",
+      description: "La imagen de una nueva casa de té en Río Ceballos, Argentina.",
+      detail: "Empezó como un logo dibujado a mano en Procreate para Instagram y creció hasta ser un kit vectorial: cinco versiones, cinco colores y reglas de uso.",
       thumb: "./thumbs/la-teteria.webp",
       tags: ["Guía de marca", "Diseño de logo", "Vector"],
       href: "./la-teteria/?lang=es",
     },
     {
       title: "Temporada de Polo Wellington, 2026",
-      description: "Fotografía de acción en blanco y negro de la temporada de polo de Wellington 2026.",
-      detail: "Una serie monocroma de 10 fotos tomadas desde la cancha durante la temporada de polo de Wellington 2026.",
+      description: "Galope tendido, polvo y momentos de calma entre chukkers, en blanco y negro.",
+      detail: "Diez fotos, tomadas al borde de la cancha en Florida.",
       thumb: "./thumbs/polo.webp",
       tags: ["Fotografía", "Fotografía deportiva"],
       href: "./polo/?lang=es",
     },
     {
       title: "Este currículum 3D",
-      description: "Este sitio: un currículum 3D en una casa-kiosco solarpunk. Hecho con React, Three.js y TypeScript, en inglés y español.",
-      detail: "Cuatro paradas alrededor de la casa cubren el kiosco, los estudios, los proyectos de clima y diseño, y otros intereses. Toda la escena está modelada en código, del kiosco y la huerta al mango y un 2CV que pasa.",
+      description: "La casa que acabás de recorrer, y cómo se hizo.",
+      detail: "Hecha con React, Three.js y TypeScript. La casa, la huerta, los árboles y el 2CV que pasa están modelados en código; las dos personas son archivos de modelo.",
       thumb: "./thumbs/resume.webp",
       tags: ["React", "Three.js", "TypeScript"],
       href: "./3d-resume/?lang=es",
@@ -372,13 +381,13 @@ const es: Copy = {
     works: "Proyectos",
     quick: "Accesos rápidos",
     resume: "CV",
-    contact: "Contacto",
+    contact: "Contacto para CV",
     intro: "Inicio",
     goTo: (n) => `Ir a ${n}`,
     nav: "Navegación por secciones",
     skip: "Saltar al contenido",
-    soundOn: "Sonido sí",
-    soundOff: "Sonido no",
+    soundOn: "Con sonido",
+    soundOff: "Sin sonido",
     motion: "Movimiento",
     motionOn: "Movimiento sí",
     motionOff: "Movimiento en pausa",
@@ -386,14 +395,16 @@ const es: Copy = {
     langLabel: "Idioma",
     credit: "© 2026 Kiosco Studios",
     keepScrolling: "Seguí deslizando",
+    close: "Cerrar",
+    fullPage: "Abrir la página",
     open: "Visitar",
     loading: "Cargando la escena 3D",
     scroll: "Deslizá",
   },
   meta: {
-    title: "sobre Octavio",
+    title: "Octavio Izaurralde · Diseñador en sustentabilidad",
     description:
-      "Octavio Izaurralde: sustentabilidad, datos climáticos y narrativa de marca, contados en una casa-kiosco 3D en Miami.",
+      "Proyectos de diseño y sustentabilidad, una marca en tiradas chicas y fotografía, por Octavio Izaurralde. Date una vuelta por la casa-kiosco en 3D.",
   },
 };
 

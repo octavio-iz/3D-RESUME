@@ -14,14 +14,14 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fff4e6">
 <link rel="icon" type="image/png" href="../kiosco/icon.png">
 <style>
 @font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(../fonts/dm-sans.woff2) format("woff2")}
 /* same layout as the 3D résumé and El Niño pages; aqua, navy, sand and sun are Kiosco's own colors */
-:root{color-scheme:light;--accent:#24305e;--accent-hover:#35447f;--tint:#c9f0ed;--ink:#161918;--dim:#4f5c5a;--surface:#f6f9f8;--line:#dbe5e3}
+:root{color-scheme:light;--bg:#fff4e6;--accent:#4b2350;--accent-hover:#6a3870;--tint:#f7cfc2;--ink:#3b1b40;--dim:#66496a;--surface:#fffaf3;--line:#ead7c4}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(14px + env(safe-area-inset-top)) max(20px,4vw) 14px;border-bottom:1px solid var(--line)}
 a{color:inherit}
 header a{text-decoration:none;font-weight:500;display:inline-flex;align-items:center;min-height:44px}
@@ -67,12 +67,13 @@ dd{margin:0;font-size:15px;color:var(--dim);line-height:1.5}
 .pile li{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr);gap:18px;align-items:center;height:70px;position:relative}
 .pile svg{display:block;width:100%;height:auto;overflow:visible}
 .pile b{display:block;font-size:16px;font-weight:600;line-height:1.3}
-.pile span{font-size:14px;color:#cfd6ee}
+.pile span{font-size:14px;color:#ead9ec}
 .body p{color:var(--dim)}
 .body a,dd a,dt a{text-underline-offset:4px}
 .wide{gap:clamp(28px,5vw,64px)}
 @media(max-width:840px){.two{grid-template-columns:minmax(0,1fr)}.wide{gap:36px}.panel{padding:20px 20px 32px}.panel .pile li{grid-template-columns:112px minmax(0,1fr);gap:16px}}
 </style>
+<script src="../popup.js"></script>
 </head>
 <body>
 <header>
@@ -138,9 +139,9 @@ const T = {
     back: "Projects", group: "Language", newTab: "(opens in a new tab)",
     title: "The sustainability stack",
     lead: "Software teams publish their tech stack. The sustainability stack does the same for a t-shirt.",
-    lead2: "It reads a shirt as three layers, Material, Print and Packaging, and asks what each one is made of. Octavio developed it for Kiosco, a small batch lifestyle brand.",
+    lead2: "It reads a shirt as three layers, Material, Print and Packaging, and asks what each one is made of. I developed it for Kiosco, my small batch lifestyle brand.",
     fromH: "Borrowed from software",
-    fromP: "Octavio worked as a QA analyst at Electronic Arts, trained in UX/UI design, then earned a degree in sustainability. The idea of a stack came along from the first of those.",
+    fromP: "I worked as a QA analyst at Electronic Arts, trained in UX/UI design, then earned a degree in sustainability. The idea of a stack came along from the first of those.",
     fromP2: "A tech stack names every layer an application runs on, so anyone can see what it's built from. A shirt can be read the same way.",
     softH: "A classic web stack", teeH: "A Kiosco tee",
     soft: [["Language", "PHP"], ["Database", "MySQL"], ["Web server", "Apache"], ["Operating system", "Linux"]],
@@ -163,31 +164,31 @@ const T = {
   es: {
     back: "Proyectos", group: "Idioma", newTab: "(se abre en una pestaña nueva)",
     title: "El stack de sustentabilidad",
-    lead: "Los equipos de software publican su stack tecnológico. El stack de sustentabilidad hace lo mismo con una camiseta.",
-    lead2: "Lee una camiseta en tres capas, Material, Estampado y Empaque, y pregunta de qué está hecha cada una. Octavio lo desarrolló para Kiosco, una marca de estilo de vida en tiradas chicas.",
+    lead: "Los equipos de software publican su stack tecnológico. El stack de sustentabilidad hace lo mismo con una remera.",
+    lead2: "Lee una remera en tres capas, Material, Estampado y Empaque, y pregunta de qué está hecha cada una. Lo desarrollé para Kiosco, mi marca de estilo de vida en tiradas chicas.",
     fromH: "Una idea que viene del software",
-    fromP: "Octavio trabajó como analista de QA en Electronic Arts, se formó en diseño UX/UI y después se recibió en sustentabilidad. La idea del stack viene de esa primera etapa.",
-    fromP2: "Un stack tecnológico nombra cada capa sobre la que corre una aplicación, para que cualquiera vea con qué está hecha. Una camiseta se puede leer igual.",
-    softH: "Un stack web clásico", teeH: "Una camiseta de Kiosco",
+    fromP: "Trabajé como analista de QA en Electronic Arts, me formé en diseño UX/UI y después me recibí en sustentabilidad. La idea del stack viene de esa primera etapa.",
+    fromP2: "Un stack tecnológico nombra cada capa sobre la que corre una aplicación, para que cualquiera vea con qué está hecha. Una remera se puede leer igual.",
+    softH: "Un stack web clásico", teeH: "Una remera de Kiosco",
     soft: [["Lenguaje", "PHP"], ["Base de datos", "MySQL"], ["Servidor web", "Apache"], ["Sistema operativo", "Linux"]],
     tee: [["Empaque", "Bolsa y sobre"], ["Estampado", "Tinta y plancha"], ["Material", "Fibra y fábrica"]],
     fromNote: "La comparación tiene un límite. Las capas del software dependen unas de otras mientras funcionan, y un sobre no corre sobre un estampado. Lo más parecido en software es la lista de materiales: un registro formal de cada componente de un programa.",
-    asksP: "Las mismas tres preguntas, en el mismo orden, para cada camiseta. El stack describe de qué está hecha una camiseta, no mide su huella.",
-    asks: [["Material", "¿Qué fibra es y dónde se hizo la camiseta?"], ["Estampado", "¿Qué tinta es y cómo llega a la tela?"], ["Empaque", "¿En qué viaja la camiseta y qué pasa después con eso?"]],
+    asksP: "Las mismas tres preguntas, en el mismo orden, para cada remera. El stack describe de qué está hecha una remera, no mide su huella.",
+    asks: [["Material", "¿Qué fibra es y dónde se hizo la remera?"], ["Estampado", "¿Qué tinta es y cómo llega a la tela?"], ["Empaque", "¿En qué viaja la remera y qué pasa después con eso?"]],
     smallH: "Primero, tiradas chicas",
     smallP: "Antes de cualquier capa está la pregunta de cuántas hacer. Kiosco estampa en tiradas chicas para que no queden sobrantes. En el resto de la industria, una estimación muy citada dice que cerca del 30% de la ropa nunca se vende.",
     smallA: "Fuente: FashionUnited, 2018",
     modH: "Armada con partes",
-    modP: "Hacer una prenda desde cero implica pedir el mínimo de una fábrica, mucho más de lo que necesita una marca chica. Por eso Kiosco trabaja con partes que puede comprar hechas: la camiseta lisa, la estampa y el empaque. Eso lo vuelve modular, más parecido a ensamblar que a fabricar, y cada parte es una elección.",
+    modP: "Hacer una prenda desde cero implica pedir el mínimo de una fábrica, mucho más de lo que necesita una marca chica. Por eso Kiosco trabaja con partes que puede comprar hechas: la remera lisa, la estampa y el empaque. Eso lo vuelve modular, más parecido a ensamblar que a fabricar, y cada parte es una elección.",
     preH: "Quiénes lo hicieron antes",
     preP: "Las marcas ya publicaban datos de sus productos mucho antes de Kiosco, y las palabras “sustainability stack” ya se usaban, desde el financiamiento de medios locales hasta el software de moda. Lo particular acá es la lógica del software, llevada a tres capas.",
     pre: [["2006", "Timberland", "Una etiqueta en la caja inspirada en la tabla nutricional"], ["2007", "Patagonia", "El recorrido de cinco productos, con carbono y distancia"], ["2012", "Honest By", "Fábrica, certificados, costo y margen, hasta el hilo"], ["2015", "Reformation", "Carbono y agua de cada prenda"], ["2020", "Allbirds", "Un número de carbono en cada producto"], ["2020", "Asket", "Un recibo de carbono, agua y energía"]],
     more: "Ver el proyecto Kiosco",
     tags: ["Sustentabilidad", "Concepto", "Diseño de información"],
-    heroAlt: "Camiseta negra Energetic Resilience con una turbina eólica dibujada como arte de banda de metal, sobre paneles solares",
+    heroAlt: "Remera negra Energetic Resilience con una turbina eólica dibujada como arte de banda de metal, sobre paneles solares",
   },
 };
-const SOFT = [["#aab4d8", "#7d89b6"], ["#94a0ca", "#6a76a5"], ["#7e8bbb", "#596594"], ["#6977a9", "#495482"]];
+const SOFT = [["#cbb0cf", "#a184a6"], ["#b893bd", "#8d6c93"], ["#a478aa", "#785480"], ["#8d5f94", "#633f6a"]];
 const TEE = [["#ffd066", "#d9a73c"], ["#f7cfc2", "#d3a293"], ["#4ecdc4", "#2f9f97"]];
 
 const $ = (id) => document.getElementById(id);

@@ -11,6 +11,7 @@ import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
 import { refreshSunShadow } from "./sunShadow";
 import { addInkHulls } from "./Primitives";
+import { boundPose } from "./posedBounds";
 import { greeting } from "./greeting";
 import { bend, dup, FINGERS, makeRig, midJoint, modelPos, orient, resetRig, startPose, V, v, type Rig } from "./avatarRig";
 
@@ -81,6 +82,7 @@ function copyFigure(file: THREE.Object3D): Figure {
   scene.traverse((o) => o.name === WORN && worn.push(o));
   worn.forEach((o) => o.removeFromParent());
   if (LITE) scene.traverse((o) => (o.castShadow = false)); // see Citroen2CV.tsx
+  scene.traverse((o) => (o.frustumCulled = false)); // the shopkeeper's bounds don't fit the driver's pose
   const f = { scene, rig: makeRig(scene) };
   driver.set(file, f);
   return f;
@@ -199,6 +201,7 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
   const turn = useRef(0);
   // true while the resting pose is already set, so a still shopkeeper costs nothing per frame
   const resting = useRef(false);
+  const bounded = useRef(false);
 
   // stay on the stand-in until this model's shaders are compiled
   useCompiledBeforeShow(scene);
@@ -283,6 +286,10 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
         const c = base + up * (0.06 - base);
         for (let j = 1; j <= 3; j++) bend(rig, b[`${side}Hand${f}${j}`], curlAxis, c * (j === 1 ? 0.9 : 1.1));
       });
+    }
+    if (!bounded.current) {
+      bounded.current = true;
+      boundPose(scene);
     }
   });
 

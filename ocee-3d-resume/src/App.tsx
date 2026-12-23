@@ -5,6 +5,7 @@ import { onSoundChange, toggleSound } from "./audio";
 import { goToStop, onActiveIndex, onScrollMove, trackScroll } from "./scroll";
 import Grain from "./Grain";
 import SunRays from "./SunRays";
+import ProjectPopup, { projectSlug, useProjectPopup } from "./ProjectPopup";
 import ErrorBoundary from "./ErrorBoundary";
 
 // infinity loader: a figure-eight track (x = -cos t, y = sin 2t) that the
@@ -14,7 +15,7 @@ const INF_DOTS = Array.from({ length: 24 }, (_, k) => k);
 
 // one project row in the dark sheet: a thumbnail, the title, two lines
 // about it, and (when it links) a "Visit" link on the right
-function RowBody({ w, open }: { w: Work; open?: string }) {
+function RowBody({ w, id, open }: { w: Work; id: number; open?: string }) {
   return (
     <>
       {w.thumb ? (
@@ -24,8 +25,8 @@ function RowBody({ w, open }: { w: Work; open?: string }) {
         <span className="row-thumb row-thumb-empty" aria-hidden="true">{w.title}</span>
       )}
       <div className="row-text">
-        <h3>{w.title}</h3>
-        <p className="row-line">{w.description}</p>
+        <h3 id={`p-${id}`}>{w.title}</h3>
+        <p className="row-line" id={`d-${id}`}>{w.description}</p>
         <p className="row-line row-detail">{w.detail}</p>
         {/* skill pills (Ocee, Dec 21: back under the two lines) */}
         <div className="tags">
@@ -78,6 +79,14 @@ export default function App() {
   const [active, setActive] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
   const worksRef = useRef<HTMLElement>(null);
+  // pressing Projects (or its dot) opens the sheet in one second; arriving by
+  // scrolling keeps the slow two-second rise (Ocee, Dec 23)
+  const pressedAt = useRef(-Infinity);
+  const [quickRise, setQuickRise] = useState(false);
+  const pressStop = (i: number) => {
+    pressedAt.current = i === STOP_NAMES.length - 1 ? performance.now() : -Infinity;
+    goToStop(i);
+  };
   const mainRef = useRef<HTMLElement>(null);
   // last stop: the "keep scrolling" fade shows until the visitor scrolls
   // into the projects sheet
@@ -103,9 +112,21 @@ export default function App() {
     [],
   );
   useEffect(() => trackScroll(scroller.current!), []);
-  useEffect(() => onActiveIndex(setActive), []);
+  useEffect(
+    () =>
+      onActiveIndex((i) => {
+        setActive(i);
+        setQuickRise(performance.now() - pressedAt.current < 6000);
+      }),
+    [],
+  );
   const [lang, setLang] = useState<Lang>(initialLang);
   const { profile, resume, works, ui, meta } = copy[lang];
+  const projects = works.flatMap((w) => {
+    const slug = projectSlug(w.href);
+    return slug ? [{ slug, title: w.title }] : [];
+  });
+  const { project, open: openProject, swap: swapProject, close: closeProject } = useProjectPopup(projects);
   const STOP_NAMES = [ui.intro, ...resume.map((r) => r.spot), ui.works];
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -116,6 +137,10 @@ export default function App() {
   const pickLang = (l: Lang) => {
     setLang(l);
     saveLang(l);
+    // a copied address opens in the language on screen
+    const q = new URLSearchParams(location.search);
+    q.set("lang", l);
+    history.replaceState(history.state, "", `?${q}${location.hash}`);
   };
   const [sound, setSoundOn] = useState(false);
   // sound is opt-in: it only starts from the Sound button
@@ -131,7 +156,7 @@ export default function App() {
       {!posterGone && (
         <picture className="poster" aria-hidden="true">
           <source media="(orientation: portrait)" srcSet="./hero-port.webp" />
-          <img src="./hero-land.webp" alt="" decoding="async" fetchPriority="high" />
+          <img src="./hero-land.webp" alt="" decoding="async" fetchPriority="low" />
         </picture>
       )}
       {/* while loading the screen stays dark, then the scene fades in
@@ -177,7 +202,7 @@ export default function App() {
           first; on screen they are pinned to the top either way */}
       {/* quick links for visitors who want the essentials in one click */}
       <nav className="actions" aria-label={ui.quick}>
-        <button type="button" onClick={() => goToStop(STOP_NAMES.length - 1)}>
+        <button type="button" onClick={() => pressStop(STOP_NAMES.length - 1)}>
           {ui.works}
         </button>
         {profile.resumeHref && (
@@ -211,7 +236,7 @@ export default function App() {
             type="button"
             lang={l}
             aria-pressed={lang === l}
-            aria-label={l === "en" ? "English" : "Español"}
+            aria-label={l === "en" ? "EN, English" : "ES, Español"}
             onClick={(e) => {
               e.stopPropagation();
               pickLang(l);
@@ -277,20 +302,36 @@ export default function App() {
           {/* Projects (Ocee, Dec 21): a dark grey
               sheet that pulls up from the bottom over the last view, the
               projects in rows split by hairlines, the credit at its foot */}
-          <section className={`panel works${active === STOP_NAMES.length - 1 ? " rise" : ""}`} aria-label={STOP_NAMES[STOP_NAMES.length - 1]} ref={worksRef}>
+          <section className={`panel works${active === STOP_NAMES.length - 1 ? (quickRise ? " rise quick" : " rise") : ""}`} aria-label={STOP_NAMES[STOP_NAMES.length - 1]} ref={worksRef}>
             <div className="sheet" ref={sheetRef}>
               <h2>{ui.works}</h2>
               <ul className="rows">
-                {works.map((w) => (
+                {works.map((w, i) => (
                   <li key={w.title}>
                     {w.href ? (
-                      <a className="row" href={w.href} target="_blank" rel="noopener noreferrer">
-                        <RowBody w={w} open={ui.open} />
-                        <span className="sr-only"> {ui.newTab}</span>
+                      <a
+                        className="row"
+                        href={w.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        // spoken as its title, with the first line as the description
+                        aria-labelledby={projectSlug(w.href) ? `p-${i}` : `p-${i} t-${i}`}
+                        aria-describedby={`d-${i}`}
+                        onClick={(e) => {
+                          // a plain click opens our own pages in the pop-up;
+                          // new-tab clicks and other sites go on as usual
+                          const slug = projectSlug(w.href);
+                          if (!slug || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                          e.preventDefault();
+                          openProject(slug);
+                        }}
+                      >
+                        <RowBody w={w} id={i} open={ui.open} />
+                        {!projectSlug(w.href) && <span className="sr-only" id={`t-${i}`}> {ui.newTab}</span>}
                       </a>
                     ) : (
                       <div className="row">
-                        <RowBody w={w} />
+                        <RowBody w={w} id={i} />
                       </div>
                     )}
                   </li>
@@ -310,7 +351,7 @@ export default function App() {
             aria-label={ui.goTo(name)}
             aria-current={active === i ? "step" : undefined}
             data-label={name}
-            onClick={() => goToStop(i)}
+            onClick={() => pressStop(i)}
           />
         ))}
       </nav>
@@ -327,6 +368,15 @@ export default function App() {
           <span>{ui.keepScrolling}</span>
           <i className="keep-line" />
         </div>
+      )}
+      {project && (
+        <ProjectPopup
+          project={project}
+          lang={lang}
+          labels={{ close: ui.close, fullPage: ui.fullPage, newTab: ui.newTab }}
+          onClose={closeProject}
+          onOpen={swapProject}
+        />
       )}
       <div className={`top-shade${underBar ? " on" : ""}`} aria-hidden="true" />
       {/* tells screen-reader users which stop they're on */}

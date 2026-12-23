@@ -1,5 +1,5 @@
 import { reducedMotion } from "../scroll";
-import { useLangMap } from "../lang";
+import { langState, useLangMap } from "../lang";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { StaticBatch } from "./StaticBatch";
@@ -207,6 +207,8 @@ export function Facade({ lite = false }: { lite?: boolean }) {
   const stucco = useStucco();
   const sign = useNewsstandSign();
   const band = useCategoryBand();
+  const bandMat = useRef<THREE.MeshStandardMaterial>(null);
+  useLangMap(bandMat, band);
   const z = FRONT;
   const kx = -1.6; // kiosco centre
   const dx = DOOR_X; // door centre
@@ -393,9 +395,9 @@ export function Facade({ lite = false }: { lite?: boolean }) {
           </mesh>
         ))}
         {/* newsstand category band (replaces the roll-up shutter) */}
-        <mesh position={[0, 2.29, 0.15]} rotation={[0.12, 0, 0]}>
+        <mesh position={[0, 2.29, 0.15]} rotation={[0.12, 0, 0]} userData={{ dynamic: true }}>
           <planeGeometry args={[2.45, 0.2]} />
-          <meshStandardMaterial map={band} roughness={0.7} />
+          <meshStandardMaterial ref={bandMat} map={langState.current === "es" ? band.es : band.en} roughness={0.7} />
         </mesh>
         <Box p={[0, 2.29, 0.11]} s={[2.5, 0.24, 0.06]} c="#1f3d2b" sharp />
         {/* Ocee's real Kiosco products, clipped up and on the counter rack */}

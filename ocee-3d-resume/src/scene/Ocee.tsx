@@ -94,7 +94,7 @@ function Hair({ c }: { c: V3 }) {
     }
     return out;
   }, [c]);
-  return <Instanced geometry={sphere(16)} items={items} roughness={0.85} />;
+  return <Instanced geometry={sphere(8)} items={items} roughness={0.85} />;
 }
 
 // Kiosco focus: 1 at the kiosco stop, 0 a half-stop away.

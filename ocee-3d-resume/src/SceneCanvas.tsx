@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
 import Scene from "./Scene";
-import { onScrollMove, reducedMotion, scrollState } from "./scroll";
+import { onScrollMove, reducedMotion, popup, scrollState } from "./scroll";
 import { carShadow } from "./scene/Citroen2CV";
 import { WarmUp } from "./scene/WarmUp";
 import { refreshSunShadow, takeSunShadow } from "./scene/sunShadow";
@@ -66,6 +66,10 @@ const SceneCanvas = memo(function SceneCanvas({ onReady }: { onReady: () => void
 });
 export default SceneCanvas;
 
+// Nothing to draw: the Projects sheet covers the screen, or a project page is
+// open in its pop-up.
+const resting = () => popup.open || (scrollState.occluded && !carShadow.live);
+
 // Lifts the loader once the first two frames are on screen.
 function FirstFrames({ onDrawn }: { onDrawn: () => void }) {
   const { invalidate } = useThree();
@@ -85,17 +89,30 @@ function FirstFrames({ onDrawn }: { onDrawn: () => void }) {
 // frame. When the opaque Projects sheet completely covers the screen, rendering pauses altogether
 // so reading and image decoding don't compete with WebGL.
 function DesktopClock() {
-  const { invalidate } = useThree();
+  const { invalidate, gl } = useThree();
   const busy = useRef(true);
+  // the sun and the house never move: redraw the shadows on every fourth
+  // frame, and on every frame only while the car drives by
+  const frame = useRef(0);
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    return () => {
+      gl.shadowMap.autoUpdate = true;
+    };
+  }, [gl]);
+  useFrame(() => {
+    if (carShadow.live || frame.current++ % 4 === 0) gl.shadowMap.needsUpdate = true;
+  });
   // while busy, each frame asks for the next one: full display rate
   useFrame(() => {
-    if (busy.current && !(scrollState.occluded && !carShadow.live)) invalidate();
+    if (busy.current && !resting()) invalidate();
   });
   useEffect(() => {
     let raf = 0;
     let movedAt = performance.now();
     const moved = () => {
-      if (scrollState.occluded && !carShadow.live) return;
+      if (resting()) return;
       movedAt = performance.now();
       if (!busy.current) {
         busy.current = true;
@@ -107,7 +124,7 @@ function DesktopClock() {
     window.addEventListener("pointermove", moved, { passive: true });
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
-      if (document.hidden || (scrollState.occluded && !carShadow.live)) {
+      if (document.hidden || resting()) {
         busy.current = false;
         return;
       }
@@ -149,7 +166,7 @@ function PhoneClock() {
     });
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
-      if (document.hidden || (scrollState.occluded && !carShadow.live)) return;
+      if (document.hidden || resting()) return;
       const scrolling = t - movedAt < 2000;
       // reduced motion: no frames unless the visitor is scrolling
       if (still && !scrolling) return;

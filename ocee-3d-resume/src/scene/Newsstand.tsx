@@ -62,27 +62,33 @@ export function useNewsstandSign() {
   }, []);
 }
 
-// Awning band of coral and lavender panels, one per kind of product.
+// Awning band of green panels, one per kind of product, in the page's
+// language (Spanish on the Spanish version: Ocee, Dec 23).
+const BAND_WORDS = {
+  en: ["TEES", "CAPS", "TOTES", "PRINTS", "ART"],
+  es: ["REMERAS", "GORRAS", "TOTES", "LÁMINAS", "ARTE"],
+};
+const bandTexture = (words: string[]) =>
+  canvasTexture(1536, 128, (g) => {
+    const w = 1536 / words.length;
+    const font = (px: number) => `800 ${px}px Inter, 'Helvetica Neue', Arial, sans-serif`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    // one size for the whole band: as large as the longest word allows
+    g.font = font(60);
+    const widest = Math.max(...words.map((t) => g.measureText(t).width));
+    g.font = font(Math.min(60, Math.floor((60 * (w - 44)) / widest)));
+    words.forEach((t, i) => {
+      // two calm greens in turn, with cream lettering (Ocee, Dec 21:
+      // the coral and lavender stood out too much against the facade)
+      g.fillStyle = i % 2 ? "#6f9874" : "#3f6b4f";
+      g.fillRect(i * w, 0, w, 128);
+      g.fillStyle = "#fff1dc";
+      g.fillText(t, i * w + w / 2, 68);
+    });
+  });
 export function useCategoryBand() {
-  return useMemo(
-    () =>
-      canvasTexture(1536, 128, (g) => {
-        const words = ["TEES", "CAPS", "TOTES", "PRINTS", "ART"];
-        const w = 1536 / words.length;
-        words.forEach((t, i) => {
-          // two calm greens in turn, with cream lettering (Ocee, Dec 21:
-          // the coral and lavender stood out too much against the facade)
-          g.fillStyle = i % 2 ? "#6f9874" : "#3f6b4f";
-          g.fillRect(i * w, 0, w, 128);
-          g.fillStyle = "#fff1dc";
-          g.font = "800 60px Inter, 'Helvetica Neue', Arial, sans-serif";
-          g.textAlign = "center";
-          g.textBaseline = "middle";
-          g.fillText(t, i * w + w / 2, 68);
-        });
-      }),
-    [],
-  );
+  return useMemo(() => ({ en: bandTexture(BAND_WORDS.en), es: bandTexture(BAND_WORDS.es) }), []);
 }
 
 // Grey city pigeon, low-poly.

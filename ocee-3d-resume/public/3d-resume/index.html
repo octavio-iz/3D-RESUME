@@ -14,15 +14,15 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fff4e6">
 <link rel="icon" type="image/webp" href="../thumbs/resume.webp">
 <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(../fonts/dm-sans.woff2) format("woff2")}
 /* colors are swatches from the scene's own palette (src/scene/palette.ts) */
-:root{color-scheme:light;--accent:#282c4e;--accent-hover:#3a3f6e;--tint:#f7cfc2;--ink:#1e1a33;--dim:#545068;--surface:#f8f7fa;--line:#e4dfe8}
+:root{color-scheme:light;--bg:#fff4e6;--accent:#4b2350;--accent-hover:#6a3870;--tint:#f7cfc2;--ink:#3b1b40;--dim:#66496a;--surface:#fffaf3;--line:#ead7c4}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(14px + env(safe-area-inset-top)) max(20px,4vw) 14px;border-bottom:1px solid var(--line)}
 a{color:inherit}
 header a{text-decoration:none;font-weight:500;display:inline-flex;align-items:center;min-height:44px}
@@ -46,13 +46,13 @@ p{margin:0 0 14px;max-width:58ch}
 .triad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:clamp(40px,6vw,64px)}
 .card{padding:22px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
 .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
-.card p{margin:0;font-size:15px;line-height:1.55;color:#332f48}
+.card p{margin:0;font-size:15px;line-height:1.55;color:var(--ink)}
 .sec{margin-top:clamp(44px,6vw,72px)}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
 .sec-head h2{margin:0}
 .hint{font-size:13px;color:var(--dim)}
 .views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.view{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}
+.view{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}
 .view:hover{border-color:var(--accent);box-shadow:0 6px 20px rgba(30,26,51,.08)}
 .view img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:var(--surface)}
 .view .body{padding:14px 16px 16px}
@@ -81,6 +81,7 @@ dialog img{display:block;width:100%;max-height:74vh;object-fit:contain;backgroun
   dl div{grid-template-columns:minmax(0,1fr);gap:2px}
 }
 </style>
+<script src="../popup.js"></script>
 </head>
 <body>
 <header>
@@ -191,7 +192,7 @@ const T = {
     inkP: "The 16 locked swatches every plain surface snaps to when StaticBatch merges the scene.",
     hoodH: "Under the hood",
     specs: [
-      ["Stack", "React 18, React Three Fiber, Three.js, TypeScript and Vite — no external 3D scene downloads; the house, garden, trees, swamp and passing 2CV are modeled in code"],
+      ["Stack", "React 18, React Three Fiber, Three.js, TypeScript and Vite. The house, garden, trees, swamp and passing 2CV are modeled in code; the two people are model files"],
       ["Visible systems", "Energy (solar PV, wind turbine, front-wall battery), Water (solar heater, rain chain & barrel, free refill station), Food (raised beds, mango tree), Waste (recycling bins, compost), Transport (bikes, electric 2CV)"],
       ["Performance", "StaticBatch merges hundreds of plain meshes into per-cell batches; WarmUp compiles shaders before lifting the poster"],
       ["Phones", "Lighter mode of the same scene: up to 30 fps on demand, sky light probe instead of reflection map, and inverted-hull ink outlines baked into meshes"],
@@ -216,7 +217,7 @@ const T = {
     viewsH: "Vistas clave",
     viewsHint: "Tocá cualquier vista para ampliarla",
     views: [
-      ["kiosco", "El kiosco", "La marca que fundó Octavio en el mostrador, con camisetas reales colgadas en la ventana, mate, termo y tocadiscos.", "El mostrador de Kiosco, con quien atiende con lentes blancos, camisetas colgadas, mate y tocadiscos"],
+      ["kiosco", "El kiosco", "La marca que fundó Octavio en el mostrador, con remeras reales colgadas en la ventana, mate, termo y tocadiscos.", "El mostrador de Kiosco, con quien atiende con lentes blancos, remeras colgadas, mate y tocadiscos"],
       ["roof", "Techo y sistemas visibles", "Paneles solares, turbina eólica, termotanque solar, recolección de lluvia, compost y huerta elevada: todos los sistemas que sostienen la casa están a la vista.", "La casa desde arriba: paneles solares, tanque de agua y turbina eólica en el techo, huerta al costado y pantano alrededor"],
       ["look-3", "Color plano y líneas de tinta", "El shader lleva la luz a tres tonos planos, enfría la sombra a lavanda, fija los colores lisos en 16 tonos y dibuja tinta sobre bordes y pliegues.", "Primer plano del kiosco mostrando sombreado plano, sombras lavanda, achurado y contornos de tinta"],
     ],
@@ -229,7 +230,7 @@ const T = {
     inkP: "Los 16 colores fijos a los que se ajustan las superficies lisas al unir la escena en StaticBatch.",
     hoodH: "Por dentro",
     specs: [
-      ["Stack", "React 18, React Three Fiber, Three.js, TypeScript y Vite — sin descargas de escenas 3D externas; la casa, huerta, árboles, pantano y el 2CV se modelan en código"],
+      ["Stack", "React 18, React Three Fiber, Three.js, TypeScript y Vite. La casa, la huerta, los árboles, el pantano y el 2CV se modelan en código; las dos personas son archivos de modelo"],
       ["Sistemas visibles", "Energía (paneles, eólica, batería), Agua (termotanque solar, lluvia a barril, recarga gratis), Comida (huerta, mango), Residuos (reciclaje, compost), Transporte (bicis, 2CV eléctrico)"],
       ["Rendimiento", "StaticBatch agrupa cientos de piezas en pocos bloques por zona; WarmUp compila shaders antes de mostrar la escena"],
       ["Teléfonos", "Versión liviana de la misma escena: hasta 30 fps bajo demanda, sonda de luz simplificada y contornos de tinta integrados"],

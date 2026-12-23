@@ -9,6 +9,7 @@ import { tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
 import { refreshSunShadow } from "./sunShadow";
 import { addInkHulls } from "./Primitives";
+import { boundPose } from "./posedBounds";
 import { bend, dup, FINGERS, makeRig, midJoint, modelPos, orient, resetRig, startPose, V, v } from "./avatarRig";
 
 // The reader on the mango-tree bench, from Ocee's avatar file (compressed to
@@ -234,6 +235,7 @@ export function ReaderAvatar({ position }: { position: V3 }) {
 
       arm(sd, 0);
     }
+    boundPose(scene);
   });
 
   return (
