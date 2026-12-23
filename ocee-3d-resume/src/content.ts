@@ -218,7 +218,7 @@ const en: Copy = {
     },
     {
       // the page is public/3d-resume/index.html: keep its facts in step
-      title: "This 3D résumé",
+      title: "3D résumé",
       description: "The house you just walked around, and how it was made.",
       detail: "Built with React, Three.js and TypeScript. The house, garden, trees and passing 2CV are modeled in code; the two people are model files.",
       thumb: "./thumbs/resume.webp",
@@ -388,7 +388,7 @@ const es: Copy = {
       href: "./polo/?lang=es",
     },
     {
-      title: "Este currículum 3D",
+      title: "Currículum 3D",
       description: "La casa que acabás de recorrer, y cómo se hizo.",
       detail: "Hecha con React, Three.js y TypeScript. La casa, la huerta, los árboles y el 2CV que pasa están modelados en código; las dos personas son archivos de modelo.",
       thumb: "./thumbs/resume.webp",
