@@ -49,7 +49,7 @@ p{margin:0 0 14px;max-width:58ch}
 .hood{padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--line)}
 
 /* the tour panel: the print on one side, its dates on the other */
-.tour{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);margin-top:24px;border-radius:12px;overflow:hidden;background:var(--black);color:var(--cream)}
+.tour{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);margin-top:24px;border-radius:12px;overflow:clip;background:var(--black);color:var(--cream)}
 .tour a:focus-visible{outline-color:var(--acid)}
 .art{padding:clamp(20px,3vw,36px)}
 .art img{display:block;width:100%;height:auto;position:sticky;top:24px}
@@ -164,7 +164,7 @@ const STOPS = [
   { when: "DEC 05", where: "WASHINGTON, DC", line: "the headwind set",
     links: [["Utility Dive", "https://www.utilitydive.com/news/2026-tests-if-rising-demand-for-power-can-boost-renewables-above-policy-obs/809938/"]],
     en: "To keep their US tax credits, wind and solar projects had to start building by July 4, 2026, or be running by the end of 2027.",
-    es: "Para conservar sus créditos fiscales en Estados Unidos, los proyectos eólicos y solares tenían que empezar la obra antes del 4 de julio de 2026 o estar funcionando a fines de 2027." },
+    es: "Para conservar sus créditos fiscales en Estados Unidos, los proyectos eólicos y solares tenían que empezar la obra a más tardar el 4 de julio de 2026 o estar funcionando a fines de 2027." },
   { when: "ENCORE", where: "STRAIT OF HORMUZ", line: "the date that never sold tickets", encore: true,
     links: [], en: "The one stop that’s pure fiction.", es: "La única parada que es pura ficción." },
 ];
@@ -176,7 +176,7 @@ const T = {
     lead3: "I designed it for Kiosco, my small batch lifestyle brand. It came out on June 1, 2026.",
     store: "See the tee on kiosco.us ↗",
     datesH: "The tour dates",
-    datesP: "Ten stops and an encore, set out like the back of a tour shirt. The tour is made up, and most of the days are too. What each stop points to is real, including the two that aren’t wins, so every one has a source.",
+    datesP: "Ten stops and an encore, set out like the back of a tour shirt. The tour is made up, and most of the days are too. What the ten stops point to is real, even the last two, which aren’t wins, so each one has a source.",
     whyH: "Louder packaging",
     whyP: "Climate optimism often looks like a children’s book. I think the data deserves louder packaging, so this is solarpunk dressed as thrash merch: wind turbines and solar panels under a storm, in cream and acid green.",
     madeH: "It practices what it prints",
@@ -193,7 +193,7 @@ const T = {
     lead3: "La diseñé para Kiosco, mi marca de estilo de vida en tiradas chicas. Salió el 1 de junio de 2026.",
     store: "Ver la remera en kiosco.us ↗",
     datesH: "Las fechas de la gira",
-    datesP: "Diez paradas y un bis, ordenados como en la espalda de una remera de gira. La gira es inventada, y casi todos los días también. Lo que señala cada parada es real, incluso las dos que no son logros, y por eso cada una tiene su fuente.",
+    datesP: "Diez paradas y un bis, ordenados como en la espalda de una remera de gira. La gira es inventada, y casi todos los días también. Lo que señalan las diez paradas es real, incluso las dos últimas, que no son logros, y por eso cada una tiene su fuente.",
     whyH: "Un envase más ruidoso",
     whyP: "El optimismo climático suele parecer un libro infantil. Creo que los datos merecen un envase más ruidoso, así que esto es solarpunk vestido de merch de thrash: turbinas eólicas y paneles solares bajo una tormenta, en crema y verde ácido.",
     madeH: "Hace lo que dice",
