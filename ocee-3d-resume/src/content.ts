@@ -82,7 +82,7 @@ const en: Copy = {
     name: "Octavio Izaurralde",
     heading: "about Octavio",
     // the short bio under the title (Ocee, Dec 21)
-    title: "I'm a sustainability designer and founder. I'm interested in bringing design, science and business together to make sustainable choices easier.",
+    title: "I'm a sustainability designer and founder of Kiosco. I'm interested in bringing design, science and business together to make sustainable choices easier.",
     hint: "Scroll to walk through my story in 3D.",
     location: "Miami, FL",
     resumeHref: "",
@@ -140,6 +140,7 @@ const en: Copy = {
         "Solarpunk futures: cities that run on sun, shade and shared gardens.",
         "Photography: polo and nature.",
         "Sports sustainability initiatives.",
+        "Clean energy for homes and cities.",
         // TO FILL: something people remember you by
       ],
     },
@@ -308,6 +309,7 @@ const es: Copy = {
         "Futuros solarpunk: ciudades que funcionan con sol, sombra y huertas compartidas.",
         "Fotografía: polo y naturaleza.",
         "Iniciativas de sustentabilidad en el deporte.",
+        "Energía limpia para hogares y ciudades.",
       ],
     },
   ],
