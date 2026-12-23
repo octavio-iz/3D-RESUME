@@ -147,6 +147,15 @@ const en: Copy = {
   ],
   works: [
     {
+      // the page is public/3d-resume/index.html: keep its facts in step
+      title: "3D résumé",
+      description: "The house you just walked around, and how it was made.",
+      detail: "Built with React, Three.js and TypeScript. The house, garden, trees and passing 2CV are modeled in code; the two people are model files.",
+      thumb: "./thumbs/resume.webp",
+      tags: ["React", "Three.js", "TypeScript"],
+      href: "./3d-resume/?lang=en",
+    },
+    {
       // the page is public/el-nino-americas/index.html: keep its facts in step
       title: "El Niño Américas",
       description: "Where the 2026–27 El Niño is hitting, and who is most at risk, in 20 regions of the Americas. Updated every week.",
@@ -215,15 +224,6 @@ const en: Copy = {
       thumb: "./thumbs/polo.webp",
       tags: ["Photography", "Sports photography"],
       href: "./polo/?lang=en",
-    },
-    {
-      // the page is public/3d-resume/index.html: keep its facts in step
-      title: "3D résumé",
-      description: "The house you just walked around, and how it was made.",
-      detail: "Built with React, Three.js and TypeScript. The house, garden, trees and passing 2CV are modeled in code; the two people are model files.",
-      thumb: "./thumbs/resume.webp",
-      tags: ["React", "Three.js", "TypeScript"],
-      href: "./3d-resume/?lang=en",
     },
   ],
   ui: {
@@ -324,6 +324,14 @@ const es: Copy = {
   ],
   works: [
     {
+      title: "Currículum 3D",
+      description: "La casa que acabás de recorrer, y cómo se hizo.",
+      detail: "Hecha con React, Three.js y TypeScript. La casa, la huerta, los árboles y el 2CV que pasa están modelados en código; las dos personas son archivos de modelo.",
+      thumb: "./thumbs/resume.webp",
+      tags: ["React", "Three.js", "TypeScript"],
+      href: "./3d-resume/?lang=es",
+    },
+    {
       title: "El Niño Américas",
       description: "Dónde está pegando El Niño 2026–27 y quiénes corren más riesgo, en 20 regiones de América. Se actualiza cada semana.",
       detail: "Mirá el mapa por amenaza o por riesgo para la gente, y seguí el evento frente al pronóstico de NOAA. Datos de NOAA, la ONU y agencias nacionales.",
@@ -386,14 +394,6 @@ const es: Copy = {
       thumb: "./thumbs/polo.webp",
       tags: ["Fotografía", "Fotografía deportiva"],
       href: "./polo/?lang=es",
-    },
-    {
-      title: "Currículum 3D",
-      description: "La casa que acabás de recorrer, y cómo se hizo.",
-      detail: "Hecha con React, Three.js y TypeScript. La casa, la huerta, los árboles y el 2CV que pasa están modelados en código; las dos personas son archivos de modelo.",
-      thumb: "./thumbs/resume.webp",
-      tags: ["React", "Three.js", "TypeScript"],
-      href: "./3d-resume/?lang=es",
     },
   ],
   ui: {
