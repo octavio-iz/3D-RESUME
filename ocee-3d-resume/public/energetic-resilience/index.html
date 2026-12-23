@@ -46,6 +46,8 @@ p{margin:0 0 14px;max-width:58ch}
 .body p{color:var(--dim)}
 .body a{text-underline-offset:4px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,64px)}
+figure{margin:0}
+figcaption{margin-top:12px;font-size:15px;line-height:1.45;color:var(--dim)}
 .hood{padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--line)}
 
 /* the tour panel: the print on one side, its dates on the other */
@@ -112,6 +114,17 @@ p{margin:0 0 14px;max-width:58ch}
         <ol class="stops" id="stops"></ol>
       </div>
     </div>
+  </section>
+
+  <section class="sec two">
+    <figure>
+      <div class="frame"><img src="./back-1080.webp" srcset="./back-540.webp 540w, ./back-1080.webp 1080w" sizes="(max-width: 840px) 92vw, 520px" width="1080" height="1350" loading="lazy" decoding="async" data-alt="backAlt" alt=""></div>
+      <figcaption data-t="backC"></figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><img src="./worn-1080.webp" srcset="./worn-540.webp 540w, ./worn-1080.webp 1080w" sizes="(max-width: 840px) 92vw, 520px" width="1080" height="1350" loading="lazy" decoding="async" data-alt="wornAlt" alt=""></div>
+      <figcaption data-t="wornC"></figcaption>
+    </figure>
   </section>
 
   <section class="sec two hood body">
@@ -185,6 +198,10 @@ const T = {
     tags: ["T-shirt design", "Climate storytelling", "Renewable energy"],
     teeAlt: "Black tee lying on solar panels next to a wrench and a coil of cable. The print shows a giant wind turbine under storm clouds, with Energetic Resilience in spiked metal band lettering",
     artAlt: "The print up close: Energetic Resilience in spiked lettering with green lightning, five wind turbines in a storm, rows of solar panels, and the line Farewell to Fossils World Tour ’26",
+    backC: "The back graphic, with every date on the tour.",
+    backAlt: "The back graphic: a list of ten tour dates and a cancelled encore, the same ones as above, under the title Farewell to Fossils World Tour ’26",
+    wornC: "The tee, as shown on kiosco.us.",
+    wornAlt: "A woman with tattoos and her hair in a bun wears the black tee in front of a wooden tiny house with solar panels on the roof",
   },
   es: {
     back: "Proyectos", group: "Idioma", newTab: "(se abre en una pestaña nueva)", source: "Fuente",
@@ -202,6 +219,10 @@ const T = {
     tags: ["Diseño de remeras", "Narrativa climática", "Energía renovable"],
     teeAlt: "Remera negra sobre paneles solares, junto a una llave y un rollo de cable. La estampa muestra una turbina eólica gigante bajo nubes de tormenta, con Energetic Resilience en letras puntiagudas de banda de metal",
     artAlt: "La estampa de cerca: Energetic Resilience en letras puntiagudas con rayos verdes, cinco turbinas eólicas en una tormenta, filas de paneles solares y la frase Farewell to Fossils World Tour ’26",
+    backC: "La gráfica de la espalda, con todas las fechas de la gira.",
+    backAlt: "La gráfica de la espalda: una lista de diez fechas de gira y un bis cancelado, las mismas de arriba, bajo el título Farewell to Fossils World Tour ’26",
+    wornC: "La remera, como se ve en kiosco.us.",
+    wornAlt: "Una mujer con tatuajes y rodete lleva la remera negra frente a una casa pequeña de madera con paneles solares en el techo",
   },
 };
 
