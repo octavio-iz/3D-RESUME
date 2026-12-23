@@ -191,6 +191,15 @@ const en: Copy = {
       href: "./sustainability-stack/?lang=en",
     },
     {
+      // the page is public/energetic-resilience/index.html: keep its words in step
+      title: "Energetic Resilience",
+      description: "Merch for a band that doesn’t exist: climate wins, posed as tour dates.",
+      detail: "A Kiosco tee from June 2026 for the Farewell to Fossils World Tour ’26. The tour is made up; its ten dates point to real events, each with a source.",
+      thumb: "./thumbs/energetic-resilience.webp",
+      tags: ["T-shirt design", "Climate storytelling", "Renewable energy"],
+      href: "./energetic-resilience/?lang=en",
+    },
+    {
       title: "La Tetería brand guidelines",
       description: "The look of a new tea house in Río Ceballos, Argentina.",
       detail: "It began as a logo hand-drawn in Procreate for Instagram and grew into a vector kit: five logo versions, five colors and usage rules.",
@@ -353,6 +362,14 @@ const es: Copy = {
       thumb: "./thumbs/sustainability-stack.webp",
       tags: ["Sustentabilidad", "Transparencia de producto", "Diseño de información"],
       href: "./sustainability-stack/?lang=es",
+    },
+    {
+      title: "Energetic Resilience",
+      description: "Merch de una banda que no existe: logros climáticos como fechas de gira.",
+      detail: "Una remera de Kiosco de junio de 2026 para la gira Farewell to Fossils World Tour ’26. La gira es inventada; sus diez fechas señalan hechos reales, cada uno con su fuente.",
+      thumb: "./thumbs/energetic-resilience.webp",
+      tags: ["Diseño de remeras", "Narrativa climática", "Energía renovable"],
+      href: "./energetic-resilience/?lang=es",
     },
     {
       title: "Guía de marca de La Tetería",
