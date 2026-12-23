@@ -156,15 +156,6 @@ const en: Copy = {
       href: "./3d-resume/?lang=en",
     },
     {
-      // the page is public/el-nino-americas/index.html: keep its facts in step
-      title: "El Niño Américas",
-      description: "Where the 2026–27 El Niño is hitting, and who is most at risk, in 20 regions of the Americas. Updated every week.",
-      detail: "Color the map by hazard or by risk to people, and follow the event against NOAA’s forecast. Data from NOAA, the UN and national agencies.",
-      thumb: "./thumbs/el-nino.webp",
-      tags: ["Climate", "Data viz", "Bilingual"],
-      href: "./el-nino-americas/?lang=en",
-    },
-    {
       // the page is public/kiosco/index.html: keep its words in step
       title: "Kiosco",
       description: "Small batch lifestyle brand: tees, caps, totes, prints and art.",
@@ -172,23 +163,6 @@ const en: Copy = {
       thumb: "./thumbs/kiosco.webp",
       tags: ["Brand", "Creative direction", "Small batch"],
       href: "./kiosco/?lang=en",
-    },
-    {
-      // the page is public/interstellar/index.html: keep its facts in step
-      title: "Interstellar Object Tracker",
-      description: "Three known objects have come from other stars. See where each one is today.",
-      detail: "A 3D map built on NASA JPL orbit data, with each object’s speed and distance from the Sun, two candidate meteors and the outlook for the Rubin Observatory.",
-      thumb: "./thumbs/interstellar.webp",
-      tags: ["Astronomy", "3D map", "Three.js"],
-      href: "./interstellar/?lang=en",
-    },
-    {
-      title: "La Copa Caliente",
-      description: "How hot was each match of the 2026 World Cup? All 104, scored against each host city’s own normal.",
-      detail: "Each score is how far the gameday high ran above the city’s 1961–1990 normal (ERA5). 16 host cities, a trend chart and a newsfeed, in English and Spanish.",
-      thumb: "./thumbs/copa-caliente.webp",
-      tags: ["Climate data", "Sports & climate", "D3.js", "Data visualization"],
-      href: "https://octavio-iz.github.io/Copa-Caliente/",
     },
     {
       // the page is public/sustainability-stack/index.html: keep its words in step
@@ -207,6 +181,32 @@ const en: Copy = {
       thumb: "./thumbs/energetic-resilience.webp",
       tags: ["T-shirt design", "Climate storytelling", "Renewable energy"],
       href: "./energetic-resilience/?lang=en",
+    },
+    {
+      // the page is public/el-nino-americas/index.html: keep its facts in step
+      title: "El Niño Américas",
+      description: "Where the 2026–27 El Niño is hitting, and who is most at risk, in 20 regions of the Americas. Updated every week.",
+      detail: "Color the map by hazard or by risk to people, and follow the event against NOAA’s forecast. Data from NOAA, the UN and national agencies.",
+      thumb: "./thumbs/el-nino.webp",
+      tags: ["Climate", "Data viz", "Bilingual"],
+      href: "./el-nino-americas/?lang=en",
+    },
+    {
+      // the page is public/interstellar/index.html: keep its facts in step
+      title: "Interstellar Object Tracker",
+      description: "Three known objects have come from other stars. See where each one is today.",
+      detail: "A 3D map built on NASA JPL orbit data, with each object’s speed and distance from the Sun, two candidate meteors and the outlook for the Rubin Observatory.",
+      thumb: "./thumbs/interstellar.webp",
+      tags: ["Astronomy", "3D map", "Three.js"],
+      href: "./interstellar/?lang=en",
+    },
+    {
+      title: "La Copa Caliente",
+      description: "How hot was each match of the 2026 World Cup? All 104, scored against each host city’s own normal.",
+      detail: "Each score is how far the gameday high ran above the city’s 1961–1990 normal (ERA5). 16 host cities, a trend chart and a newsfeed, in English and Spanish.",
+      thumb: "./thumbs/copa-caliente.webp",
+      tags: ["Climate data", "Sports & climate", "D3.js", "Data visualization"],
+      href: "https://octavio-iz.github.io/Copa-Caliente/",
     },
     {
       title: "La Tetería brand guidelines",
@@ -332,36 +332,12 @@ const es: Copy = {
       href: "./3d-resume/?lang=es",
     },
     {
-      title: "El Niño Américas",
-      description: "Dónde está pegando El Niño 2026–27 y quiénes corren más riesgo, en 20 regiones de América. Se actualiza cada semana.",
-      detail: "Mirá el mapa por amenaza o por riesgo para la gente, y seguí el evento frente al pronóstico de NOAA. Datos de NOAA, la ONU y agencias nacionales.",
-      thumb: "./thumbs/el-nino.webp",
-      tags: ["Clima", "Visualización de datos", "Bilingüe"],
-      href: "./el-nino-americas/?lang=es",
-    },
-    {
       title: "Kiosco",
       description: "Marca de estilo de vida en tiradas chicas: remeras, gorras, totes, láminas y arte.",
       detail: "La fundé en 2025 y dirijo la marca y lo creativo. Cada colección tiene su stack de sustentabilidad: material, estampado y empaque.",
       thumb: "./thumbs/kiosco.webp",
       tags: ["Marca", "Dirección creativa", "Tiradas chicas"],
       href: "./kiosco/?lang=es",
-    },
-    {
-      title: "Rastreador de objetos interestelares",
-      description: "Se conocen tres objetos que llegaron de otras estrellas. Mirá dónde está hoy cada uno.",
-      detail: "Un mapa 3D con datos de órbita de NASA JPL: la velocidad y la distancia al Sol de cada objeto, dos meteoros candidatos y lo que podría encontrar el Observatorio Rubin.",
-      thumb: "./thumbs/interstellar.webp",
-      tags: ["Astronomía", "Mapa 3D", "Three.js"],
-      href: "./interstellar/?lang=es",
-    },
-    {
-      title: "La Copa Caliente",
-      description: "¿Cuánto calor hizo en cada partido del Mundial 2026? Los 104, comparados con lo normal en cada ciudad sede.",
-      detail: "El puntaje es cuánto superó la máxima del día a la normal de 1961–1990 de la ciudad (ERA5). 16 sedes, un gráfico de tendencia y noticias, en inglés y español.",
-      thumb: "./thumbs/copa-caliente.webp",
-      tags: ["Datos climáticos", "Deporte y clima", "D3.js", "Visualización de datos"],
-      href: "https://octavio-iz.github.io/Copa-Caliente/",
     },
     {
       title: "El stack de sustentabilidad",
@@ -378,6 +354,30 @@ const es: Copy = {
       thumb: "./thumbs/energetic-resilience.webp",
       tags: ["Diseño de remeras", "Narrativa climática", "Energía renovable"],
       href: "./energetic-resilience/?lang=es",
+    },
+    {
+      title: "El Niño Américas",
+      description: "Dónde está pegando El Niño 2026–27 y quiénes corren más riesgo, en 20 regiones de América. Se actualiza cada semana.",
+      detail: "Mirá el mapa por amenaza o por riesgo para la gente, y seguí el evento frente al pronóstico de NOAA. Datos de NOAA, la ONU y agencias nacionales.",
+      thumb: "./thumbs/el-nino.webp",
+      tags: ["Clima", "Visualización de datos", "Bilingüe"],
+      href: "./el-nino-americas/?lang=es",
+    },
+    {
+      title: "Rastreador de objetos interestelares",
+      description: "Se conocen tres objetos que llegaron de otras estrellas. Mirá dónde está hoy cada uno.",
+      detail: "Un mapa 3D con datos de órbita de NASA JPL: la velocidad y la distancia al Sol de cada objeto, dos meteoros candidatos y lo que podría encontrar el Observatorio Rubin.",
+      thumb: "./thumbs/interstellar.webp",
+      tags: ["Astronomía", "Mapa 3D", "Three.js"],
+      href: "./interstellar/?lang=es",
+    },
+    {
+      title: "La Copa Caliente",
+      description: "¿Cuánto calor hizo en cada partido del Mundial 2026? Los 104, comparados con lo normal en cada ciudad sede.",
+      detail: "El puntaje es cuánto superó la máxima del día a la normal de 1961–1990 de la ciudad (ERA5). 16 sedes, un gráfico de tendencia y noticias, en inglés y español.",
+      thumb: "./thumbs/copa-caliente.webp",
+      tags: ["Datos climáticos", "Deporte y clima", "D3.js", "Visualización de datos"],
+      href: "https://octavio-iz.github.io/Copa-Caliente/",
     },
     {
       title: "Guía de marca de La Tetería",
