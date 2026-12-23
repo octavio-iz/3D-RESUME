@@ -4,7 +4,7 @@ A scroll-driven 3D résumé: a solarpunk kiosco house on a Miami street. Each sc
 
 **Live site:** https://octavio-iz.github.io/3D-RESUME/
 
-![The opening view: the kiosco house, garden and palms](ocee-3d-resume/preview-hero.jpg)
+[![The live site's opening view: the kiosco house, garden and palms on a Miami street, with the title about Octavio](docs/screenshot.jpg)](https://octavio-iz.github.io/3D-RESUME/)
 
 ## How it's built
 
