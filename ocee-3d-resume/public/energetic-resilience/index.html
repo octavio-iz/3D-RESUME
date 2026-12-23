@@ -44,7 +44,6 @@ p{margin:0 0 14px;max-width:58ch}
 .frame img{display:block;width:100%;height:auto}
 .sec{margin-top:clamp(44px,6vw,72px)}
 .body p{color:var(--dim)}
-.body a{text-underline-offset:4px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,64px)}
 .pics{margin-top:24px}
 figure{margin:0}
@@ -82,7 +81,7 @@ figcaption{margin-top:12px;font-size:15px;line-height:1.45;color:var(--dim)}
 
   <section class="sec">
     <h2 data-t="datesH"></h2>
-    <div class="body"><p data-t="datesP"></p></div>
+    <div class="body"><p data-t="datesP"></p><p data-t="datesP2"></p></div>
     <div class="two pics">
       <figure>
         <div class="frame"><img src="./back-1080.webp" srcset="./back-540.webp 540w, ./back-1080.webp 1080w" sizes="(max-width: 840px) 92vw, 520px" width="1080" height="1350" loading="lazy" decoding="async" data-alt="backAlt" alt=""></div>
@@ -97,7 +96,7 @@ figcaption{margin-top:12px;font-size:15px;line-height:1.45;color:var(--dim)}
 
   <section class="sec two hood body">
     <div><h2 data-t="whyH"></h2><p data-t="whyP"></p></div>
-    <div><h2 data-t="madeH"></h2><p><span data-t="madeP"></span> <a href="https://www.blankstyle.com/econscious-ec1070-unisex-reclaimist-vibes-t-shirt" target="_blank" rel="noopener noreferrer" id="madeA" data-t="madeA"></a></p></div>
+    <div><h2 data-t="madeH"></h2><p data-t="madeP"></p></div>
   </section>
 </main>
 
@@ -110,12 +109,12 @@ const T = {
     lead3: "I designed it for Kiosco, my small batch lifestyle brand. It came out on June 1, 2026.",
     store: "See the tee on kiosco.us ↗",
     datesH: "The tour dates",
-    datesP: "Ten stops and an encore, set out like the back of a tour shirt. The tour is made up, and most of the days are too. What the ten stops point to is real, even the last two, which aren’t wins.",
+    datesP: "The world is quietly winning a fight most people think it’s still losing. In 2025, renewables passed coal in global electricity for the first time in 100 years. India out-built the United States on new solar. Greece’s power company moved its coal exit up by two years. Even Abu Dhabi, an oil state, is building solar to run day and night. None of this was inevitable.",
+    datesP2: "The Farewell to Fossils tour never happened, and most of the days are made up. What its ten stops point to is real, though the last two aren’t wins. The encore is pure fiction, stamped CANCELLED.",
     whyH: "Louder packaging",
     whyP: "Climate optimism often looks like a children’s book. I think the data deserves louder packaging, so this is solarpunk dressed as thrash merch: wind turbines and solar panels under a storm, in cream and acid green.",
     madeH: "It practices what it prints",
     madeP: "The shirt under the print is 100% recycled cotton. According to the listing for the blank, solar panels provide 85% of the energy its factory uses in a year.",
-    madeA: "Source: Blankstyle",
     tags: ["T-shirt design", "Climate storytelling", "Renewable energy"],
     teeAlt: "Black tee lying on solar panels next to a wrench and a coil of cable. The print shows a giant wind turbine under storm clouds, with Energetic Resilience in spiked metal band lettering",
     backC: "The back graphic, with every date on the tour.",
@@ -130,12 +129,12 @@ const T = {
     lead3: "La diseñé para Kiosco, mi marca de estilo de vida en tiradas chicas. Salió el 1 de junio de 2026.",
     store: "Ver la remera en kiosco.us ↗",
     datesH: "Las fechas de la gira",
-    datesP: "Diez paradas y un bis, ordenados como en la espalda de una remera de gira. La gira es inventada, y casi todos los días también. Lo que señalan las diez paradas es real, incluso las dos últimas, que no son logros.",
+    datesP: "El mundo está ganando, sin hacer ruido, una pelea que casi todos creen que sigue perdiendo. En 2025, las renovables superaron al carbón en la electricidad mundial por primera vez en 100 años. India instaló más energía solar nueva que Estados Unidos. La eléctrica griega adelantó dos años su salida del carbón. Hasta Abu Dabi, un estado petrolero, está construyendo una planta solar para dar energía de día y de noche. Nada de esto era inevitable.",
+    datesP2: "La gira Farewell to Fossils nunca pasó, y casi todos los días son inventados. Lo que señalan sus diez paradas es real, aunque las dos últimas no son logros. El bis es pura ficción y lleva el sello CANCELLED.",
     whyH: "Un envase más ruidoso",
     whyP: "El optimismo climático suele parecer un libro infantil. Creo que los datos merecen un envase más ruidoso, así que esto es solarpunk vestido de merch de thrash: turbinas eólicas y paneles solares bajo una tormenta, en crema y verde ácido.",
     madeH: "Hace lo que dice",
     madeP: "La remera que lleva la estampa es de algodón 100% reciclado. Según la ficha de la remera lisa, los paneles solares cubren el 85% de la energía que usa su fábrica en un año.",
-    madeA: "Fuente: Blankstyle",
     tags: ["Diseño de remeras", "Narrativa climática", "Energía renovable"],
     teeAlt: "Remera negra sobre paneles solares, junto a una llave y un rollo de cable. La estampa muestra una turbina eólica gigante bajo nubes de tormenta, con Energetic Resilience en letras puntiagudas de banda de metal",
     backC: "La gráfica de la espalda, con todas las fechas de la gira.",
@@ -159,7 +158,7 @@ function show(l) {
   document.documentElement.lang = l;
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t[e.dataset.t]; });
   document.querySelectorAll("[data-alt]").forEach((e) => { e.alt = t[e.dataset.alt]; });
-  for (const [id, k] of [["store", "store"], ["madeA", "madeA"]]) $(id).setAttribute("aria-label", t[k].replace(" ↗", "") + " " + t.newTab);
+  $("store").setAttribute("aria-label", t.store.replace(" ↗", "") + " " + t.newTab);
   $("tags").innerHTML = t.tags.map((x) => `<span>${x}</span>`).join("");
   $("lang").setAttribute("aria-label", t.group);
   $("back").href = "../?lang=" + l + "#works";
