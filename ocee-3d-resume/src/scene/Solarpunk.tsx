@@ -2,6 +2,7 @@
 // trailing vines, hanging macramé planters, a PV-glass pergola over the door,
 // warm solar string lights and copper gutters. World coordinates.
 import { Box, Leaves, Tube, Instanced, cached, type Inst } from "./Primitives";
+import { Coontie, MuhlyGrass } from "./NativePlants";
 import { useMemo } from "react";
 import * as THREE from "three";
 import { DOOR_X, FRONT, H, W, type V3 } from "./palette";
@@ -23,8 +24,8 @@ function ParapetPlanter({ x, w = 0.6 }: { x: number; w?: number }) {
           it, or off to one side, so the box read as empty) */}
       {[-w / 3, 0, w / 3].map((dx, i) => (
         <group key={`p${i}`}>
-          <Tube a={[x + dx, top + 0.19, z]} b={[x + dx * 1.1, top + 0.3, z + 0.01]} r={0.008} c="#3f6b3a" metal={0} />
-          <Leaves at={[x + dx * 1.1, top + 0.3, z]} n={4} spread={w * 0.12} size={0.09} color="#3ddc97" smooth tight />
+          {/* muhly grass, a native Florida grass with pink plumes (Ocee, Dec 23) */}
+          <MuhlyGrass p={[x + dx, top + 0.19, z]} h={0.26} seed={i + x} />
         </group>
       ))}
       {/* trailing vines down the parapet, each on its own stem */}
@@ -60,7 +61,8 @@ function HangingPlanter({ p }: { p: V3 }) {
         <circleGeometry args={[0.1, 24]} />
         <meshStandardMaterial color="#5a3b2a" roughness={1} />
       </mesh>
-      <Leaves at={[x, y - 0.36, z]} n={7} spread={0.09} size={0.065} color="#3ddc97" smooth tight />
+      {/* a coontie (native Florida cycad, Ocee, Dec 23) spilling over the rim */}
+      <Coontie p={[x, y - 0.42, z]} size={0.2} seed={x + y} cone={false} />
     </group>
   );
 }

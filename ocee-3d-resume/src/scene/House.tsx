@@ -1,4 +1,5 @@
 import { reducedMotion } from "../scroll";
+import { Coontie, Firebush } from "./NativePlants";
 import { langState, useLangMap } from "../lang";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
@@ -518,13 +519,8 @@ export function Facade({ lite = false }: { lite?: boolean }) {
         {[-0.3, 0, 0.3].map((x) => (
           <group key={x}>
             <Box p={[x, 1.1, 0.18]} s={[0.18, 0.16, 0.18]} c="#ff9f68" />
-            <Leaves
-              at={[x, 1.28, 0.2]}
-              n={4}
-              spread={0.1}
-              size={0.08}
-              color="#ff4f8b"
-             smooth />
+            {/* firebush, a native Florida shrub (Ocee, Dec 23) */}
+            <Firebush p={[x, 1.27, 0.2]} r={0.095} seed={x + 2} />
           </group>
         ))}
       </group>
@@ -1348,8 +1344,8 @@ function Bookshelf({ p }: { p: V3 }) {
       {/* potted plant: a stem out of the middle of the soil, leaves round it */}
       <Box p={[0.3, 2.065, 0]} s={[0.13, 0.12, 0.13]} c="#ff8a5c" />
       <Box p={[0.3, 2.122, 0]} s={[0.1, 0.012, 0.1]} c="#5a3b2a" sharp />
-      <Tube a={[0.3, 2.12, 0]} b={[0.3, 2.23, 0]} r={0.008} c="#3f6b3a" metal={0} />
-      <Leaves at={[0.3, 2.24, 0]} n={5} spread={0.05} size={0.055} color="#3ddc97" smooth centred />
+      {/* a small coontie (native Florida cycad, Ocee, Dec 23) */}
+      <Coontie p={[0.3, 2.128, 0]} size={0.13} seed={3} cone={false} />
     </group>
   );
 }
