@@ -373,8 +373,10 @@ export function Facade({ lite = false }: { lite?: boolean }) {
         {/* counter */}
         <Box p={[0, 0.85, 0.2]} s={[2.5, 0.12, 0.5]} c={C.wood} />
         <Box p={[0, 0.42, 0.1]} s={[2.4, 0.78, 0.2]} c="#2ec4b6" />
-        {/* mate and termo, just in front of the shopkeeper */}
-        <group position={[-0.1, 0.91, 0.28]} scale={1.45}>
+        {/* mate and termo on the inside ledge where his hands rest, in the gap
+            between his hand on the street-view right and the record player
+            (Ocee, Dec 23). Same size and turn as before. */}
+        <group position={[0.32, 0.91, -0.3]} scale={1.45}>
           <MateSet position={[0, 0, 0]} ry={-0.25} />
         </group>
         {/* record player spinning an LP at the right end of the counter */}
