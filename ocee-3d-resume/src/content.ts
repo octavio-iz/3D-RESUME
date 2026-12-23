@@ -242,7 +242,7 @@ const en: Copy = {
     scroll: "Scroll",
   },
   meta: {
-    title: "Octavio Izaurralde · Sustainability designer",
+    title: "about Octavio",
     description:
       "Design and sustainability projects, a small batch brand and photography by Octavio Izaurralde. Take a walk around the 3D kiosco house.",
   },
@@ -402,7 +402,7 @@ const es: Copy = {
     scroll: "Deslizá",
   },
   meta: {
-    title: "Octavio Izaurralde · Diseñador en sustentabilidad",
+    title: "sobre Octavio",
     description:
       "Proyectos de diseño y sustentabilidad, una marca en tiradas chicas y fotografía, por Octavio Izaurralde. Date una vuelta por la casa-kiosco en 3D.",
   },
