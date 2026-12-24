@@ -6,6 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { StaticBatch } from "./StaticBatch";
 import diplomaUrl from "../assets/diploma-frame.webp";
 import poloUrl from "../assets/polo-frame.webp";
+import { LITE } from "../lite";
 import elNinoUrl from "../assets/el-nino-screen.webp";
 import { Ocee } from "./Ocee";
 import { OceeAvatar } from "./OceeAvatar";
@@ -1402,9 +1403,7 @@ export function Studio() {
       <Box p={[x0, 1.17, zb + 0.18]} s={[0.78, 0.5, 0.04]} c="#2a1b3d" />
       <mesh position={[x0, 1.17, zb + 0.205]}>
         <planeGeometry args={[0.72, 0.45]} />
-        {/* half as bright as the picture itself, so it sits in the dim room
-            instead of glaring (Ocee, Dec 24) */}
-        <meshBasicMaterial map={screen} color="#808080" toneMapped={false} />
+        <meshBasicMaterial map={screen} toneMapped={false} />
       </mesh>
       <Box
         p={[x0, 0.86, zb + 0.18]}
@@ -1473,9 +1472,12 @@ export function Studio() {
         <planeGeometry args={[0.84, 0.5]} />
         <meshBasicMaterial map={glow} color="#ffb050" opacity={0.42} {...WASH} />
       </mesh>
+      {/* the halo looks half as bright as it did (Ocee, Dec 24; it was 0.09).
+          Desktop adds light before the screen curve and phones after it, so
+          the same look needs a smaller number on desktop */}
       <mesh userData={{ dynamic: true }} position={[x0 - 0.3, 1.1, zb + 0.212]}>
         <planeGeometry args={[0.6, 0.6]} />
-        <meshBasicMaterial map={glow} color="#ffc070" opacity={0.09} {...WASH} />
+        <meshBasicMaterial map={glow} color="#ffc070" opacity={LITE ? 0.045 : 0.022} {...WASH} />
       </mesh>
       {/* desk lamp glow: held a metre off the back wall, softer and with a
           long reach, so it washes the wall instead of painting a hard disc */}
