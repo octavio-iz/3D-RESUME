@@ -20,6 +20,8 @@ export function CameraRig() {
   const framed = useRef("");
   const placed = useRef(false);
   const still = useMemo(reducedMotion, []);
+  const rest = useRef(0); // 0 on the move, 1 once settled at a stop
+  const lastP = useRef(0);
 
   useFrame((st, dt) => {
     const p =
@@ -54,11 +56,17 @@ export function CameraRig() {
     if (f > 0) target.sub(targetLook).multiplyScalar(1 + 0.4 * f).add(targetLook);
     // A little parallax from the mouse.
     // (none when the visitor asked for reduced motion: the camera just cuts)
-    // Plus a slow, barely-there handheld breathing.
+    // Plus a slow drift once the camera has settled at a stop (Ocee, Dec 24):
+    // under a degree round what it looks at, near or far. It eases in, and
+    // goes as soon as the page scrolls.
     if (!still) {
+      const settled = p === lastP.current && Math.abs(p - Math.round(p)) < 0.01;
+      lastP.current = p;
+      rest.current += ((settled ? 1 : 0) - rest.current) * (1 - Math.exp((settled ? -0.7 : -5) * Math.min(dt, 0.1)));
       const time = st.clock.elapsedTime;
-      target.x += pointer.x * 0.35 + Math.sin(time * 0.6) * 0.04;
-      target.y += pointer.y * 0.2 + Math.cos(time * 0.45) * 0.03;
+      const sway = target.distanceTo(targetLook) * rest.current;
+      target.x += pointer.x * 0.35 + Math.sin(time * 0.4) * 0.012 * sway;
+      target.y += pointer.y * 0.2 + Math.sin(time * 0.31) * 0.006 * sway;
     }
     // clamp the frame time so a slow first frame can't make the camera jump
     // the very first frame starts in place, wherever the link points
