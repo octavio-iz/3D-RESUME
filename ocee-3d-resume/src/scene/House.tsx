@@ -1402,7 +1402,9 @@ export function Studio() {
       <Box p={[x0, 1.17, zb + 0.18]} s={[0.78, 0.5, 0.04]} c="#2a1b3d" />
       <mesh position={[x0, 1.17, zb + 0.205]}>
         <planeGeometry args={[0.72, 0.45]} />
-        <meshBasicMaterial map={screen} toneMapped={false} />
+        {/* half as bright as the picture itself, so it sits in the dim room
+            instead of glaring (Ocee, Dec 24) */}
+        <meshBasicMaterial map={screen} color="#808080" toneMapped={false} />
       </mesh>
       <Box
         p={[x0, 0.86, zb + 0.18]}
