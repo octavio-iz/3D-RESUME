@@ -57,6 +57,9 @@ export type Copy = {
     motionOff: string;
     newTab: string;
     langLabel: string;
+    // the last line, above the credit: asks for the résumé by email
+    resumeAsk: string;
+    resumeMail: string;
     credit: string;
     // the prompt under the projects block on the last stop
     keepScrolling: string;
@@ -253,6 +256,8 @@ const en: Copy = {
     motionOff: "Motion paused",
     newTab: "(opens in a new tab)",
     langLabel: "Language",
+    resumeAsk: "Want my résumé?",
+    resumeMail: "Email me",
     credit: "© 2026 Kiosco Studios",
     keepScrolling: "Keep scrolling",
     close: "Close",
@@ -425,6 +430,8 @@ const es: Copy = {
     motionOff: "Movimiento en pausa",
     newTab: "(se abre en una pestaña nueva)",
     langLabel: "Idioma",
+    resumeAsk: "¿Querés mi CV?",
+    resumeMail: "Escribime",
     credit: "© 2026 Kiosco Studios",
     keepScrolling: "Seguí deslizando",
     close: "Cerrar",

@@ -337,6 +337,12 @@ export default function App() {
                   </li>
                 ))}
               </ul>
+              {/* the way to the résumé, right before the credit (Ocee, Dec 24) */}
+              {email && (
+                <p className="sheet-ask">
+                  {ui.resumeAsk} <a href={email.href}>{ui.resumeMail}</a>.
+                </p>
+              )}
               <p className="sheet-credit">{ui.credit}</p>
             </div>
           </section>

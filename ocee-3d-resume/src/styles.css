@@ -416,6 +416,11 @@ a.row { scroll-margin: calc(5.6rem + var(--safe-t)) 0 1.5rem; }
 a.row:hover .row-link { background: var(--mint); border-color: var(--mint); color: var(--sheet); }
 a.row:hover h3 { color: var(--mint); }
 a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; border-radius: 6px; }
+/* the last line: ask for the résumé by email, then the credit */
+.sheet-ask { margin: 0; padding-top: 1.5rem; text-align: center; font-size: 1.0625rem; font-weight: 500; color: rgba(255, 255, 255, 0.86); }
+.sheet-ask a { display: inline-block; padding: 0.65rem 0; color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: var(--mint); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.sheet-ask a:hover { color: var(--mint); }
+.sheet-ask a:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; border-radius: 6px; }
 .sheet-credit { margin: 0; padding-top: 1rem; text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.6); }
 @media (max-width: 640px) {
   .works .sheet { border-radius: 22px 22px 0 0; padding: 1.4rem calc(1.25rem + var(--safe-r)) calc(1.2rem + var(--safe-b)) calc(1.25rem + var(--safe-l)); }
@@ -549,7 +554,7 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
   @page { margin: 12mm 14mm; }
   html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
   .poster, .canvas-wrap, .veil, .loader, .sunrays, .grain, .actions, .topbar, .top-shade, .stop-nav, .scroll-cue, .keep-scroll,
-  .skip, .sr-only, .row-link, .hero-wash { display: none !important; }
+  .skip, .sr-only, .row-link, .open-arrow, .sheet-ask, .hero-wash { display: none !important; }
   .scroller { position: static !important; height: auto !important; overflow: visible !important; }
   .panel { min-height: 0 !important; height: auto !important; display: block !important; padding: 0.6rem 0 !important; background: none !important; }
   a, .hero h1, .hero .lead, .hero .eyebrow, .card h2, .card ul, .card ul li::marker, .card .org, .card .org a,
