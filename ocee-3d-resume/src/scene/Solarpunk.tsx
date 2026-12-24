@@ -28,18 +28,15 @@ function ParapetPlanter({ x, w = 0.6 }: { x: number; w?: number }) {
           <MuhlyGrass p={[x + dx, top + 0.19, z]} h={0.26} seed={i + x} />
         </group>
       ))}
-      {/* trailing vines down the parapet, each on its own stem */}
-      {[-w / 3, 0, w / 3].map((dx, i) => {
-        const n = 2 + (i % 2) * 2;
-        return (
-          <group key={i}>
-            <Tube a={[x + dx, top + 0.19, z + 0.1]} b={[x + dx, top - 0.05 - (n - 1) * 0.16, z + 0.12]} r={0.005} c="#2f7a4f" metal={0} />
-            {[0, 1, 2, 3].slice(0, n).map((k) => (
-              <Leaves key={k} at={[x + dx + (k % 2 ? 0.03 : -0.03), top - 0.05 - k * 0.16, z + 0.12]} n={2} spread={0.05} size={0.055} color="#2fb37e" smooth tight />
-            ))}
-          </group>
-        );
-      })}
+      {/* leafy vines from under the box, over the ledge and down the wall. The
+          clumps overlap, so they need no bare stem, and the front of the box
+          stays clean (Ocee, Dec 24: the old stems ran down through it, so
+          they showed below the soil) */}
+      {[-w / 3, 0, w / 3].map((dx, i) =>
+        Array.from({ length: 3 + (i % 2) * 3 }, (_, k) => (
+          <Leaves key={`${i}-${k}`} at={[x + dx + (k % 2 ? 0.03 : -0.03), top - 0.05 - k * 0.1, z + 0.12]} n={2} spread={0.05} size={0.052} color="#2fb37e" smooth tight centred />
+        )),
+      )}
     </group>
   );
 }
