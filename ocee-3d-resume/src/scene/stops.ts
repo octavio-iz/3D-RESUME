@@ -11,7 +11,7 @@ import { FRONT } from "./palette";
 export type Stop = { pos: [number, number, number]; look: [number, number, number]; mlook?: [number, number, number]; mpos?: [number, number, number]; fov?: number; bend?: [number, number, number]; focus?: [number, number, number] };
 
 export const STOPS: Stop[] = [
-  { pos: [-11.3, 3.1, 10.9], look: [-3.3, 2.4, -0.4], mlook: [-1.1, 2.9, 0.6], fov: 50 }, // hero: three-quarter view of the mural wall, a little closer (Ocee, Dec 24)
+  { pos: [-11.3, 3.1, 10.9], look: [-3.3, 2.4, -0.4], mlook: [-1.1, 2.9, 0.6], fov: 50, bend: [0.9, 0, 1.3] }, // hero: three-quarter view of the mural wall, a little closer (Ocee, Dec 24)
   { pos: [-3.6, 1.85, 7.5], look: [-2.6, 1.68, FRONT], mlook: [-1.6, 1.82, FRONT], fov: 40 }, // kiosco: far enough back for the whole sign
   { pos: [1.0, 1.45, 4.02], look: [1.125, 1.25, 1.3], mlook: [1.3, 1.24, 1.3], fov: 34 }, // door: it opens onto the studio
   // roof + garden in one view (trial): high and looking down, the garden near

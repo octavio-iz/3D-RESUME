@@ -49,6 +49,8 @@ export function CameraRig() {
       portraitPos.lerpVectors(stops[i].mpos, stops[i + 1].mpos, t);
       target.lerp(portraitPos, f);
     }
+    // some ways curve round the house (see stops.ts); same timing as the straight line
+    target.addScaledVector(stops[i].bend, 4 * t * (1 - t));
     if (f > 0) target.sub(targetLook).multiplyScalar(1 + 0.4 * f).add(targetLook);
     // A little parallax from the mouse.
     // (none when the visitor asked for reduced motion: the camera just cuts)
