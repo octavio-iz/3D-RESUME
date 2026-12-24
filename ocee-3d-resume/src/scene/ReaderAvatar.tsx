@@ -26,6 +26,19 @@ const BOOK_HALF = 0.15;
 // wrist to the tips of a light thumb–finger pinch
 const HAND_REACH = 0.13;
 
+// The hat in one smooth turn: a brim that lifts slightly at its edge, a crown
+// that narrows to a rounded shoulder, and a shallow dip in the top.
+function hatGeometry() {
+  const line = new THREE.SplineCurve(
+    [
+      [0.06, -0.004], [0.11, -0.004], [0.16, -0.003], [0.19, 0.004], [0.194, 0.009], [0.188, 0.011],
+      [0.158, 0.005], [0.116, 0.005], [0.107, 0.014], [0.102, 0.05], [0.096, 0.08], [0.087, 0.094],
+      [0.07, 0.098], [0.04, 0.09], [0, 0.087],
+    ].map(([r, y]) => new THREE.Vector2(r, y)),
+  );
+  return new THREE.LatheGeometry(line.getPoints(56), 48);
+}
+
 export function ReaderAvatar({ position }: { position: V3 }) {
   const { scene } = useGLTF(READER_URL);
 
@@ -61,20 +74,17 @@ export function ReaderAvatar({ position }: { position: V3 }) {
     const band = new THREE.MeshStandardMaterial({ color: "#c98f5a", roughness: 0.8 });
     const hat = new THREE.Group();
     hat.name = "readerHat";
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.008, 40), straw);
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.1, 0.085, 32), straw);
-    crown.position.y = 0.045;
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.088, 0.012, 32), straw);
-    top.position.y = 0.092;
-    const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.101, 0.101, 0.02, 32), band);
-    ribbon.position.y = 0.014;
-    for (const m of [brim, crown, top, ribbon]) {
+    const body = new THREE.Mesh(hatGeometry(), straw);
+    const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.1045, 0.1085, 0.022, 48, 1, true), band);
+    ribbon.position.y = 0.021;
+    for (const m of [body, ribbon]) {
       m.castShadow = true;
       hat.add(m);
     }
     const head = rig.restPos.get(b.Head)!;
-    hat.position.set(0, head.y + 0.128, head.z - 0.012); // a touch lower on the head (Ocee, Dec 21)
-    hat.rotation.x = -0.22; // front of the brim lifted
+    hat.position.set(0, head.y + 0.098, head.z + 0.004); // down on the hairline, not perched on top (Ocee, Dec 24)
+    hat.scale.set(1.03, 1, 1.16); // oval, like a head, so no hair comes through the crown
+    hat.rotation.x = -0.18; // front of the brim lifted
     scene.add(hat);
     scene.updateMatrixWorld(true);
     b.Head.attach(hat);
