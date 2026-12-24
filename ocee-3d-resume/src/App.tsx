@@ -308,6 +308,8 @@ export default function App() {
               <ul className="rows">
                 {works.map((w, i) => (
                   <li key={w.title}>
+                    {/* dashboards first, then brand and design (Ocee, Dec 24) */}
+                    {w.group && <h3 className="row-group">{w.group}</h3>}
                     {w.href ? (
                       <a
                         className="row"

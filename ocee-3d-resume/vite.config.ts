@@ -42,7 +42,8 @@ function plainResume(): Plugin {
   );
   const rows = works.map((w) => {
     const text = `<div class="row-text"><h3>${esc(w.title)}</h3><p class="row-line">${esc(w.description)}</p></div>`;
-    return `<li>${w.href ? `<a class="row" href="${esc(w.href)}">${text}</a>` : `<div class="row">${text}</div>`}</li>`;
+    const head = w.group ? `<h3 class="row-group">${esc(w.group)}</h3>` : "";
+    return `<li>${head}${w.href ? `<a class="row" href="${esc(w.href)}">${text}</a>` : `<div class="row">${text}</div>`}</li>`;
   });
   const html = `${cards.join("")}<section class="panel works rise"><div class="sheet"><h2>${esc(ui.works)}</h2><ul class="rows">${rows.join("")}</ul></div></section>`;
   return {
