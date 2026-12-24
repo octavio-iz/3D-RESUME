@@ -8,11 +8,6 @@ import SunRays from "./SunRays";
 import ProjectPopup, { projectSlug, useProjectPopup } from "./ProjectPopup";
 import ErrorBoundary from "./ErrorBoundary";
 
-// infinity loader: a figure-eight track (x = -cos t, y = sin 2t) that the
-// dots below trace with two transform animations
-const INF_PATH = "M15.0 30.0 L15.1 32.0 L15.4 33.9 L15.9 35.7 L16.5 37.5 L17.4 39.1 L18.4 40.6 L19.6 41.9 L21.0 43.0 L22.6 43.9 L24.3 44.5 L26.2 44.9 L28.2 45.0 L30.3 44.9 L32.6 44.5 L35.0 43.9 L37.5 43.0 L40.1 41.9 L42.8 40.6 L45.5 39.1 L48.4 37.5 L51.2 35.7 L54.1 33.9 L57.1 32.0 L60.0 30.0 L62.9 28.0 L65.9 26.1 L68.8 24.3 L71.6 22.5 L74.5 20.9 L77.2 19.4 L79.9 18.1 L82.5 17.0 L85.0 16.1 L87.4 15.5 L89.7 15.1 L91.8 15.0 L93.8 15.1 L95.7 15.5 L97.4 16.1 L99.0 17.0 L100.4 18.1 L101.6 19.4 L102.6 20.9 L103.5 22.5 L104.1 24.3 L104.6 26.1 L104.9 28.0 L105.0 30.0 L104.9 32.0 L104.6 33.9 L104.1 35.7 L103.5 37.5 L102.6 39.1 L101.6 40.6 L100.4 41.9 L99.0 43.0 L97.4 43.9 L95.7 44.5 L93.8 44.9 L91.8 45.0 L89.7 44.9 L87.4 44.5 L85.0 43.9 L82.5 43.0 L79.9 41.9 L77.2 40.6 L74.5 39.1 L71.6 37.5 L68.8 35.7 L65.9 33.9 L62.9 32.0 L60.0 30.0 L57.1 28.0 L54.1 26.1 L51.2 24.3 L48.4 22.5 L45.5 20.9 L42.8 19.4 L40.1 18.1 L37.5 17.0 L35.0 16.1 L32.6 15.5 L30.3 15.1 L28.2 15.0 L26.2 15.1 L24.3 15.5 L22.6 16.1 L21.0 17.0 L19.6 18.1 L18.4 19.4 L17.4 20.9 L16.5 22.5 L15.9 24.3 L15.4 26.1 L15.1 28.0Z";
-const INF_DOTS = Array.from({ length: 24 }, (_, k) => k);
-
 // one project row in the dark sheet: a thumbnail, the title, two lines
 // about it, and (when it links) a "Visit" link on the right
 function RowBody({ w, id, open }: { w: Work; id: number; open?: string }) {
@@ -44,38 +39,43 @@ function RowBody({ w, id, open }: { w: Work; id: number; open?: string }) {
   );
 }
 
+declare global {
+  interface Window {
+    // set by the script in index.html
+    openAt?: number;
+    openPage?: () => void;
+  }
+}
+
 const SceneCanvas = lazy(() => import("./SceneCanvas"));
 
 
 export default function App() {
   const [ready, setReady] = useState(false);
-  // once the 3D has faded in over it, the still isn't needed (frees a
-  // full-screen image layer on phones)
-  const [posterGone, setPosterGone] = useState(false);
-  // no 3D on this device: stop the loading animation
+  // no 3D on this device: the still stays as the backdrop
   const [failed, setFailed] = useState(false);
   const handleReady = useCallback(() => setReady(true), []);
   const handleFail = useCallback(() => setFailed(true), []);
-  useEffect(() => {
-    if (!ready) return;
-    const id = window.setTimeout(() => setPosterGone(true), 1000);
-    return () => window.clearTimeout(id);
-  }, [ready]);
-  // nothing but the loading icon until the 3D is in (Ocee, Dec 22); then the
-  // text and buttons fade in with it. If it's still not in after 30 s, the
-  // page shows its text anyway, so nobody is stuck on the icon.
+  // The icon, the dark veil and the still of the opening view are in
+  // index.html, outside this app, so they never wait for it. The page waited
+  // for this app before it could scroll; if the words were already showing,
+  // the buttons fade in rather than pop.
   useEffect(() => {
     const c = document.documentElement.classList;
-    const show = () => c.remove("loading");
-    if (ready || failed) {
-      if (ready && c.contains("loading")) c.add("arriving");
-      show();
-      const id = window.setTimeout(() => c.remove("arriving"), 1000);
-      return () => window.clearTimeout(id);
-    }
-    const id = window.setTimeout(show, 30000);
+    c.remove("early");
+    if (!(performance.now() > (window.openAt ?? Infinity))) return;
+    c.add("arriving");
+    const id = window.setTimeout(() => c.remove("arriving"), 700);
     return () => window.clearTimeout(id);
-  }, [ready, failed]);
+  }, []);
+  // the 3D fades in over the still, which then goes (frees a full-screen
+  // image layer on phones)
+  useEffect(() => {
+    if (!ready) return;
+    window.openPage?.();
+    const id = window.setTimeout(() => document.querySelector(".poster")?.remove(), 1200);
+    return () => window.clearTimeout(id);
+  }, [ready]);
   const [active, setActive] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
   const worksRef = useRef<HTMLElement>(null);
@@ -151,33 +151,6 @@ export default function App() {
 
   return (
     <>
-      {/* A still of the opening view: shows instantly while the 3D loads, and
-          stays as the backdrop if WebGL isn't available. */}
-      {!posterGone && (
-        <picture className="poster" aria-hidden="true">
-          <source media="(orientation: portrait)" srcSet="./hero-port.webp" />
-          <img src="./hero-land.webp" alt="" decoding="async" fetchPriority="low" />
-        </picture>
-      )}
-      {/* while loading the screen stays dark, then the scene fades in
-          (Ocee, Dec 21) */}
-      {!posterGone && !failed && <div className={`veil${ready ? " done" : ""}`} aria-hidden="true" />}
-      {/* loading: an infinity sign drawn over and over until the 3D is in
-          (Ocee, Dec 21) */}
-      {!posterGone && !failed && (
-        <div className={`loader${ready ? " done" : ""}`} role="status" aria-label={ui.loading}>
-          <svg viewBox="0 0 120 60" aria-hidden="true">
-            <path className="inf-track" d={INF_PATH} />
-          </svg>
-          {/* the moving light is 24 dots run by transform-only CSS, so it
-              keeps going while the 3D scene is being built (Ocee, Dec 22) */}
-          <span className="inf-dots" aria-hidden="true">
-            {INF_DOTS.map((k) => (
-              <span key={k} className="inf-dot" style={{ ["--k" as string]: k }}><i /></span>
-            ))}
-          </span>
-        </div>
-      )}
       <div className={`canvas-wrap${ready ? " ready" : ""}`} aria-hidden="true">
         <ErrorBoundary onFail={handleFail}>
           <Suspense fallback={null}>
@@ -185,6 +158,8 @@ export default function App() {
           </Suspense>
         </ErrorBoundary>
       </div>
+
+      {!ready && !failed && <p className="sr-only" role="status">{ui.loading}</p>}
 
       {/* keyboard visitors: the first Tab offers a way past the buttons. Hidden
           until focused. It doesn't use a hash, since those name the stops. */}

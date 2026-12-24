@@ -16,8 +16,8 @@ const still = reducedMotion();
 
 // Loaded lazily (its own chunk with three.js), so the page text shows right away.
 const SceneCanvas = memo(function SceneCanvas({ onReady }: { onReady: () => void }) {
-  // No frames until the pieces are merged and the shaders are ready: the loader
-  // covers them, and drawing 2,400 separate pieces once was a good part of the wait.
+  // No frames until the pieces are merged and the shaders are ready: the still
+  // of the opening view covers them, and drawing 2,400 separate pieces once was a good part of the wait.
   const [live, setLive] = useState(false);
   const [dpr, setDpr] = useState<number | [number, number]>(LITE ? [1, 1.25] : [1, 1.75]);
   return (

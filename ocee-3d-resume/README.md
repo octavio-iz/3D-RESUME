@@ -55,7 +55,7 @@ sticker panels, hanging sneakers and pigeons. The images are baked once into `sr
 
 ## Review fixes (Gemini critique, verified against the code)
 
-- Instant hero: `public/hero-land.webp` / `hero-port.webp` are stills of the opening view (UI hidden), shown before the 3D is ready and kept as the fallback without WebGL. Re-render them after changing the opening view.
+- Instant hero: `public/hero-*.webp` are stills of the opening view (UI hidden), one per screen shape so the 3D fades in without a jump. They show after one lap of the loading light, and stay as the fallback without WebGL. Re-render them after changing the opening view: each is drawn at the framing of its screen shape (0.47, 0.53, 0.57, 0.65, 0.76, 1.7 and 2.4 wide to high) and a little wider.
 - StaticBatch leaves instanced sets bigger than 40 alone (faster startup); phones use a one-lookup surface shader (`SURF_LITE`).
 - Reduced motion: no camera glide, parallax or neon flicker; Home/End keys; stop re-snaps after a resize. Nav dots have 44px hit areas.
 
