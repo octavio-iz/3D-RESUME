@@ -32,13 +32,13 @@ function preloadScene(): Plugin {
 // Search engines and visitors without scripts used to get the opening
 // paragraph and nothing else. This writes the English résumé cards and the
 // project links into the page's plain HTML too, straight from
-// src/content.ts. React replaces it, and it stays hidden while the 3D loads.
+// src/content.ts. React replaces it.
 function plainResume(): Plugin {
   const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const { resume, works, ui } = copy.en;
   const cards = resume.map(
     (r) =>
-      `<section class="panel"><article class="card"><h2>${esc(r.role)}</h2><p class="org">${esc(r.org)}</p><ul>${r.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></article></section>`,
+      `<section class="panel"><article class="card"><h2>${esc(r.role)}</h2><p class="org">${esc(r.org)}</p><ul>${r.points.map((p) => `<li>${typeof p === "string" ? esc(p) : `<a href="${esc(p.href)}">${esc(p.text)}</a>`}</li>`).join("")}</ul></article></section>`,
   );
   const rows = works.map((w) => {
     const text = `<div class="row-text"><h3>${esc(w.title)}</h3><p class="row-line">${esc(w.description)}</p></div>`;

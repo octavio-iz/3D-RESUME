@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { copy, initialLang, saveLang, type Lang, type Work } from "./content";
 import { setSceneLang } from "./lang";
 import { onSoundChange, toggleSound } from "./audio";
@@ -127,6 +127,14 @@ export default function App() {
     return slug ? [{ slug, title: w.title }] : [];
   });
   const { project, open: openProject, swap: swapProject, close: closeProject } = useProjectPopup(projects);
+  // a plain click opens our own pages in the pop-up; new-tab clicks and other
+  // sites go on as usual
+  const openLink = (href: string) => (e: MouseEvent) => {
+    const slug = projectSlug(href);
+    if (!slug || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openProject(slug);
+  };
   const STOP_NAMES = [ui.intro, ...resume.map((r) => r.spot), ui.works];
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -266,9 +274,31 @@ export default function App() {
                   )}
                 </p>
                 <ul>
-                  {r.points.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
+                  {r.points.map((p) =>
+                    typeof p === "string" ? (
+                      <li key={p}>{p}</li>
+                    ) : (
+                      // a small green arrow at the end opens the project
+                      // (Ocee, Dec 24); it holds on to the last word, so it
+                      // never wraps alone
+                      <li key={p.text}>
+                        {p.text.slice(0, p.text.lastIndexOf(" ") + 1)}
+                        <span className="tail">
+                          {p.text.slice(p.text.lastIndexOf(" ") + 1)}
+                          <a
+                            className="open-arrow"
+                            href={p.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${ui.openProject(p.name)}${projectSlug(p.href) ? "" : ` ${ui.newTab}`}`}
+                            onClick={openLink(p.href)}
+                          >
+                            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5 9.3 2.7M3.9 2.5h5.6v5.6" /></svg>
+                          </a>
+                        </span>
+                      </li>
+                    ),
+                  )}
                 </ul>
               </article>
             </section>
@@ -294,14 +324,7 @@ export default function App() {
                         // spoken as its title, with the first line as the description
                         aria-labelledby={projectSlug(w.href) ? `p-${i}` : `p-${i} t-${i}`}
                         aria-describedby={`d-${i}`}
-                        onClick={(e) => {
-                          // a plain click opens our own pages in the pop-up;
-                          // new-tab clicks and other sites go on as usual
-                          const slug = projectSlug(w.href);
-                          if (!slug || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                          e.preventDefault();
-                          openProject(slug);
-                        }}
+                        onClick={openLink(w.href)}
                       >
                         <RowBody w={w} id={i} open={ui.open} />
                         {!projectSlug(w.href) && <span className="sr-only" id={`t-${i}`}> {ui.newTab}</span>}
