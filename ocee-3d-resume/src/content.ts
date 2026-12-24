@@ -100,9 +100,9 @@ const en: Copy = {
       org: "Kiosco",
       // no link on the kiosco card (Ocee, Dec 21)
       points: [
-        "Small batch lifestyle brand: tees, caps, totes, prints and art.",
+        "Lifestyle brand: tees, caps, totes, prints and art.",
         "Sets each drop's sustainability stack: the material, print and packaging.",
-        "Designs and curates artist collabs.",
+        "A small-batch lab: 13 releases since July 2025, seven of them artist collabs.",
       ],
     },
     {
@@ -113,10 +113,10 @@ const en: Copy = {
       points: [
         "B.S. in Sustainability, concentration in energy, 2024.",
         "UX/UI Design Bootcamp, Ironhack.",
-        "Currently: Meta Social Media Marketing and EDF Corporate Climate Action Essentials.",
         // same fact as the sustainability stack page (Ocee, Dec 23: include it)
         "Earlier: QA analyst at Electronic Arts.",
-        "Tools: Shopify, Adobe Creative Suite, Procreate, Obsidian.",
+        "Tools: Shopify, Adobe Creative Suite, Procreate.",
+        "React, Three.js and D3, built with AI coding in Claude Code and Antigravity.",
       ],
     },
     {
@@ -280,9 +280,9 @@ const es: Copy = {
       org: "Kiosco",
       // no link on the kiosco card (Ocee, Dec 21)
       points: [
-        "Marca de estilo de vida en tiradas chicas: remeras, gorras, totes, láminas y arte.",
+        "Marca de estilo de vida: remeras, gorras, totes, láminas y arte.",
         "Defino el stack de sustentabilidad de cada colección: material, estampado y empaque.",
-        "Diseño y curo colaboraciones con artistas.",
+        "Un laboratorio de tiradas chicas: 13 lanzamientos desde julio de 2025, siete con artistas.",
       ],
     },
     {
@@ -293,9 +293,9 @@ const es: Copy = {
       points: [
         "Licenciatura en Sustentabilidad, orientación en energía, 2024.",
         "Bootcamp de Diseño UX/UI, Ironhack.",
-        "En curso: Meta Social Media Marketing y EDF Corporate Climate Action Essentials.",
         "Antes: analista de QA en Electronic Arts.",
-        "Herramientas: Shopify, Adobe Creative Suite, Procreate, Obsidian.",
+        "Herramientas: Shopify, Adobe Creative Suite, Procreate.",
+        "React, Three.js y D3, con código hecho con IA en Claude Code y Antigravity.",
       ],
     },
     {

@@ -35,6 +35,7 @@ main{width:100%;max-width:1160px;margin:0 auto;padding:clamp(28px,5vw,56px) max(
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,64px);align-items:center}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .tags span{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--tint);color:var(--ink)}
+.tags .year{padding:4px;background:none;font-weight:500;color:var(--dim)}
 h1{margin:0 0 14px;font-size:clamp(34px,4.8vw,54px);line-height:1.04;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
 h2{margin:0 0 18px;font-size:clamp(21px,2.2vw,26px);line-height:1.2;font-weight:600;letter-spacing:-.015em}
 p{margin:0 0 14px;max-width:58ch}
@@ -72,6 +73,9 @@ figcaption{margin-top:8px;font-size:14px;color:var(--dim)}
 .plant .nat{display:inline-block;margin:6px 0 8px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--tint);color:var(--ink)}
 .plant .nat.no{background:var(--line);color:var(--dim)}
 .plant p{margin:0;font-size:14px;line-height:1.5;color:var(--dim)}
+.systems{grid-template-columns:repeat(6,minmax(0,1fr))}
+.systems .plant{grid-column:span 2}
+.systems .plant:nth-child(-n+2){grid-column:span 3}
 .src{font-size:13px;color:var(--dim);margin-top:14px}
 .hood{padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--line)}
 dl{margin:0;border-top:1px solid var(--line)}
@@ -88,6 +92,7 @@ dialog img{display:block;width:100%;max-height:74vh;object-fit:contain;backgroun
 @media(max-width:840px){
   .hero,.triad,.views,.pair{grid-template-columns:minmax(0,1fr)}
   .plants{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .systems .plant,.systems .plant:nth-child(-n+2){grid-column:auto}
   dl div{grid-template-columns:minmax(0,1fr);gap:2px}
 }
 @media(max-width:520px){.plants{grid-template-columns:minmax(0,1fr)}}
@@ -162,6 +167,12 @@ dialog img{display:block;width:100%;max-height:74vh;object-fit:contain;backgroun
     <p class="src" data-t="plantsSrc"></p>
   </section>
 
+  <section class="sec">
+    <h2 data-t="systemsH"></h2>
+    <p style="color:var(--dim)" data-t="systemsP"></p>
+    <div class="plants systems" id="systems"></div>
+  </section>
+
   <section class="sec hood">
     <h2 data-t="hoodH"></h2>
     <dl id="specs"></dl>
@@ -225,6 +236,15 @@ const T = {
     ],
     nat: ["Not native", "Florida native", "Native to North America"],
     plantAlt: "Close-up of the {name} in the 3D scene",
+    systemsH: "The systems",
+    systemsP: "Five parts of the scene, and why each one matters in Florida and for the planet.",
+    systems: [
+      ["garden", "Community garden", "Food", "Over 90 percent of Floridians live in urban areas, where a shared garden can bring fresh food closer. Its plants and soil also cool the block and soak up rain, and growing food nearby can cut the emissions of moving it.", "Close-up of the community garden: three raised beds with vegetables, a row of sunflowers, a trellis and a sign"],
+      ["rain", "Rain barrel", "Water", "More than half the water South Florida residents use goes to landscaping. Rain saved for flowers and shrubs eases demand on the Biscayne Aquifer, Miami-Dade's main source of drinking water, as rising seas push salt water into it. It also means less runoff carrying pollution to the ocean.", "Close-up of the rain barrel, with a chain of cups leading down to it from the roof"],
+      ["solar", "Solar panels", "Energy", "About 71 percent of Florida's electricity came from natural gas in 2025. Solar makes power without burning fuel, and even counting how the panels are made, its emissions are far lower than those of gas or coal.", "Close-up of six solar panels on the roof"],
+      ["compost", "Compost", "Waste", "Florida soil is mostly sand, which doesn't hold water or nutrients well, and compost helps it hold more of both. It also keeps food out of landfills. In the U.S., food waste causes an estimated 58 percent of the methane that escapes from them.", "Close-up of the wooden compost box, with a plant growing on top, beside the recycling bins"],
+      ["bikes", "Bikes", "Transport", "Transportation causes about 55 percent of Miami-Dade's greenhouse gas emissions and roughly 15 percent of the world's. A trip by bike instead of by car burns no fuel and leaves one less car in traffic.", "Close-up of two bikes parked at the rack beside the mural"],
+    ],
     hoodH: "Under the hood",
     specs: [
       ["Stack", "React 18, React Three Fiber, Three.js, TypeScript and Vite. The house, garden, trees, swamp and passing 2CV are modeled in code; the two people are model files"],
@@ -281,6 +301,15 @@ const T = {
     ],
     nat: ["No nativa", "Nativa de Florida", "Nativa de Norteamérica"],
     plantAlt: "Primer plano de {name} en la escena 3D",
+    systemsH: "Los sistemas",
+    systemsP: "Cinco partes de la escena, y por qué cada una importa en Florida y para el planeta.",
+    systems: [
+      ["garden", "Huerta comunitaria", "Comida", "Más del 90 por ciento de los habitantes de Florida vive en zonas urbanas, donde una huerta compartida puede acercar comida fresca. Sus plantas y su tierra también refrescan la cuadra y absorben lluvia, y cultivar cerca puede bajar las emisiones de transportar los alimentos.", "Primer plano de la huerta comunitaria: tres canteros elevados con verduras, una fila de girasoles, un enrejado y un cartel"],
+      ["rain", "Barril de lluvia", "Agua", "Más de la mitad del agua que usan los residentes del sur de Florida se va en regar jardines. Guardar lluvia para flores y arbustos alivia la demanda sobre el acuífero Biscayne, la principal fuente de agua potable de Miami-Dade, donde entra agua salada a medida que sube el mar. Además, llega menos contaminación al océano con la lluvia que corre.", "Primer plano del barril de lluvia, con una cadena de copas que baja desde el techo"],
+      ["solar", "Paneles solares", "Energía", "Cerca del 71 por ciento de la electricidad de Florida vino del gas natural en 2025. La energía solar no quema combustible y, aun contando la fabricación de los paneles, sus emisiones son mucho más bajas que las del gas o el carbón.", "Primer plano de seis paneles solares en el techo"],
+      ["compost", "Compost", "Residuos", "El suelo de Florida es casi todo arena, que no retiene bien el agua ni los nutrientes, y el compost lo ayuda a retener más de los dos. Además evita que la comida termine en rellenos sanitarios. En EE. UU., los restos de comida causan cerca del 58 por ciento del metano que se escapa de ellos.", "Primer plano de la compostera de madera, con una planta encima, al lado de los tachos de reciclaje"],
+      ["bikes", "Bicicletas", "Transporte", "El transporte causa cerca del 55 por ciento de las emisiones de gases de efecto invernadero de Miami-Dade y alrededor del 15 por ciento de las del mundo. Un viaje en bici en lugar de en auto no quema combustible y deja un auto menos en el tránsito.", "Primer plano de dos bicicletas estacionadas junto al mural"],
+    ],
     hoodH: "Por dentro",
     specs: [
       ["Stack", "React 18, React Three Fiber, Three.js, TypeScript y Vite. La casa, la huerta, los árboles, el pantano y el 2CV se modelan en código; las dos personas son archivos de modelo"],
@@ -313,7 +342,7 @@ function show(l) {
   document.title = t.title + " · Octavio Izaurralde";
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t[e.dataset.t]; });
   document.querySelectorAll("[data-alt]").forEach((e) => { e.alt = t[e.dataset.alt]; });
-  $("tags").innerHTML = t.tags.map((x) => `<span>${x}</span>`).join("");
+  $("tags").innerHTML = t.tags.map((x) => `<span>${x}</span>`).join("") + '<span class="year">2026</span>';
   $("views").innerHTML = t.views.map(([pic, name, desc, alt], i) => {
     const hi = pic === "look-3" ? "./look-3-1400.webp" : `./${pic}-1200.webp`;
     const lo = pic === "look-3" ? "./look-3-700.webp 700w, ./look-3-1400.webp 1400w" : `./${pic}-640.webp 640w, ./${pic}-1200.webp 1200w`;
@@ -327,6 +356,11 @@ function show(l) {
       <figure class="plant">
         <img src="./plant-${k}-800.webp" srcset="./plant-${k}-400.webp 400w, ./plant-${k}-800.webp 800w" sizes="(max-width: 520px) 92vw, (max-width: 840px) 46vw, 360px" width="800" height="500" loading="lazy" decoding="async" alt="${t.plantAlt.replace("{name}", name.toLowerCase())}">
         <div class="body"><b>${name}</b><span class="nat${n ? "" : " no"}">${t.nat[n]}</span><p>${txt}</p></div>
+      </figure>`).join("");
+  $("systems").innerHTML = t.systems.map(([k, name, tag, txt, alt], i) => `
+      <figure class="plant">
+        <img src="./system-${k}-800.webp" srcset="./system-${k}-400.webp 400w, ./system-${k}-800.webp 800w" sizes="(max-width: 520px) 92vw, (max-width: 840px) 46vw, ${i < 2 ? 560 : 360}px" width="800" height="500" loading="lazy" decoding="async" alt="${alt}">
+        <div class="body"><b>${name}</b><span class="nat">${tag}</span><p>${txt}</p></div>
       </figure>`).join("");
   $("specs").innerHTML = t.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   $("lang").setAttribute("aria-label", t.group);

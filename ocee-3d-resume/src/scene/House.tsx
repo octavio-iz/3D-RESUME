@@ -6,6 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { StaticBatch } from "./StaticBatch";
 import diplomaUrl from "../assets/diploma-frame.webp";
 import poloUrl from "../assets/polo-frame.webp";
+import elNinoUrl from "../assets/el-nino-screen.webp";
 import { Ocee } from "./Ocee";
 import { OceeAvatar } from "./OceeAvatar";
 import { Deferred } from "./Deferred";
@@ -1036,8 +1037,9 @@ export function Mural({ lite = false }: { lite?: boolean }) {
         receiveShadow
       >
         <planeGeometry args={[D - 0.1, H - 0.05]} />
-        {/* lit only by the scene (Ocee, Dec 21: the soft self-glow is off) */}
-        <meshStandardMaterial map={tex} roughness={0.85} userData={{ noSweep: true }} />
+        {/* lit only by the scene (Ocee, Dec 21: the soft self-glow is off). The
+            wall is in shade, so the paint itself is lifted (Ocee, Dec 24) */}
+        <meshStandardMaterial map={tex} color={[1.5, 1.5, 1.5]} roughness={0.85} userData={{ noSweep: true }} />
       </mesh>
     </group>
   );
@@ -1183,51 +1185,15 @@ export function SwingDoor() {
   );
 }
 
-// Original pitchfork icon in red, orange and yellow (for the computer screen).
-export function usePitchforkScreen() {
-  return useMemo(
-    () =>
-      canvasTexture(512, 320, (g) => {
-        const bg = g.createLinearGradient(0, 0, 0, 320);
-        bg.addColorStop(0, "#1b1f3b");
-        bg.addColorStop(1, "#2b2350");
-        g.fillStyle = bg;
-        g.fillRect(0, 0, 512, 320);
-        g.save();
-        g.translate(256, 165);
-        g.rotate(0.18);
-        const fire = g.createLinearGradient(0, -130, 0, 130);
-        fire.addColorStop(0, "#ffd23f");
-        fire.addColorStop(0.5, "#ff8c1a");
-        fire.addColorStop(1, "#e02424");
-        g.fillStyle = fire;
-        g.strokeStyle = "#fff3d6";
-        g.lineWidth = 6;
-        g.lineJoin = "round";
-        // handle, crossbar, three tines with pointed tips
-        g.beginPath();
-        g.rect(-11, -20, 22, 150);
-        g.moveTo(-70, -20);
-        g.lineTo(70, -20);
-        g.lineTo(70, -40);
-        g.lineTo(-70, -40);
-        g.closePath();
-        [-60, 0, 60].map((x) => {
-          g.moveTo(x - 10, -40);
-          g.lineTo(x - 10, -105);
-          g.lineTo(x, -135);
-          g.lineTo(x + 10, -105);
-          g.lineTo(x + 10, -40);
-          g.closePath();
-        });
-        g.fill();
-        g.restore();
-        // little status bar
-        g.fillStyle = "rgba(255,255,255,0.12)";
-        g.fillRect(0, 296, 512, 24);
-      }),
-    [],
-  );
+// The El Niño Américas map on the studio computer (Ocee, Dec 24: it replaces
+// the pitchfork). A picture of the live dashboard's own map.
+let mapTex: THREE.Texture | null = null;
+function elNinoScreen() {
+  if (mapTex) return mapTex;
+  const map = new THREE.TextureLoader().load(elNinoUrl);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  return (mapTex = map);
 }
 
 function matTexture(word: string) {
@@ -1392,7 +1358,7 @@ const WASH = {
 
 // A small studio behind the front door: desk, computer, chair, lamp, plant.
 export function Studio() {
-  const screen = usePitchforkScreen();
+  const screen = elNinoScreen();
   const x0 = DOOR_X + 0.5; // desk centre, nudged right so it frames in the doorway
   const zb = STUDIO_BACK; // back wall of the studio
   const cx = (STUDIO_L + STUDIO_R) / 2;
@@ -1430,7 +1396,7 @@ export function Studio() {
           c="#2ec4b6"
         />
       ))}
-      {/* monitor showing the pitchfork icon */}
+      {/* monitor showing the El Niño Américas map */}
       <Box p={[x0, 1.17, zb + 0.18]} s={[0.78, 0.5, 0.04]} c="#2a1b3d" />
       <mesh position={[x0, 1.17, zb + 0.205]}>
         <planeGeometry args={[0.72, 0.45]} />

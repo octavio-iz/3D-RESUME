@@ -35,6 +35,7 @@ main{width:100%;max-width:1160px;margin:0 auto;padding:clamp(28px,5vw,56px) max(
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,64px);align-items:center}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .tags span{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--tint);color:var(--ink)}
+.tags .year{padding:4px;background:none;font-weight:500;color:var(--dim)}
 h1{margin:0 0 14px;font-size:clamp(34px,4.8vw,54px);line-height:1.04;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
 h2{margin:0 0 18px;font-size:clamp(21px,2.2vw,26px);line-height:1.2;font-weight:600;letter-spacing:-.015em}
 p{margin:0 0 14px;max-width:58ch}
@@ -341,7 +342,7 @@ function show(l) {
   document.title = t.title + " · Octavio Izaurralde";
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t[e.dataset.t]; });
   document.querySelectorAll("[data-alt]").forEach((e) => { e.alt = t[e.dataset.alt]; });
-  $("tags").innerHTML = t.tags.map((x) => `<span>${x}</span>`).join("");
+  $("tags").innerHTML = t.tags.map((x) => `<span>${x}</span>`).join("") + '<span class="year">2026</span>';
   $("views").innerHTML = t.views.map(([pic, name, desc, alt], i) => {
     const hi = pic === "look-3" ? "./look-3-1400.webp" : `./${pic}-1200.webp`;
     const lo = pic === "look-3" ? "./look-3-700.webp 700w, ./look-3-1400.webp 1400w" : `./${pic}-640.webp 640w, ./${pic}-1200.webp 1200w`;

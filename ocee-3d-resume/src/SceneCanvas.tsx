@@ -34,7 +34,7 @@ const SceneCanvas = memo(function SceneCanvas({ onReady }: { onReady: () => void
       gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.94, antialias: LITE }}
       // near/far kept tight (sky dome is 90 m) so the depth buffer has the
       // precision to stop close surfaces and the AO pass from shimmering
-      camera={{ position: [-12.5, 3.3, 12.5], fov: 50, near: 0.2, far: 220 }}
+      camera={{ position: [-11.3, 3.1, 10.9], fov: 50, near: 0.2, far: 220 }}
       onCreated={(state) => {
         const { gl } = state;
         // dev builds (or ?stats): lets the browser console read draw calls and frame stats
