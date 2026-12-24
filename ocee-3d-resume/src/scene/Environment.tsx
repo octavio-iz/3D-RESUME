@@ -1645,8 +1645,8 @@ const gatorShade = () =>
     map: canvasTexture(128, 64, (g) => {
       g.scale(1, 0.5);
       const grd = g.createRadialGradient(64, 64, 0, 64, 64, 62);
-      grd.addColorStop(0, "rgba(42,27,61,0.85)");
-      grd.addColorStop(0.6, "rgba(42,27,61,0.7)");
+      grd.addColorStop(0, "rgba(42,27,61,0.88)");
+      grd.addColorStop(0.68, "rgba(42,27,61,0.8)");
       grd.addColorStop(1, "rgba(42,27,61,0)");
       g.fillStyle = grd;
       g.fillRect(0, 0, 128, 128);
@@ -1787,13 +1787,14 @@ export function Swamp() {
           a three-quarter view, with the reeds round it cleared away */}
       <group position={BASK} rotation={[0, -1.8, 0]} scale={[1.05, 1.45, 1.6]}>
         <Gator />
-        {/* the shade under it: the midday sun is so high that its real shadow
-            hides beneath the body, and it looked afloat (Ocee, Dec 24). It reaches
-            past the snout, since the card's view is almost level with the sand */}
-        <mesh position={[0.6, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={gatorShade()} renderOrder={1} userData={{ dynamic: true }}>
-          <planeGeometry args={[6, 1.6]} />
-        </mesh>
       </group>
+      {/* the shade under it: the midday sun is so high that its real shadow
+          hides beneath the body, and it looked afloat (Ocee, Dec 24). The card
+          looks almost level across the sand, which squashes this to a sliver,
+          so it reaches well toward the camera to read as a shadow there. */}
+      <mesh position={[2.85, 0.024, -15.5]} rotation={[-Math.PI / 2, 0, 0]} material={gatorShade()} renderOrder={1} userData={{ dynamic: true }}>
+        <planeGeometry args={[3.8, 4.6]} />
+      </mesh>
     </group>
   );
 }
