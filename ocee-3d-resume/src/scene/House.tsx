@@ -348,8 +348,10 @@ export function Facade({ lite = false }: { lite?: boolean }) {
       {[-W / 2 + 0.15, -0.15, W / 2 - 0.15].map((x) => (
         <group key={x}>
           <Box p={[x, H / 2, z + 0.06]} s={[0.3, H, 0.12]} c={C.cornice} />
-          {/* three shallow Deco flutes, proud of the face (never coplanar);
-              the middle pilaster breaks them around the OPEN sign */}
+          {/* three Deco flutes, drawn flat on the face (2 mm proud, never
+              coplanar); the middle pilaster breaks them around the OPEN sign.
+              As thin raised strips, the ink pass caught their edges only in
+              places, and those dashes ran up and down as the camera moved */}
           {[-0.07, 0, 0.07].map((dx) =>
             (x === -0.15
               ? [
@@ -358,13 +360,10 @@ export function Facade({ lite = false }: { lite?: boolean }) {
                 ]
               : [[0.25, 3.15]]
             ).map(([y0, y1]) => (
-              <Box
-                key={`${dx}-${y0}`}
-                p={[x + dx, (y0 + y1) / 2, z + 0.122]}
-                s={[0.014, y1 - y0, 0.008]}
-                c="#d5cbc2"
-                sharp
-              />
+              <mesh key={`${dx}-${y0}`} position={[x + dx, (y0 + y1) / 2, z + 0.122]} receiveShadow>
+                <planeGeometry args={[0.02, y1 - y0]} />
+                <meshStandardMaterial color="#d5cbc2" roughness={0.9} />
+              </mesh>
             )),
           )}
         </group>
