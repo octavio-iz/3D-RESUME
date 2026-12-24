@@ -40,6 +40,15 @@ const SceneCanvas = memo(function SceneCanvas({ onReady }: { onReady: () => void
         const { gl } = state;
         // dev builds (or ?stats): lets the browser console read draw calls and frame stats
         if (import.meta.env.DEV || location.search.includes("stats")) (window as unknown as { __r3f: typeof state }).__r3f = state;
+        // reduced motion: the clock everything sways, flies and swims by stands still
+        if (still) {
+          const tick = state.clock.getDelta.bind(state.clock);
+          state.clock.getDelta = () => {
+            const dt = tick();
+            state.clock.elapsedTime = 2.5; // the moment the opening stills show
+            return dt;
+          };
+        }
         // iOS can drop the GL context when the tab is backgrounded: let it restore
         gl.domElement.addEventListener("webglcontextlost", (e) => e.preventDefault(), false);
         // ...and once it's back, redraw (shadows included)
@@ -126,7 +135,8 @@ function DesktopClock() {
     };
     const offScroll = onScrollMove(moved);
     // the camera follows the mouse a little, so pointer moves count as motion
-    window.addEventListener("pointermove", moved, { passive: true });
+    const wake = still ? "pointerdown" : "pointermove"; // reduced motion: the camera ignores the mouse
+    window.addEventListener(wake, moved, { passive: true });
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
       if (document.hidden || resting()) {
@@ -135,7 +145,7 @@ function DesktopClock() {
       }
       const scrolling = t - movedAt < 2000;
       busy.current = scrolling || (!still && (scrollState.activeIndex === 1 || carShadow.live));
-      // reduced motion: draw only while the visitor scrolls or moves the mouse
+      // reduced motion: draw only while the visitor scrolls
       if (still && !busy.current) return;
       // at rest, asking from outside the render loop on every display frame
       // lands a render every other frame: half rate
@@ -145,7 +155,7 @@ function DesktopClock() {
     invalidate();
     return () => {
       offScroll();
-      window.removeEventListener("pointermove", moved);
+      window.removeEventListener(wake, moved);
       cancelAnimationFrame(raf);
     };
   }, [invalidate]);

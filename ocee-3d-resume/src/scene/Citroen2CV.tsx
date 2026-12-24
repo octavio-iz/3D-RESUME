@@ -1,7 +1,7 @@
 import { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { scrollState } from "../scroll";
+import { reducedMotion, scrollState } from "../scroll";
 import { carSound, honk } from "../audio";
 import { STOP_COUNT } from "./stops";
 import { LITE } from "../lite";
@@ -350,6 +350,8 @@ export function hailAt(x: number, out: Hail) {
   return out;
 }
 
+const still = reducedMotion(); // reduced motion: the car stays away
+
 // The shopkeeper answers a moment after the first honk and keeps the hand up
 // until the car has passed the kiosco.
 const REPLY = [0.6, -4.6];
@@ -400,7 +402,7 @@ export function Citroen2CV({ lane }: { lane: V3 }) {
     }
 
     if (phase.current === "armed") {
-      if (!atWorks || scrollState.sheetUp || scrollState.occluded) {
+      if (still || !atWorks || scrollState.sheetUp || scrollState.occluded) {
         stopCar();
         return;
       }

@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { scrollState } from "../scroll";
+import { reducedMotion, scrollState } from "../scroll";
 import { STOP_COUNT } from "./stops";
 
 // While the camera travels between stops, a warm shaft of sunlight sweeps
@@ -10,6 +10,7 @@ import { STOP_COUNT } from "./stops";
 // the camera settles. The murals ignore it (see surface.ts), which relies on
 // this staying the last directional light in Scene.tsx.
 const HUES = ["#ffd27a", "#ffb48a", "#ff9ec4", "#9fe7ff", "#ffe39a", "#ffc0a0", "#b8f0ff"];
+const still = reducedMotion(); // no passing light then
 const ca = new THREE.Color(), cb = new THREE.Color();
 export function SunSweep() {
   const light = useRef<THREE.DirectionalLight>(null);
@@ -22,7 +23,7 @@ export function SunSweep() {
     const f = p - i;
     const between = Math.sin(Math.PI * f);
     glow.current += (between - glow.current) * Math.min(1, dt * 6);
-    l.intensity = glow.current * 2.4;
+    l.intensity = still ? 0 : glow.current * 2.4;
     // stays "on" at zero intensity: switching it off and on would change the
     // scene's light count, and every material would recompile its shader the
     // first time the camera moves (a long freeze on phones)

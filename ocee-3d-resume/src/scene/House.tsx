@@ -691,6 +691,8 @@ export function Roof() {
   );
 }
 
+const STILL = reducedMotion();
+
 // Hub height over the roof (Ocee, Dec 21: raised 0.8 m, from 2.2, so the rotor
 // clears the solar panels).
 const HUB = 3.0;
@@ -698,7 +700,7 @@ const HUB = 3.0;
 export function WindTurbine({ position }: { position: V3 }) {
   const blades = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
-    if (blades.current) blades.current.rotation.z += dt * 2;
+    if (blades.current && !STILL) blades.current.rotation.z += dt * 2;
   });
   return (
     <group position={position}>
@@ -1139,7 +1141,7 @@ export function SwingDoor() {
   useFrame((_, dt) => {
     if (!ref.current) return;
     const atDoor = Math.abs(scrollState.progress * (STOP_COUNT - 1) - 2) < 0.6;
-    const k = 1 - Math.exp(-3 * dt);
+    const k = STILL ? 1 : 1 - Math.exp(-3 * dt); // reduced motion: open or shut, no swing
     // Opens a full 90° and slides its hinge into the jamb, so the open leaf
     // tucks behind the frame instead of showing as a thin edge.
     ref.current.rotation.y = THREE.MathUtils.lerp(

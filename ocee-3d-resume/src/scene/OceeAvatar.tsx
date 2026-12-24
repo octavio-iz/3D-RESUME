@@ -14,6 +14,9 @@ import { addInkHulls } from "./Primitives";
 import { boundPose } from "./posedBounds";
 import { greeting } from "./greeting";
 import { bend, dup, FINGERS, makeRig, midJoint, modelPos, orient, resetRig, startPose, V, v, type Rig } from "./avatarRig";
+import { reducedMotion } from "../scroll";
+
+const still = reducedMotion();
 
 // Ocee's own 3D avatar (from their model.glb, compressed to ocee-avatar.glb),
 // posed in code: leaning on the counter, hands flat, and the same shaka
@@ -224,7 +227,7 @@ export function OceeAvatar({ position, standIn }: { position: V3; standIn?: Reac
     // and a wave back when the 2CV's driver greets him from the street
     const back = greeting.reply;
     high.current += ((back ? 1 : 0) - high.current) * Math.min(1, dt * 5);
-    const target = back || (ph >= 0 && ph < 2) ? 1 : 0;
+    const target = !still && (back || (ph >= 0 && ph < 2)) ? 1 : 0; // reduced motion: hands stay on the counter
     k.current += (target - k.current) * Math.min(1, dt * 7);
     const t = k.current * k.current * (3 - 2 * k.current);
     // the wave: the open hand sways side to side from the wrist

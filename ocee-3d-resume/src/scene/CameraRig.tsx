@@ -24,8 +24,9 @@ export function CameraRig() {
   const lastP = useRef(0);
 
   useFrame((st, dt) => {
-    const p =
-      THREE.MathUtils.clamp(scrollState.progress, 0, 1) * (stops.length - 1);
+    const at = THREE.MathUtils.clamp(scrollState.progress, 0, 1) * (stops.length - 1);
+    // reduced motion: the camera cuts from stop to stop, never in between
+    const p = still ? Math.round(at) : at;
     const i = Math.min(Math.floor(p), stops.length - 2);
     const t = smooth(p - i);
     target.lerpVectors(stops[i].pos, stops[i + 1].pos, t);
