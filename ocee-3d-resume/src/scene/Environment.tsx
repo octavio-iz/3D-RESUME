@@ -1655,6 +1655,26 @@ const gatorShade = () =>
     depthWrite: false,
   }));
 
+// The shade under the basking gator: the midday sun is so high that its real
+// shadow hides beneath the body, and it looked afloat (Ocee, Dec 24). The
+// Interests view looks almost level across the sand, which squashes the shade to
+// a sliver, so there it reaches well toward the camera; seen from higher up (the
+// roof view) it draws in close round the body.
+function GatorShade() {
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame(({ camera }) => {
+    if (!ref.current) return;
+    const high = THREE.MathUtils.smoothstep(camera.position.y, 2.5, 7);
+    ref.current.position.z = -15.5 - high * 1.1;
+    ref.current.scale.y = 1 - high * 0.42;
+  });
+  return (
+    <mesh ref={ref} position={[2.85, 0.024, -15.5]} rotation={[-Math.PI / 2, 0, 0]} material={gatorShade()} renderOrder={1} userData={{ dynamic: true }}>
+      <planeGeometry args={[4, 6.8]} />
+    </mesh>
+  );
+}
+
 // where the basking gator lies on the shore (reeds are kept clear of it)
 const BASK: V3 = [2.66, -0.02, -17.0];
 
@@ -1788,13 +1808,7 @@ export function Swamp() {
       <group position={BASK} rotation={[0, -1.8, 0]} scale={[1.05, 1.45, 1.6]}>
         <Gator />
       </group>
-      {/* the shade under it: the midday sun is so high that its real shadow
-          hides beneath the body, and it looked afloat (Ocee, Dec 24). The card
-          looks almost level across the sand, which squashes this to a sliver,
-          so it reaches well toward the camera to read as a shadow there. */}
-      <mesh position={[2.85, 0.024, -15.5]} rotation={[-Math.PI / 2, 0, 0]} material={gatorShade()} renderOrder={1} userData={{ dynamic: true }}>
-        <planeGeometry args={[3.8, 4.6]} />
-      </mesh>
+      <GatorShade />
     </group>
   );
 }
