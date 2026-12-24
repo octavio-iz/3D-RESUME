@@ -37,9 +37,9 @@ body { background: linear-gradient(#3f8fe8, #bfe6ff 55%, #ffe8cf); overscroll-be
 
 /* keyboard: focus rings, and "Skip to content", which shows only while it
    has the focus */
-.stop-nav button:focus-visible, .sound:focus-visible, .card .org a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #17181c; }
+.stop-nav button:focus-visible, .sound:focus-visible, .card a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #17181c; }
 .actions a:focus-visible, .actions button:focus-visible, .lang button:focus-visible { outline: 3px solid #17181c; outline-offset: -4px; border-radius: 999px; }
-.card .org a:focus-visible { border-radius: 4px; }
+.card a:focus-visible { border-radius: 4px; }
 main:focus { outline: none; }
 .skip {
   position: fixed; left: 50%; top: calc(0.8rem + var(--safe-t)); z-index: 5;
@@ -52,7 +52,7 @@ main:focus { outline: none; }
 /* ── Scene and the layers over it ──────────────────────────────────────── */
 .poster { position: fixed; inset: 0; z-index: 0; }
 .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.canvas-wrap { position: fixed; inset: 0; z-index: 0; opacity: 0; transition: opacity 0.6s ease; }
+.canvas-wrap { position: fixed; inset: 0; z-index: 0; opacity: 0; transition: opacity 0.9s ease; }
 .canvas-wrap.ready { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .canvas-wrap { transition: none; } }
 
@@ -332,6 +332,13 @@ main { position: relative; z-index: 1; pointer-events: none; }
 .card h2 { margin: 0; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: #fff; }
 .card .org { margin: 0.2rem 0 0.6rem; font-size: 0.9375rem; font-weight: 600; color: var(--mint); }
 .card .org a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.card li > a { color: inherit; } /* the plain page, before React */
+/* the arrow after a project's line opens it: small to look at, 44 px to tap */
+.card .tail { white-space: nowrap; }
+.open-arrow { position: relative; display: inline-block; margin-left: 0.4em; color: var(--mint); }
+.open-arrow::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+.open-arrow svg { display: block; width: 0.8em; height: 0.8em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+.open-arrow:hover svg { transform: translate(1px, -1px); }
 .card ul { margin: 0; padding-left: 1.1rem; font-size: 0.9375rem; line-height: 1.4; color: rgba(255, 255, 255, 0.84); }
 .card ul li::marker { color: rgba(255, 255, 255, 0.45); }
 .card li + li { margin-top: 0.3rem; }
@@ -409,6 +416,11 @@ a.row { scroll-margin: calc(5.6rem + var(--safe-t)) 0 1.5rem; }
 a.row:hover .row-link { background: var(--mint); border-color: var(--mint); color: var(--sheet); }
 a.row:hover h3 { color: var(--mint); }
 a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; border-radius: 6px; }
+/* the last line: ask for the résumé by email, then the credit */
+.sheet-ask { margin: 0; padding-top: 1.5rem; text-align: center; font-size: 1.0625rem; font-weight: 500; color: rgba(255, 255, 255, 0.86); }
+.sheet-ask a { display: inline-block; padding: 0.65rem 0; color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: var(--mint); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.sheet-ask a:hover { color: var(--mint); }
+.sheet-ask a:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; border-radius: 6px; }
 .sheet-credit { margin: 0; padding-top: 1rem; text-align: center; font-size: 0.75rem; color: rgba(255, 255, 255, 0.6); }
 @media (max-width: 640px) {
   .works .sheet { border-radius: 22px 22px 0 0; padding: 1.4rem calc(1.25rem + var(--safe-r)) calc(1.2rem + var(--safe-b)) calc(1.25rem + var(--safe-l)); }
@@ -489,18 +501,24 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
 @media (prefers-reduced-motion: reduce) { .cue-arrow, .keep-line { animation: none; } }
 
 /* ── Loading ───────────────────────────────────────────────────────────── */
-/* The screen stays dark under an infinity sign traced over and over, then the
-   scene fades in once it's ready. */
-.veil { position: fixed; inset: 0; z-index: 1; background: #0b0c10; pointer-events: none; transition: opacity 0.7s ease; }
-.veil.done { opacity: 0; }
+/* The screen stays dark under the infinity sign while its light goes round
+   once, then both lift off the still and the words (Ocee, Dec 24). The timing
+   is in index.html. */
+.veil, .loader { opacity: 0; pointer-events: none; } /* no scripts: never shown */
+.loading :is(.veil, .loader) { opacity: 1; }
+.veil { position: fixed; inset: 0; z-index: 6; background: #0b0c10; } /* over the page, buttons included */
+/* one long animation, entered part way: it holds until --left has passed, then
+   fades. It has no waiting time of its own, so the compositor can run all of
+   it while the page's main thread is busy. */
+.lift { --left: 0ms; animation: lift 10s linear calc(var(--left) - 9.4s) both; }
+@keyframes lift { 0%, 94% { opacity: 1; } 100% { opacity: 0; } }
+/* before React is in */
+@media screen { .early .scroller { overflow: hidden; } }
 .loader {
-  position: fixed; left: 50%; top: 50%; z-index: 4;
+  position: fixed; left: 50%; top: 50%; z-index: 7;
   width: 92px; height: 46px; margin: -23px 0 0 -46px;
-  pointer-events: none;
-  transition: opacity 0.6s ease;
-  --p: 1.6s;
+  --p: 1.6s; /* one lap; index.html counts it */
 }
-.loader.done { opacity: 0; }
 .loader svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.35)); }
 .loader path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .inf-track { stroke: rgba(255, 255, 255, 0.28); }
@@ -525,14 +543,8 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
 }
 @keyframes inf-x { from { transform: translateX(-34.5px); } to { transform: translateX(34.5px); } }
 @keyframes inf-y { from { transform: translateY(-11.5px); } to { transform: translateY(11.5px); } }
-@media (prefers-reduced-motion: reduce) { .loader { --p: 4s; } }
-/* While the 3D loads only the loading icon shows: no text, no buttons (Ocee,
-   Dec 22). The class is set in index.html and taken off in App.tsx; the page
-   then fades in with the scene. */
-@media screen {
-  .loading :is(.hero-wash, .scroller, .actions, .topbar, .stop-nav, .scroll-cue, .keep-scroll, .skip), .arriving .keep-scroll { visibility: hidden; }
-  .arriving :is(.hero-wash, .scroller, .actions, .topbar, .stop-nav, .scroll-cue) { animation: ui-in 0.6s 0.3s both; }
-}
+/* React came in after the words were showing: the buttons fade in */
+@media screen { .arriving :is(.actions, .topbar, .stop-nav, .scroll-cue) { animation: ui-in 0.6s both; } }
 @keyframes ui-in { from { opacity: 0; } }
 
 /* ── Print (Cmd+P / Save as PDF): a plain one-column résumé, black on white ── */
@@ -540,7 +552,7 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
   @page { margin: 12mm 14mm; }
   html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
   .poster, .canvas-wrap, .veil, .loader, .sunrays, .grain, .actions, .topbar, .top-shade, .stop-nav, .scroll-cue, .keep-scroll,
-  .skip, .sr-only, .row-link, .hero-wash { display: none !important; }
+  .skip, .sr-only, .row-link, .open-arrow, .sheet-ask, .hero-wash { display: none !important; }
   .scroller { position: static !important; height: auto !important; overflow: visible !important; }
   .panel { min-height: 0 !important; height: auto !important; display: block !important; padding: 0.6rem 0 !important; background: none !important; }
   a, .hero h1, .hero .lead, .hero .eyebrow, .card h2, .card ul, .card ul li::marker, .card .org, .card .org a,

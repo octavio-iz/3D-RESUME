@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>about Octavio</title>
-    <noscript><style>.veil,.loader{display:none}</style></noscript>
-    <style>@media screen{.loading .scroller,.loading .hero-wash{visibility:hidden}}</style>
-    <!-- only the loading icon shows until the 3D is in (Ocee, Dec 22). Set by
-         script, so without scripts, or if they fail to load, the text shows. -->
+    <!-- The infinity sign first: its light goes round once, then the still of
+         the opening view and the words show, and the 3D fades in over the
+         still when it's ready (Ocee, Dec 24). Set by script, so without
+         scripts, or if they fail to load, the page just shows. -->
     <script>
-      document.documentElement.classList.add("loading");
+      document.documentElement.classList.add("loading", "early");
       addEventListener("error", function (e) {
-        if (e.target && e.target.tagName === "SCRIPT") document.documentElement.classList.remove("loading");
+        if (e.target && e.target.tagName === "SCRIPT") document.documentElement.classList.remove("loading", "early");
       }, true);
     </script>
     <meta name="description" content="Design and sustainability projects, a small batch brand and photography by Octavio Izaurralde. Take a walk around the 3D kiosco house." />
@@ -34,20 +34,73 @@
     <!-- The opening screen as plain HTML: shows at once, and is what a slow
          phone, a search crawler or a visitor without scripts sees. React
          replaces it when it starts. Keep the words in step with src/content.ts. -->
+    <!-- the opening view as a still, one per screen shape so it lines up with
+         the 3D (see README) -->
+    <picture class="poster" aria-hidden="true">
+      <source media="(max-aspect-ratio: 50/100)" srcset="./hero-p47.webp" />
+      <source media="(max-aspect-ratio: 555/1000)" srcset="./hero-p53.webp" />
+      <source media="(max-aspect-ratio: 615/1000)" srcset="./hero-port.webp" />
+      <source media="(max-aspect-ratio: 700/1000)" srcset="./hero-p65.webp" />
+      <source media="(max-aspect-ratio: 99/100)" srcset="./hero-p75.webp" />
+      <source media="(min-aspect-ratio: 170/100)" srcset="./hero-wide.webp" />
+      <img src="./hero-land.webp" alt="" fetchpriority="high" />
+    </picture>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="loader" aria-hidden="true"><svg viewBox="0 0 120 60" aria-hidden="true"><path class="inf-track" d="M15.0 30.0 L15.1 32.0 L15.4 33.9 L15.9 35.7 L16.5 37.5 L17.4 39.1 L18.4 40.6 L19.6 41.9 L21.0 43.0 L22.6 43.9 L24.3 44.5 L26.2 44.9 L28.2 45.0 L30.3 44.9 L32.6 44.5 L35.0 43.9 L37.5 43.0 L40.1 41.9 L42.8 40.6 L45.5 39.1 L48.4 37.5 L51.2 35.7 L54.1 33.9 L57.1 32.0 L60.0 30.0 L62.9 28.0 L65.9 26.1 L68.8 24.3 L71.6 22.5 L74.5 20.9 L77.2 19.4 L79.9 18.1 L82.5 17.0 L85.0 16.1 L87.4 15.5 L89.7 15.1 L91.8 15.0 L93.8 15.1 L95.7 15.5 L97.4 16.1 L99.0 17.0 L100.4 18.1 L101.6 19.4 L102.6 20.9 L103.5 22.5 L104.1 24.3 L104.6 26.1 L104.9 28.0 L105.0 30.0 L104.9 32.0 L104.6 33.9 L104.1 35.7 L103.5 37.5 L102.6 39.1 L101.6 40.6 L100.4 41.9 L99.0 43.0 L97.4 43.9 L95.7 44.5 L93.8 44.9 L91.8 45.0 L89.7 44.9 L87.4 44.5 L85.0 43.9 L82.5 43.0 L79.9 41.9 L77.2 40.6 L74.5 39.1 L71.6 37.5 L68.8 35.7 L65.9 33.9 L62.9 32.0 L60.0 30.0 L57.1 28.0 L54.1 26.1 L51.2 24.3 L48.4 22.5 L45.5 20.9 L42.8 19.4 L40.1 18.1 L37.5 17.0 L35.0 16.1 L32.6 15.5 L30.3 15.1 L28.2 15.0 L26.2 15.1 L24.3 15.5 L22.6 16.1 L21.0 17.0 L19.6 18.1 L18.4 19.4 L17.4 20.9 L16.5 22.5 L15.9 24.3 L15.4 26.1 L15.1 28.0Z" /></svg><span class="inf-dots"><span class="inf-dot" style="--k:0"><i></i></span><span class="inf-dot" style="--k:1"><i></i></span><span class="inf-dot" style="--k:2"><i></i></span><span class="inf-dot" style="--k:3"><i></i></span><span class="inf-dot" style="--k:4"><i></i></span><span class="inf-dot" style="--k:5"><i></i></span><span class="inf-dot" style="--k:6"><i></i></span><span class="inf-dot" style="--k:7"><i></i></span><span class="inf-dot" style="--k:8"><i></i></span><span class="inf-dot" style="--k:9"><i></i></span><span class="inf-dot" style="--k:10"><i></i></span><span class="inf-dot" style="--k:11"><i></i></span><span class="inf-dot" style="--k:12"><i></i></span><span class="inf-dot" style="--k:13"><i></i></span><span class="inf-dot" style="--k:14"><i></i></span><span class="inf-dot" style="--k:15"><i></i></span><span class="inf-dot" style="--k:16"><i></i></span><span class="inf-dot" style="--k:17"><i></i></span><span class="inf-dot" style="--k:18"><i></i></span><span class="inf-dot" style="--k:19"><i></i></span><span class="inf-dot" style="--k:20"><i></i></span><span class="inf-dot" style="--k:21"><i></i></span><span class="inf-dot" style="--k:22"><i></i></span><span class="inf-dot" style="--k:23"><i></i></span></span></div>
+    <script>
+      // One lap of the light, then lift the dark veil. The lap and the lift both
+      // run on the compositor (see .lift in styles.css), so a phone busy building
+      // the 3D still switches on time. If the still is late, the light finishes
+      // the lap it is on; after 4 s the page shows without it.
+      (function () {
+        var d = document.documentElement, c = d.classList, LAP = 1600; // --p in styles.css
+        if (!c.contains("loading")) return;
+        var veil = document.querySelector(".veil"), loader = document.querySelector(".loader"), dot = document.querySelector(".inf-dot");
+        var img = document.querySelector(".poster img"), t0 = performance.now(), begun = false;
+        function run() {
+          var a = dot.getAnimations && dot.getAnimations()[0];
+          return a ? a.currentTime || 0 : performance.now() - t0;
+        }
+        function go() {
+          if (begun || !c.contains("loading")) return;
+          begun = true;
+          var t = run(), left = Math.max(1, Math.ceil(t / LAP)) * LAP - t;
+          window.openAt = performance.now() + left;
+          [veil, loader].forEach(function (n) {
+            n.style.setProperty("--left", left + "ms");
+            n.classList.add("lift");
+          });
+          c.remove("loading");
+          setTimeout(function () { veil.remove(); loader.remove(); }, left + 700);
+        }
+        window.openPage = go;
+        if (img.complete && img.naturalWidth) go();
+        else { img.addEventListener("load", go); img.addEventListener("error", go); }
+        setTimeout(go, 4000);
+        // no scrolling until React is in (it would jump back to the top)
+        setTimeout(function () { c.remove("early"); }, 8000);
+      })();
+    </script>
     <div id="root">
-      <picture class="poster" aria-hidden="true">
-        <source media="(orientation: portrait)" srcset="./hero-port.webp" />
-        <img src="./hero-land.webp" alt="" fetchpriority="low" />
-      </picture>
-      <div class="veil" aria-hidden="true"></div>
-      <div class="loader" aria-hidden="true"><svg viewBox="0 0 120 60" aria-hidden="true"><path class="inf-track" d="M15.0 30.0 L15.1 32.0 L15.4 33.9 L15.9 35.7 L16.5 37.5 L17.4 39.1 L18.4 40.6 L19.6 41.9 L21.0 43.0 L22.6 43.9 L24.3 44.5 L26.2 44.9 L28.2 45.0 L30.3 44.9 L32.6 44.5 L35.0 43.9 L37.5 43.0 L40.1 41.9 L42.8 40.6 L45.5 39.1 L48.4 37.5 L51.2 35.7 L54.1 33.9 L57.1 32.0 L60.0 30.0 L62.9 28.0 L65.9 26.1 L68.8 24.3 L71.6 22.5 L74.5 20.9 L77.2 19.4 L79.9 18.1 L82.5 17.0 L85.0 16.1 L87.4 15.5 L89.7 15.1 L91.8 15.0 L93.8 15.1 L95.7 15.5 L97.4 16.1 L99.0 17.0 L100.4 18.1 L101.6 19.4 L102.6 20.9 L103.5 22.5 L104.1 24.3 L104.6 26.1 L104.9 28.0 L105.0 30.0 L104.9 32.0 L104.6 33.9 L104.1 35.7 L103.5 37.5 L102.6 39.1 L101.6 40.6 L100.4 41.9 L99.0 43.0 L97.4 43.9 L95.7 44.5 L93.8 44.9 L91.8 45.0 L89.7 44.9 L87.4 44.5 L85.0 43.9 L82.5 43.0 L79.9 41.9 L77.2 40.6 L74.5 39.1 L71.6 37.5 L68.8 35.7 L65.9 33.9 L62.9 32.0 L60.0 30.0 L57.1 28.0 L54.1 26.1 L51.2 24.3 L48.4 22.5 L45.5 20.9 L42.8 19.4 L40.1 18.1 L37.5 17.0 L35.0 16.1 L32.6 15.5 L30.3 15.1 L28.2 15.0 L26.2 15.1 L24.3 15.5 L22.6 16.1 L21.0 17.0 L19.6 18.1 L18.4 19.4 L17.4 20.9 L16.5 22.5 L15.9 24.3 L15.4 26.1 L15.1 28.0Z" /></svg><span class="inf-dots"><span class="inf-dot" style="--k:0"><i></i></span><span class="inf-dot" style="--k:1"><i></i></span><span class="inf-dot" style="--k:2"><i></i></span><span class="inf-dot" style="--k:3"><i></i></span><span class="inf-dot" style="--k:4"><i></i></span><span class="inf-dot" style="--k:5"><i></i></span><span class="inf-dot" style="--k:6"><i></i></span><span class="inf-dot" style="--k:7"><i></i></span><span class="inf-dot" style="--k:8"><i></i></span><span class="inf-dot" style="--k:9"><i></i></span><span class="inf-dot" style="--k:10"><i></i></span><span class="inf-dot" style="--k:11"><i></i></span><span class="inf-dot" style="--k:12"><i></i></span><span class="inf-dot" style="--k:13"><i></i></span><span class="inf-dot" style="--k:14"><i></i></span><span class="inf-dot" style="--k:15"><i></i></span><span class="inf-dot" style="--k:16"><i></i></span><span class="inf-dot" style="--k:17"><i></i></span><span class="inf-dot" style="--k:18"><i></i></span><span class="inf-dot" style="--k:19"><i></i></span><span class="inf-dot" style="--k:20"><i></i></span><span class="inf-dot" style="--k:21"><i></i></span><span class="inf-dot" style="--k:22"><i></i></span><span class="inf-dot" style="--k:23"><i></i></span></span></div>
       <div class="hero-wash" aria-hidden="true"></div>
       <div class="scroller"><main><section class="panel hero">
         <p class="eyebrow">Miami, FL</p>
-        <h1>about Octavio</h1>
-        <p class="lead">I'm a sustainability designer and founder of Kiosco. I'm interested in bringing design, science and business together to make sustainable choices easier.</p>
+        <h1 data-es="sobre Octavio">about Octavio</h1>
+        <p class="lead" data-es="Soy diseñador en sustentabilidad y fundador de Kiosco. Me interesa unir diseño, ciencia y negocios para que elegir lo sustentable sea más fácil.">I'm a sustainability designer and founder of Kiosco. I'm interested in bringing design, science and business together to make sustainable choices easier.</p>
       </section><!-- resume and projects: filled in from src/content.ts by vite.config.ts --></main></div>
     </div>
+    <script>
+      // Spanish visitors: the opening words before React is in. Same order as
+      // initialLang() in src/content.ts.
+      (function () {
+        var q = /[?&]lang=(en|es)\b/.exec(location.search), l = q && q[1];
+        try { l = l || localStorage.getItem("lang"); } catch (e) {}
+        if (l !== "en" && l !== "es") l = /^es/i.test(navigator.language) ? "es" : "en";
+        if (l !== "es") return;
+        document.documentElement.lang = "es";
+        document.querySelectorAll("[data-es]").forEach(function (n) { n.textContent = n.getAttribute("data-es"); });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

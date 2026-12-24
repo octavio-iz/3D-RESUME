@@ -117,14 +117,15 @@ export function AmericasMap({ p, ry }: { p: V3; ry: number }) {
         <meshStandardMaterial map={tex} roughness={0.85} />
       </mesh>
       {/* small flag stickers slapped on the poster's right edge */}
-      <FlagSticker code="ca" p={[0.34, 0.3, 0.004]} rz={0.12} />
-      <FlagSticker code="us" p={[0.355, 0.16, 0.005]} rz={-0.08} />
-      <FlagSticker code="ar" p={[0.33, 0.02, 0.006]} rz={0.18} />
+      <FlagSticker code="ca" p={[0.318, 0.312, 0.004]} rz={0.12} />
+      <FlagSticker code="us" p={[0.328, 0.16, 0.005]} rz={-0.08} />
+      <FlagSticker code="ar" p={[0.31, 0.004, 0.006]} rz={0.18} />
     </group>
   );
 }
 
-// A small glossy vinyl sticker of a flag, with a white die-cut border.
+// A small glossy vinyl sticker of a flag, with a white die-cut border
+// (50% bigger, Ocee, Dec 24).
 function FlagSticker({ code, p, rz }: { code: "ca" | "us" | "ar"; p: V3; rz: number }) {
   const tex = useMemo(
     () =>
@@ -145,7 +146,7 @@ function FlagSticker({ code, p, rz }: { code: "ca" | "us" | "ar"; p: V3; rz: num
   );
   return (
     <mesh position={p} rotation={[0, 0, rz]}>
-      <planeGeometry args={[0.11, 0.077]} />
+      <planeGeometry args={[0.165, 0.1155]} />
       <meshStandardMaterial map={tex} roughness={0.25} transparent />
     </mesh>
   );

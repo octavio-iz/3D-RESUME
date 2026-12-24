@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { LITE } from "../lite";
 import { onActiveIndex } from "../scroll";
+import { onDrawn } from "./drawn";
 
-// On phones, mounts its children only a few seconds after the scene first
-// draws (or as soon as the visitor scrolls to `atStop`), so loading and
-// decoding the avatar models doesn't hold up the first swipes. Desktop
-// mounts at once.
+// Mounts its children only once the scene is on screen, so downloading and
+// decoding the avatar models never holds up the first view. Phones wait a few
+// seconds more (or until the visitor scrolls to `atStop`), so it doesn't hold
+// up the first swipes either.
 export function Deferred({
   children,
   fallback = null,
@@ -17,12 +18,18 @@ export function Deferred({
   ms?: number;
   atStop?: number;
 }) {
-  const [on, setOn] = useState(!LITE);
+  const [on, setOn] = useState(false);
   useEffect(() => {
     if (on) return;
-    const id = window.setTimeout(() => setOn(true), ms);
-    const off = atStop === undefined ? () => {} : onActiveIndex((i) => i >= atStop && setOn(true));
+    let id = 0;
+    let off = () => {};
+    const offDrawn = onDrawn(() => {
+      if (!LITE) return setOn(true);
+      id = window.setTimeout(() => setOn(true), ms);
+      if (atStop !== undefined) off = onActiveIndex((i) => i >= atStop && setOn(true));
+    });
     return () => {
+      offDrawn();
       window.clearTimeout(id);
       off();
     };

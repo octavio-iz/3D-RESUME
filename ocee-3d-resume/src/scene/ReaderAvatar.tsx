@@ -248,5 +248,3 @@ export function ReaderAvatar({ position }: { position: V3 }) {
     </group>
   );
 }
-
-if (!LITE) useGLTF.preload(READER_URL);

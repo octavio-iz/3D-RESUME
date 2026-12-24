@@ -6,6 +6,7 @@ import { reducedMotion, scrollState } from "../scroll";
 const target = new THREE.Vector3();
 const targetLook = new THREE.Vector3();
 const portraitLook = new THREE.Vector3();
+const portraitPos = new THREE.Vector3();
 import { STOPS, smooth, stops } from "./stops";
 
 // Where the camera is looking right now; the depth-of-field pass focuses here.
@@ -45,6 +46,8 @@ export function CameraRig() {
     if (f > 0) {
       portraitLook.lerpVectors(stops[i].mlook, stops[i + 1].mlook, t);
       targetLook.lerp(portraitLook, f);
+      portraitPos.lerpVectors(stops[i].mpos, stops[i + 1].mpos, t);
+      target.lerp(portraitPos, f);
     }
     if (f > 0) target.sub(targetLook).multiplyScalar(1 + 0.4 * f).add(targetLook);
     // A little parallax from the mouse.

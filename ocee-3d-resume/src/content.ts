@@ -6,6 +6,11 @@
 
 export type Lang = "en" | "es";
 
+// A line on a card: plain text, or text followed by a small arrow that opens
+// the project it's about (same address as in `works`; `name` is for the
+// arrow's label).
+export type Point = string | { text: string; name: string; href: string };
+
 // Exactly five entries, one per camera stop. Each stop looks at a part of the
 // house, in this order: kiosco, front door, solar roof, community garden,
 // mango tree bench. `spot` is the name of that part.
@@ -15,7 +20,7 @@ export type ResumeEntry = {
   role: string;
   org: string;
   orgHref?: string; // makes the organisation line a link
-  points: string[];
+  points: Point[];
 };
 
 // href "" means no link yet: the card shows without being clickable.
@@ -52,6 +57,9 @@ export type Copy = {
     motionOff: string;
     newTab: string;
     langLabel: string;
+    // the last line, above the credit: asks for the résumé by email
+    resumeAsk: string;
+    resumeMail: string;
     credit: string;
     // the prompt under the projects block on the last stop
     keepScrolling: string;
@@ -60,6 +68,8 @@ export type Copy = {
     fullPage: string;
     // the link label on the right of each project row
     open: string;
+    // spoken for the arrow after a project on a card
+    openProject: (name: string) => string;
     // read out while the 3D loads
     loading: string;
     // the short scroll prompt at the bottom of the screen
@@ -102,7 +112,7 @@ const en: Copy = {
       // no link on the kiosco card (Ocee, Dec 21)
       points: [
         "Lifestyle brand: tees, caps, totes, prints and art.",
-        "Sets each drop's sustainability stack: the material, print and packaging.",
+        { text: "Sets each drop's sustainability stack: the material, print and packaging.", name: "The sustainability stack", href: "./sustainability-stack/?lang=en" },
         "A small-batch lab: 13 releases since July 2025, seven of them artist collabs.",
       ],
     },
@@ -127,9 +137,9 @@ const en: Copy = {
       role: "Sustainability, data, design",
       org: "Independent projects",
       points: [
-        "El Niño Américas: a bilingual public map of the 2026–27 El Niño in 20 regions, with weekly data from NOAA, the UN and national agencies.",
-        "Interstellar Object Tracker: a 3D map of the three known interstellar objects.",
-        "La Copa Caliente: a bilingual dashboard that scores all 104 matches of the 2026 World Cup by host-city heat.",
+        { text: "El Niño Américas: a bilingual public map of the 2026–27 El Niño in 20 regions, with weekly data from NOAA, the UN and national agencies.", name: "El Niño Américas", href: "./el-nino-americas/?lang=en" },
+        { text: "Interstellar Object Tracker: a 3D map of the three known interstellar objects.", name: "Interstellar Object Tracker", href: "./interstellar/?lang=en" },
+        { text: "La Copa Caliente: a bilingual dashboard that scores all 104 matches of the 2026 World Cup by host-city heat.", name: "La Copa Caliente", href: "https://octavio-iz.github.io/Copa-Caliente/" },
       ],
     },
     {
@@ -246,11 +256,14 @@ const en: Copy = {
     motionOff: "Motion paused",
     newTab: "(opens in a new tab)",
     langLabel: "Language",
+    resumeAsk: "Want my résumé?",
+    resumeMail: "Email me",
     credit: "© 2026 Kiosco Studios",
     keepScrolling: "Keep scrolling",
     close: "Close",
     fullPage: "Open full page",
     open: "Visit",
+    openProject: (n) => `Open ${n}`,
     loading: "Loading the 3D scene",
     scroll: "Scroll",
   },
@@ -284,7 +297,7 @@ const es: Copy = {
       // no link on the kiosco card (Ocee, Dec 21)
       points: [
         "Marca de estilo de vida: remeras, gorras, totes, láminas y arte.",
-        "Defino el stack de sustentabilidad de cada colección: material, estampado y empaque.",
+        { text: "Defino el stack de sustentabilidad de cada colección: material, estampado y empaque.", name: "El stack de sustentabilidad", href: "./sustainability-stack/?lang=es" },
         "Un laboratorio de tiradas chicas: 13 lanzamientos desde julio de 2025, siete con artistas.",
       ],
     },
@@ -307,9 +320,9 @@ const es: Copy = {
       role: "Sustentabilidad, datos, diseño",
       org: "Proyectos independientes",
       points: [
-        "El Niño Américas: un mapa público bilingüe de El Niño 2026–27 en 20 regiones, con datos semanales de NOAA, la ONU y agencias nacionales.",
-        "Rastreador de objetos interestelares: un mapa 3D de los tres que se conocen.",
-        "La Copa Caliente: un panel bilingüe que puntúa los 104 partidos del Mundial 2026 según el calor en cada ciudad sede.",
+        { text: "El Niño Américas: un mapa público bilingüe de El Niño 2026–27 en 20 regiones, con datos semanales de NOAA, la ONU y agencias nacionales.", name: "El Niño Américas", href: "./el-nino-americas/?lang=es" },
+        { text: "Rastreador de objetos interestelares: un mapa 3D de los tres que se conocen.", name: "Rastreador de objetos interestelares", href: "./interstellar/?lang=es" },
+        { text: "La Copa Caliente: un panel bilingüe que puntúa los 104 partidos del Mundial 2026 según el calor en cada ciudad sede.", name: "La Copa Caliente", href: "https://octavio-iz.github.io/Copa-Caliente/" },
       ],
     },
     {
@@ -417,11 +430,14 @@ const es: Copy = {
     motionOff: "Movimiento en pausa",
     newTab: "(se abre en una pestaña nueva)",
     langLabel: "Idioma",
+    resumeAsk: "¿Querés mi CV?",
+    resumeMail: "Escribime",
     credit: "© 2026 Kiosco Studios",
     keepScrolling: "Seguí deslizando",
     close: "Cerrar",
     fullPage: "Abrir la página",
     open: "Visitar",
+    openProject: (n) => `Abrir ${n}`,
     loading: "Cargando la escena 3D",
     scroll: "Deslizá",
   },
