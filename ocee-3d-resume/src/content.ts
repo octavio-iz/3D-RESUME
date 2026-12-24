@@ -24,9 +24,10 @@ export type ResumeEntry = {
 };
 
 // href "" means no link yet: the card shows without being clickable.
+// data: one small line naming the data sources, in the dashboard's own words (Ocee, Dec 24)
 // detail: the second line on the projects sheet; thumb: its picture (in public/thumbs)
 // `group` sits on the first project of each group and becomes its small heading
-export type Work = { group?: string; title: string; description: string; detail: string; thumb: string; tags: string[]; href: string };
+export type Work = { group?: string; title: string; description: string; detail: string; data?: string; thumb: string; tags: string[]; href: string };
 
 export type Copy = {
   profile: {
@@ -162,6 +163,7 @@ const en: Copy = {
       title: "La Copa Caliente",
       description: "How hot was each match of the 2026 World Cup? All 104, scored against each host city’s own normal.",
       detail: "Each score is how far the gameday high ran above the city’s 1961–1990 normal (ERA5). 16 host cities, a trend chart and a newsfeed, in English and Spanish.",
+      data: "Data: ERA5 via Open-Meteo, and FIFA’s match calendar.",
       thumb: "./thumbs/copa-caliente.webp",
       tags: ["Climate data", "Sports & climate", "D3.js", "Data visualization"],
       href: "https://octavio-iz.github.io/Copa-Caliente/",
@@ -170,7 +172,8 @@ const en: Copy = {
       // the page is public/el-nino-americas/index.html: keep its facts in step
       title: "El Niño Américas",
       description: "Where the 2026–27 El Niño is hitting, and who is most at risk, in 20 regions of the Americas. Updated every week.",
-      detail: "Color the map by hazard or by risk to people, and follow the event against NOAA’s forecast. Data from NOAA, the UN and national agencies.",
+      detail: "Color the map by hazard or by risk to people, and follow the event against NOAA’s forecast.",
+      data: "Data: NOAA, INFORM, UN OCHA, IPC and Peru’s ENFEN.",
       thumb: "./thumbs/el-nino.webp",
       tags: ["Climate", "Data viz", "Bilingual"],
       href: "./el-nino-americas/?lang=en",
@@ -344,6 +347,7 @@ const es: Copy = {
       title: "La Copa Caliente",
       description: "¿Cuánto calor hizo en cada partido del Mundial 2026? Los 104, comparados con lo normal en cada ciudad sede.",
       detail: "El puntaje es cuánto superó la máxima del día a la normal de 1961–1990 de la ciudad (ERA5). 16 sedes, un gráfico de tendencia y noticias, en inglés y español.",
+      data: "Datos: ERA5 vía Open-Meteo y el calendario de FIFA.",
       thumb: "./thumbs/copa-caliente.webp",
       tags: ["Datos climáticos", "Deporte y clima", "D3.js", "Visualización de datos"],
       href: "https://octavio-iz.github.io/Copa-Caliente/",
@@ -351,7 +355,8 @@ const es: Copy = {
     {
       title: "El Niño Américas",
       description: "Dónde está pegando El Niño 2026–27 y quiénes corren más riesgo, en 20 regiones de América. Se actualiza cada semana.",
-      detail: "Mirá el mapa por amenaza o por riesgo para la gente, y seguí el evento frente al pronóstico de NOAA. Datos de NOAA, la ONU y agencias nacionales.",
+      detail: "Mirá el mapa por amenaza o por riesgo para la gente, y seguí el evento frente al pronóstico de NOAA.",
+      data: "Datos: NOAA, INFORM, OCHA de la ONU, IPC y ENFEN de Perú.",
       thumb: "./thumbs/el-nino.webp",
       tags: ["Clima", "Visualización de datos", "Bilingüe"],
       href: "./el-nino-americas/?lang=es",

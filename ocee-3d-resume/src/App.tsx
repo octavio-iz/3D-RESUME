@@ -23,6 +23,7 @@ function RowBody({ w, id, open }: { w: Work; id: number; open?: string }) {
         <h3 id={`p-${id}`}>{w.title}</h3>
         <p className="row-line" id={`d-${id}`}>{w.description}</p>
         <p className="row-line row-detail">{w.detail}</p>
+        {w.data && <p className="row-data">{w.data}</p>}
         {/* skill pills (Ocee, Dec 21: back under the two lines) */}
         <div className="tags">
           {w.tags.map((t) => (
