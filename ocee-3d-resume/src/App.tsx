@@ -262,7 +262,7 @@ export default function App() {
 
           {resume.map((r, i) => (
             <section className="panel" key={i} aria-label={STOP_NAMES[i + 1]}>
-              <article className="card">
+              <article className={`card fades${active === i + 1 ? " in" : ""}`}>
                 <h2>{r.role}</h2>
                 <p className="org">
                   {r.orgHref ? (
