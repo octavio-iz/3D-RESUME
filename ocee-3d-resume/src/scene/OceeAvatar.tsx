@@ -308,4 +308,3 @@ const REST_Y = 1.065;
 const KIOSCO_X = -1.75; // where he stands along the street
 
 // start fetching as soon as the 3D scene's code arrives
-if (!LITE) useGLTF.preload(AVATAR_URL);

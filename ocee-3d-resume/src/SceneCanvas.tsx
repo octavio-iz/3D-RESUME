@@ -7,6 +7,7 @@ import { onScrollMove, reducedMotion, popup, scrollState } from "./scroll";
 import { carShadow } from "./scene/Citroen2CV";
 import { WarmUp } from "./scene/WarmUp";
 import { refreshSunShadow, takeSunShadow } from "./scene/sunShadow";
+import { markDrawn } from "./scene/drawn";
 
 import { LITE } from "./lite";
 export { LITE };
@@ -70,7 +71,7 @@ export default SceneCanvas;
 // open in its pop-up.
 const resting = () => popup.open || (scrollState.occluded && !carShadow.live);
 
-// Lifts the loader once the first two frames are on screen.
+// Fades the scene in once the first two frames are on screen.
 function FirstFrames({ onDrawn }: { onDrawn: () => void }) {
   const { invalidate } = useThree();
   const cb = useRef(onDrawn);
@@ -79,7 +80,11 @@ function FirstFrames({ onDrawn }: { onDrawn: () => void }) {
   useFrame(() => {
     const need = LITE ? 1 : 2;
     if (++drawn.current < need) invalidate();
-    else if (drawn.current === need) requestAnimationFrame(() => cb.current());
+    else if (drawn.current === need)
+      requestAnimationFrame(() => {
+        cb.current();
+        markDrawn();
+      });
   });
   return null;
 }
