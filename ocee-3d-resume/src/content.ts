@@ -139,7 +139,7 @@ const en: Copy = {
       org: "Independent projects",
       points: [
         { text: "El Niño Américas: a bilingual public map of the 2026–27 El Niño in 20 regions, with weekly data from NOAA, the UN and national agencies.", name: "El Niño Américas", href: "./el-nino-americas/?lang=en" },
-        { text: "Interstellar Object Tracker: a 3D map of the three known interstellar objects.", name: "Interstellar Object Tracker", href: "./interstellar/?lang=en" },
+        { text: "Interstellar Object Tracker: a true-scale 3D map of the three known objects from other stars.", name: "Interstellar Object Tracker", href: "./interstellar/?lang=en" },
         { text: "La Copa Caliente: a bilingual dashboard that scores all 104 matches of the 2026 World Cup by host-city heat.", name: "La Copa Caliente", href: "https://octavio-iz.github.io/Copa-Caliente/" },
       ],
     },
@@ -182,9 +182,9 @@ const en: Copy = {
       // the page is public/interstellar/index.html: keep its facts in step
       title: "Interstellar Object Tracker",
       description: "Three known objects have come from other stars. See where each one is today.",
-      detail: "A 3D map built on NASA JPL orbit data, with each object’s speed and distance from the Sun, two candidate meteors and the outlook for the Rubin Observatory.",
+      detail: "One true-scale 3D map from NASA JPL orbit data, with how we know they came from other stars and a forecast of how many more the Rubin Observatory may find. Light and dark versions.",
       thumb: "./thumbs/interstellar.webp",
-      tags: ["Astronomy", "3D map", "Three.js"],
+      tags: ["Astronomy", "3D map", "Data viz"],
       href: "./interstellar/?lang=en",
     },
     {
@@ -324,7 +324,7 @@ const es: Copy = {
       org: "Proyectos independientes",
       points: [
         { text: "El Niño Américas: un mapa público bilingüe de El Niño 2026–27 en 20 regiones, con datos semanales de NOAA, la ONU y agencias nacionales.", name: "El Niño Américas", href: "./el-nino-americas/?lang=es" },
-        { text: "Rastreador de objetos interestelares: un mapa 3D de los tres que se conocen.", name: "Rastreador de objetos interestelares", href: "./interstellar/?lang=es" },
+        { text: "Rastreador de objetos interestelares: un mapa 3D a escala real de los tres que se conocen.", name: "Rastreador de objetos interestelares", href: "./interstellar/?lang=es" },
         { text: "La Copa Caliente: un panel bilingüe que puntúa los 104 partidos del Mundial 2026 según el calor en cada ciudad sede.", name: "La Copa Caliente", href: "https://octavio-iz.github.io/Copa-Caliente/" },
       ],
     },
@@ -364,9 +364,9 @@ const es: Copy = {
     {
       title: "Rastreador de objetos interestelares",
       description: "Se conocen tres objetos que llegaron de otras estrellas. Mirá dónde está hoy cada uno.",
-      detail: "Un mapa 3D con datos de órbita de NASA JPL: la velocidad y la distancia al Sol de cada objeto, dos meteoros candidatos y lo que podría encontrar el Observatorio Rubin.",
+      detail: "Un mapa 3D a escala real con datos de órbita de NASA JPL, cómo sabemos que vienen de otras estrellas y cuántos más podría encontrar el Observatorio Rubin. En versión clara y oscura.",
       thumb: "./thumbs/interstellar.webp",
-      tags: ["Astronomía", "Mapa 3D", "Three.js"],
+      tags: ["Astronomía", "Mapa 3D", "Visualización de datos"],
       href: "./interstellar/?lang=es",
     },
     {

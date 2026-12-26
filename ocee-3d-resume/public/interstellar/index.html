@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Interstellar Object Tracker · Octavio Izaurralde</title>
-<meta name="description" content="3D map of the three known interstellar objects, using NASA JPL orbit data. Shows where each one is today, and how many more the Rubin Observatory may find.">
+<meta name="description" content="One true-scale map of the three known objects from other stars, using NASA JPL orbit data. Shows how each one came in, where it is today, and how many more the Rubin Observatory may find.">
 <link rel="canonical" href="https://octavio-iz.github.io/3D-RESUME/interstellar/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://octavio-iz.github.io/3D-RESUME/interstellar/">
 <meta property="og:title" content="Interstellar Object Tracker · Octavio Izaurralde">
-<meta property="og:description" content="3D map of the three known interstellar objects, using NASA JPL orbit data. Shows where each one is today, and how many more the Rubin Observatory may find.">
+<meta property="og:description" content="One true-scale map of the three known objects from other stars, using NASA JPL orbit data. Shows how each one came in, where it is today, and how many more the Rubin Observatory may find.">
 <meta property="og:image" content="https://octavio-iz.github.io/3D-RESUME/interstellar/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -58,6 +58,7 @@ p{margin:0 0 14px;max-width:56ch}
 .view .body{padding:14px 16px 16px}
 .view b{display:block;font-size:15px;font-weight:600;margin-bottom:4px}
 .view span{display:block;font-size:14px;line-height:1.45;color:var(--dim)}
+.past{margin:22px 0 40px}
 .hood{padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--line)}
 dl{margin:0;border-top:1px solid var(--line)}
 dl div{display:grid;grid-template-columns:10em minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -121,6 +122,14 @@ dialog img{display:block;width:100%;max-height:74vh;object-fit:contain;backgroun
     <div class="views" id="views"></div>
   </section>
 
+  <section class="sec" id="past-versions">
+    <h2 data-t="verH"></h2>
+    <p data-t="verP"></p>
+    <div class="views past" id="past"></div>
+    <h2 data-t="gainsH"></h2>
+    <dl id="gains"></dl>
+  </section>
+
   <section class="sec hood">
     <h2 data-t="hoodH"></h2>
     <dl id="specs"></dl>
@@ -137,65 +146,105 @@ dialog img{display:block;width:100%;max-height:74vh;object-fit:contain;backgroun
 </dialog>
 
 <script>
-// Facts checked against src/content.ts and live Interstellar Object Tracker app (Dec 22, 2026).
+// Facts checked against src/content.ts and live Interstellar Object Tracker app (Dec 26, 2026).
 const T = {
   en: {
     back: "Projects", group: "Language", newTab: "(opens in a new tab)", close: "Close",
     title: "Interstellar Object Tracker",
-    tags: ["Astronomy", "3D map", "Three.js"],
-    lead: "3D map of the three known interstellar objects, using NASA JPL orbit data. Shows where each one is today, and how many more the Rubin Observatory may find.",
-    cta: "Launch 3D tracker ↗",
-    heroAlt: "Interstellar Object Tracker dashboard showing 3I/ATLAS today, a Three.js 3D solar-system orbit map, the watchlist, and the 2017–2025 discovery timeline",
+    tags: ["Astronomy", "3D map", "Data viz"],
+    lead: "One true-scale map of the three known objects from other stars, using NASA JPL orbit data. Shows how each one came in, where it is today, and how many more the Rubin Observatory may find.",
+    cta: "Open the tracker ↗",
+    heroAlt: "Interstellar Object Tracker in its light version: three colored paths cross the planets' orbits on a white map, with a close-up of the inner planets, a forecast graph and a short explanation at the side",
     probK: "Problem",
-    probP: "Visitors from other stars usually live in raw orbital-element tables and scattered journal papers, making it hard to picture their hyperbolic paths, current speed or how rare discoveries have been.",
+    probP: "Visitors from other stars usually live in tables of orbital numbers and scattered papers. It's hard to picture how they came through, how fast they're going, or how rare finding one has been.",
     appK: "Approach",
-    appP: "Built an interactive Three.js solar-system map that computes today's distance and speed right in the browser using the two-body hyperbolic Kepler equation from NASA JPL elements, paired with a watchlist, 2017–2025 timeline and Rubin Observatory outlook.",
+    appP: "One map drawn from the published orbits, at true scale, with every planet named and arrows for in and out. Thick lines are what telescopes saw; thin lines are worked out from the orbit. Explanations, numbers, news and sources each get their own tab.",
     outK: "What shipped",
-    outP: "A live browser observatory tracking 1I/'Oumuamua, 2I/Borisov, 3I/ATLAS and two disputed candidate meteors (IM1, IM2), with transparent methods and numbered citations to primary scientific papers.",
+    outP: "A live page that works out today's distance and speed of 1I/ʻOumuamua, 2I/Borisov and 3I/ATLAS in the browser, plots the forecast for Rubin's 10-year survey, and follows each visitor's light or dark setting.",
     viewsH: "Key views",
     viewsHint: "Click any view to enlarge",
     views: [
-      ["data", "Orbital elements table", "Full J2000 heliocentric ecliptic elements from NASA JPL's Small-Body Database for all three confirmed visitors and two candidate interstellar meteors.", "Data tab displaying J2000 orbital elements for 1I/'Oumuamua, 2I/Borisov, 3I/ATLAS, IM1 and IM2"],
-      ["news", "News & arrival watch", "Curated scientific findings from JWST, ESO, ALMA, ESA and the Vera C. Rubin Observatory, tracking whether a fourth interstellar visitor has been confirmed.", "News tab listing arrival watch status and sourced findings from JWST, ESO, ALMA and Rubin Observatory"],
-      ["sources", "Sources & methods", "Documents the browser-side hyperbolic Kepler solver and lists every primary source: JPL, Minor Planet Center, NASA, ESA, ESO, Rubin and peer-reviewed papers.", "Sources and methods tab explaining the Kepler solver and listing numbered scientific citations"],
+      ["dark", "Light and dark", "The same page in two versions. It follows the setting on each visitor's phone or computer, and changes with it.", "Dark version of the tracker: the three paths in amber, blue and pink on a near-black map"],
+      ["explained", "How we know", "Speed against distance shows why the Sun can't hold them, next to how much it bent each path.", "Explained tab: a chart of each object's speed above the Sun's escape limit, and four small drawings of how far each path was bent"],
+      ["data", "The numbers, and what they mean", "Today's distance, speed and orbit for each object, with a plain sentence beside every number.", "Data tab: a table of distance, speed, tilt and bend for the three objects with a What it means column, bars of today's speed and a forecast graph"],
+    ],
+    verH: "Past versions",
+    verP: "Three earlier versions of the same tracker. The pictures were taken from each version's own code on December 26, 2026, so all of them show that day's distances.",
+    past: [
+      ["v1", "Version 1", "First upload, December 20, 2026: a mission-control look, with small capitals, glowing lines and five panels.", "Version 1: a dark dashboard with a 3D orbit map, a live watchlist, a discovery timeline and an instruments panel"],
+      ["v2", "Version 2", "December 20, 2026: facts rechecked, a Sources tab with numbered links, larger plain labels and fewer panels.", "Version 2: the same dashboard in neutral grays with plain labels, a wider timeline and a Sources tab"],
+      ["v3", "Version 3", "Live until December 26, 2026: a key finding and Rubin's outlook at the top, and a darker map so the paths stand out.", "Version 3: the dashboard with a key finding in the top panel, a darker 3D map and forecast numbers beside the timeline"],
+    ],
+    gainsH: "What changed in version 4",
+    gains: [
+      ["One map first", "The map fills the page, with a short explanation at the side. Version 3 shared the screen between a headline panel, a map, a watchlist and a timeline."],
+      ["Paths you can follow", "Arrows show each object coming in and going out, with the constellation it came from. Every planet is named, and a close-up shows the inner ones."],
+      ["Real orbits", "Planets now move on their true elliptical orbits. Circles in version 3 put 3I/ATLAS 0.32 AU from Mars at its closest; the real figure is 0.19 AU."],
+      ["Forecast", "A graph of the total found so far fans out to the 6 to 51 more expected by 2036."],
+      ["Right now", "A box says whether there is a new candidate, and the date it was checked."],
+      ["Explanations", "How we know they came from other stars has its own tab. The numbers moved to Data, each with what it means."],
+      ["Light and dark", "White paper by day, near-black by night, following each visitor's setting. Earlier versions were dark only."],
+      ["Phones", "Tabs sit at the bottom within thumb's reach, and buttons are at least 44 pixels tall, following Apple's interface guidelines."],
+      ["One file", "Fonts, data and drawing code are all inside the page, so it loads nothing from other sites."],
     ],
     hoodH: "Under the hood",
     specs: [
-      ["Objects tracked", "3 confirmed interstellar objects (1I/'Oumuamua, 2I/Borisov, 3I/ATLAS) + 2 candidate interstellar meteors (IM1, IM2)"],
-      ["Orbit math", "Two-body hyperbolic Kepler equation solved in the browser via Newton's method for today's position and speed"],
+      ["Objects tracked", "3 confirmed interstellar objects: 1I/ʻOumuamua, 2I/Borisov and 3I/ATLAS. Two disputed meteors (IM1, IM2) are explained but not mapped."],
+      ["Orbit math", "Two-body Kepler equation solved in the browser with Newton's method, for the objects, the planets and Halley's Comet"],
       ["Data sources", "NASA JPL Small-Body Database (J2000), Minor Planet Center, NASA, ESA, ESO, Rubin Observatory and peer-reviewed papers"],
-      ["3D & views", "Three.js interactive orbital map (with galactic frame toggle), live watchlist, 2017–2025 timeline, Data, News and Sources"],
-      ["Verification", "Primary sources first; unconfirmed detections explicitly labeled as candidates"],
+      ["Views", "3D, top and side, an inner-planets close-up, the galactic plane, and a Play button that runs the three visits"],
+      ["Built with", "Plain JavaScript, Canvas and SVG in one HTML file. Works with a keyboard and with reduced motion."],
+      ["Updates", "Positions are worked out live. News, forecasts and the Right now box are checked by hand and dated."],
       ["Live site", '<a href="https://octavio-iz.github.io/Interstellar-object-tracker/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px">octavio-iz.github.io/Interstellar-object-tracker/</a>'],
     ],
   },
   es: {
     back: "Proyectos", group: "Idioma", newTab: "(se abre en una pestaña nueva)", close: "Cerrar",
     title: "Rastreador de objetos interestelares",
-    tags: ["Astronomía", "Mapa 3D", "Three.js"],
-    lead: "Mapa 3D de los tres objetos interestelares conocidos, con datos de órbita de NASA JPL. Muestra dónde está cada uno hoy y cuántos más podría encontrar el Observatorio Rubin.",
-    cta: "Abrir mapa 3D ↗",
-    heroAlt: "Panel del Rastreador de objetos interestelares mostrando 3I/ATLAS hoy, el mapa 3D en Three.js, la lista de seguimiento y la línea de tiempo 2017–2025",
+    tags: ["Astronomía", "Mapa 3D", "Visualización de datos"],
+    lead: "Un solo mapa a escala real de los tres objetos conocidos que llegaron de otras estrellas, con datos de órbita de NASA JPL. Muestra cómo entró cada uno, dónde está hoy y cuántos más podría encontrar el Observatorio Rubin.",
+    cta: "Abrir el rastreador (en inglés) ↗",
+    heroAlt: "Rastreador de objetos interestelares en su versión clara: tres trayectorias de color cruzan las órbitas de los planetas sobre un mapa blanco, con un primer plano de los planetas interiores, un gráfico de pronóstico y una explicación breve al costado",
     probK: "Problema",
-    probP: "Los visitantes de otras estrellas suelen quedar en tablas de efemérides y artículos dispersos, lo que vuelve difícil visualizar sus trayectorias hiperbólicas, su velocidad actual o la escala de su viaje.",
+    probP: "Los visitantes de otras estrellas suelen quedar en tablas de números orbitales y artículos dispersos. Cuesta imaginar cómo pasaron, a qué velocidad van o qué raro ha sido encontrar uno.",
     appK: "Enfoque",
-    appP: "Construí un mapa 3D interactivo en Three.js que calcula la posición y velocidad de hoy directo en el navegador resolviendo la ecuación hiperbólica de Kepler con datos de NASA JPL, junto a una watchlist, línea de tiempo 2017–2025 y proyecciones del Observatorio Rubin.",
+    appP: "Un mapa dibujado con las órbitas publicadas, a escala real, con cada planeta nombrado y flechas de entrada y salida. Las líneas gruesas son lo que vieron los telescopios; las finas se calculan con la órbita. Las explicaciones, los números, las noticias y las fuentes tienen cada uno su pestaña.",
     outK: "Qué se publicó",
-    outP: "Un observatorio web que sigue a 1I/'Oumuamua, 2I/Borisov, 3I/ATLAS y dos meteoros candidatos (IM1, IM2), con metodología transparente y citas numeradas a fuentes científicas primarias.",
+    outP: "Una página en vivo que calcula en el navegador la distancia y la velocidad de hoy de 1I/ʻOumuamua, 2I/Borisov y 3I/ATLAS, grafica el pronóstico para los 10 años del Observatorio Rubin y sigue el modo claro u oscuro de cada visitante.",
     viewsH: "Vistas clave",
     viewsHint: "Tocá cualquier vista para ampliarla",
     views: [
-      ["data", "Tabla de elementos orbitales", "Elementos heliocéntricos J2000 de la base de datos de NASA JPL para los tres visitantes confirmados y dos meteoros interestelares candidatos.", "Pestaña de Datos con los elementos orbitales J2000 de 1I/'Oumuamua, 2I/Borisov, 3I/ATLAS, IM1 e IM2"],
-      ["news", "Noticias y vigilancia de llegadas", "Hallazgos verificados de JWST, ESO, ALMA, ESA y el Observatorio Rubin, siguiendo si se confirma un cuarto visitante interestelar.", "Pestaña de Noticias con el estado de vigilancia y hallazgos citados de JWST, ESO, ALMA y Rubin"],
-      ["sources", "Fuentes y metodología", "Explica el cálculo hiperbólico de Kepler en el navegador y lista cada fuente primaria: JPL, Minor Planet Center, NASA, ESA, ESO, Rubin y papers.", "Pestaña de Fuentes y metodología explicando el cálculo de Kepler y listando citas numeradas"],
+      ["dark", "Claro y oscuro", "La misma página en dos versiones. Sigue la configuración del celular o la computadora de cada visitante, y cambia con ella.", "Versión oscura del rastreador: las tres trayectorias en ámbar, azul y rosa sobre un mapa casi negro"],
+      ["explained", "Cómo lo sabemos", "La velocidad según la distancia muestra por qué el Sol no puede retenerlos, junto a cuánto desvió cada trayectoria.", "Pestaña Explained: un gráfico con la velocidad de cada objeto por encima del límite de escape del Sol y cuatro dibujos de cuánto se desvió cada trayectoria"],
+      ["data", "Los números y qué significan", "La distancia, la velocidad y la órbita de cada objeto hoy, con una frase clara junto a cada número.", "Pestaña Data: una tabla con distancia, velocidad, inclinación y desvío de los tres objetos y una columna que explica cada número, barras de velocidad y un gráfico de pronóstico"],
+    ],
+    verH: "Versiones anteriores",
+    verP: "Tres versiones anteriores del mismo rastreador. Las imágenes se tomaron del código de cada versión el 26 de diciembre de 2026, así que todas muestran las distancias de ese día.",
+    past: [
+      ["v1", "Versión 1", "Primera publicación, 20 de diciembre de 2026: estilo centro de control, con mayúsculas pequeñas, líneas con brillo y cinco paneles.", "Versión 1: un panel oscuro con mapa orbital 3D, lista de seguimiento, línea de tiempo y un panel de instrumentos"],
+      ["v2", "Versión 2", "20 de diciembre de 2026: datos revisados, una pestaña de Fuentes con enlaces numerados, textos más grandes y claros, y menos paneles.", "Versión 2: el mismo panel en grises neutros, con textos simples, una línea de tiempo más ancha y una pestaña de Fuentes"],
+      ["v3", "Versión 3", "En línea hasta el 26 de diciembre de 2026: un hallazgo clave y las proyecciones de Rubin arriba, y un mapa más oscuro para que se destaquen las trayectorias.", "Versión 3: el panel con un hallazgo clave arriba, un mapa 3D más oscuro y cifras de pronóstico junto a la línea de tiempo"],
+    ],
+    gainsH: "Qué cambió en la versión 4",
+    gains: [
+      ["Primero, un mapa", "El mapa ocupa la página, con una explicación breve al costado. La versión 3 repartía la pantalla entre un panel de titulares, un mapa, una lista y una línea de tiempo."],
+      ["Trayectorias que se siguen", "Las flechas muestran por dónde entra y sale cada objeto, con la constelación de la que vino. Cada planeta tiene su nombre, y un primer plano muestra los interiores."],
+      ["Órbitas reales", "Los planetas ahora se mueven en sus órbitas elípticas reales. Con los círculos de la versión 3, 3I/ATLAS pasaba a 0,32 UA de Marte; la cifra real es 0,19 UA."],
+      ["Pronóstico", "Un gráfico del total encontrado hasta hoy se abre hacia los 6 a 51 más que se esperan para 2036."],
+      ["Ahora mismo", "Un recuadro dice si hay un nuevo candidato y en qué fecha se revisó."],
+      ["Explicaciones", "Cómo sabemos que vienen de otras estrellas tiene su propia pestaña. Los números pasaron a Data, cada uno con su significado."],
+      ["Claro y oscuro", "Papel blanco de día, casi negro de noche, según la configuración de cada visitante. Las versiones anteriores eran solo oscuras."],
+      ["Celulares", "Las pestañas quedan abajo, al alcance del pulgar, y los botones miden al menos 44 píxeles de alto, según las guías de interfaz de Apple."],
+      ["Un solo archivo", "Las tipografías, los datos y el código de dibujo están dentro de la página, así que no carga nada de otros sitios."],
     ],
     hoodH: "Por dentro",
     specs: [
-      ["Objetos", "3 objetos interestelares confirmados (1I/'Oumuamua, 2I/Borisov, 3I/ATLAS) + 2 meteoros candidatos (IM1, IM2)"],
-      ["Cálculo orbital", "Ecuación hiperbólica de Kepler de dos cuerpos resuelta en el navegador con el método de Newton para la fecha actual"],
+      ["Objetos", "3 objetos interestelares confirmados: 1I/ʻOumuamua, 2I/Borisov y 3I/ATLAS. Dos meteoros en disputa (IM1, IM2) se explican, pero no están en el mapa."],
+      ["Cálculo orbital", "Ecuación de Kepler de dos cuerpos resuelta en el navegador con el método de Newton, para los objetos, los planetas y el cometa Halley"],
       ["Fuentes de datos", "NASA JPL Small-Body Database (J2000), Minor Planet Center, NASA, ESA, ESO, Observatorio Rubin y papers revisados por pares"],
-      ["3D y vistas", "Mapa orbital 3D en Three.js (con marco galáctico), watchlist en vivo, línea de tiempo 2017–2025, Datos, Noticias y Fuentes"],
-      ["Criterio", "Fuentes primarias primero; los hallazgos sin confirmar se marcan explícitamente como candidatos"],
+      ["Vistas", "3D, desde arriba y de costado, un primer plano de los planetas interiores, el plano galáctico y un botón que reproduce las tres visitas"],
+      ["Hecho con", "JavaScript, Canvas y SVG en un solo archivo HTML. Funciona con teclado y con movimiento reducido."],
+      ["Actualización", "Las posiciones se calculan en vivo. Las noticias, los pronósticos y el recuadro de novedades se revisan a mano y llevan fecha."],
       ["Sitio en vivo", '<a href="https://octavio-iz.github.io/Interstellar-object-tracker/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px">octavio-iz.github.io/Interstellar-object-tracker/</a>'],
     ],
   },
@@ -219,11 +268,14 @@ function show(l) {
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t[e.dataset.t]; });
   document.querySelectorAll("[data-alt]").forEach((e) => { e.alt = t[e.dataset.alt]; });
   $("tags").innerHTML = t.tags.map((x) => `<span>${x}</span>`).join("") + '<span class="year">2026</span>';
-  $("views").innerHTML = t.views.map(([pic, name, desc, alt], i) => `
+  const cards = (list) => list.map(([pic, name, desc, alt], i) => `
     <button type="button" class="view" data-i="${i}">
       <img src="./${pic}-1200.webp" srcset="./${pic}-640.webp 640w, ./${pic}-1200.webp 1200w" sizes="(max-width: 840px) 92vw, 360px" width="1200" height="750" loading="lazy" decoding="async" alt="${alt}">
       <div class="body"><b>${name}</b><span>${desc}</span></div>
     </button>`).join("");
+  $("views").innerHTML = cards(t.views);
+  $("past").innerHTML = cards(t.past);
+  $("gains").innerHTML = t.gains.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   $("specs").innerHTML = t.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   $("cta").setAttribute("aria-label", t.cta + " " + t.newTab);
   $("lang").setAttribute("aria-label", t.group);
@@ -231,10 +283,10 @@ function show(l) {
   document.querySelectorAll("#lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
 }
 
-$("views").addEventListener("click", (e) => {
+for (const id of ["views", "past"]) $(id).addEventListener("click", (e) => {
   const btn = e.target.closest(".view");
   if (!btn) return;
-  const [pic, name, desc, alt] = T[lang].views[+btn.dataset.i];
+  const [pic, name, desc, alt] = T[lang][id][+btn.dataset.i];
   $("lb-title").textContent = name;
   $("lb-img").src = `./${pic}-1200.webp`;
   $("lb-img").alt = alt;
