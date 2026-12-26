@@ -140,7 +140,7 @@ const en: Copy = {
       points: [
         { text: "El Niño Américas: a bilingual public map of the 2026–27 El Niño in 20 regions, with weekly data from NOAA, the UN and national agencies.", name: "El Niño Américas", href: "./el-nino-americas/?lang=en" },
         { text: "Interstellar Object Tracker: a true-scale 3D map of the three known objects from other stars.", name: "Interstellar Object Tracker", href: "./interstellar/?lang=en" },
-        { text: "La Copa Caliente: a bilingual dashboard that scores all 104 matches of the 2026 World Cup by host-city heat.", name: "La Copa Caliente", href: "https://octavio-iz.github.io/Copa-Caliente/" },
+        { text: "La Copa Caliente: a bilingual dashboard that scores all 104 matches of the 2026 World Cup by host-city heat.", name: "La Copa Caliente", href: "./copa-caliente/?lang=en" },
       ],
     },
     {
@@ -159,14 +159,15 @@ const en: Copy = {
   ],
   works: [
     {
+      // the page is public/copa-caliente/index.html: keep its facts in step
       group: "Dashboards",
       title: "La Copa Caliente",
       description: "How hot was each match of the 2026 World Cup? All 104, scored against each host city’s own normal.",
-      detail: "Each score is how far the gameday high ran above the city’s 1961–1990 normal (ERA5). 16 host cities, a trend chart and a newsfeed, in English and Spanish.",
+      detail: "Drawn as a poster: 104 bars rise and fall from the 1961–1990 normal, on a ground whose color is the temperature scale. In English and Spanish.",
       data: "Data: ERA5 via Open-Meteo, and FIFA’s match calendar.",
       thumb: "./thumbs/copa-caliente.webp",
       tags: ["Climate data", "Sports & climate", "D3.js", "Data visualization"],
-      href: "https://octavio-iz.github.io/Copa-Caliente/",
+      href: "./copa-caliente/?lang=en",
     },
     {
       // the page is public/el-nino-americas/index.html: keep its facts in step
@@ -325,7 +326,7 @@ const es: Copy = {
       points: [
         { text: "El Niño Américas: un mapa público bilingüe de El Niño 2026–27 en 20 regiones, con datos semanales de NOAA, la ONU y agencias nacionales.", name: "El Niño Américas", href: "./el-nino-americas/?lang=es" },
         { text: "Rastreador de objetos interestelares: un mapa 3D a escala real de los tres que se conocen.", name: "Rastreador de objetos interestelares", href: "./interstellar/?lang=es" },
-        { text: "La Copa Caliente: un panel bilingüe que puntúa los 104 partidos del Mundial 2026 según el calor en cada ciudad sede.", name: "La Copa Caliente", href: "https://octavio-iz.github.io/Copa-Caliente/" },
+        { text: "La Copa Caliente: un panel bilingüe que puntúa los 104 partidos del Mundial 2026 según el calor en cada ciudad sede.", name: "La Copa Caliente", href: "./copa-caliente/?lang=es" },
       ],
     },
     {
@@ -346,11 +347,11 @@ const es: Copy = {
       group: "Dashboards",
       title: "La Copa Caliente",
       description: "¿Cuánto calor hizo en cada partido del Mundial 2026? Los 104, comparados con lo normal en cada ciudad sede.",
-      detail: "El puntaje es cuánto superó la máxima del día a la normal de 1961–1990 de la ciudad (ERA5). 16 sedes, un gráfico de tendencia y noticias, en inglés y español.",
+      detail: "Dibujado como un cartel: 104 barras suben y bajan desde la normal de 1961–1990, sobre un fondo cuyo color es la escala de temperatura. En inglés y español.",
       data: "Datos: ERA5 vía Open-Meteo y el calendario de FIFA.",
       thumb: "./thumbs/copa-caliente.webp",
       tags: ["Datos climáticos", "Deporte y clima", "D3.js", "Visualización de datos"],
-      href: "https://octavio-iz.github.io/Copa-Caliente/",
+      href: "./copa-caliente/?lang=es",
     },
     {
       title: "El Niño Américas",
