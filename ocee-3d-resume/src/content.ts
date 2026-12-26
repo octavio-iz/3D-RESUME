@@ -172,7 +172,7 @@ const en: Copy = {
       // the page is public/el-nino-americas/index.html: keep its facts in step
       title: "El Niño Américas",
       description: "Where the 2026–27 El Niño is hitting, and who is most at risk, in 20 regions of the Americas. Updated every week.",
-      detail: "Color the map by hazard or by risk to people, and follow the event against NOAA’s forecast.",
+      detail: "A globe follows the heat from the Pacific to the people affected, in five steps, with a 3D model of the ocean.",
       data: "Data: NOAA, INFORM, UN OCHA, IPC and Peru’s ENFEN.",
       thumb: "./thumbs/el-nino.webp",
       tags: ["Climate", "Data viz", "Bilingual"],
@@ -355,7 +355,7 @@ const es: Copy = {
     {
       title: "El Niño Américas",
       description: "Dónde está pegando El Niño 2026–27 y quiénes corren más riesgo, en 20 regiones de América. Se actualiza cada semana.",
-      detail: "Mirá el mapa por amenaza o por riesgo para la gente, y seguí el evento frente al pronóstico de NOAA.",
+      detail: "Un globo sigue el calor desde el Pacífico hasta la gente afectada, en cinco pasos, con un modelo 3D del océano.",
       data: "Datos: NOAA, INFORM, OCHA de la ONU, IPC y ENFEN de Perú.",
       thumb: "./thumbs/el-nino.webp",
       tags: ["Clima", "Visualización de datos", "Bilingüe"],

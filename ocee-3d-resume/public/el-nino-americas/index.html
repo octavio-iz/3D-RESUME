@@ -58,6 +58,10 @@ p{margin:0 0 14px;max-width:56ch}
 .view .body{padding:14px 16px 16px}
 .view b{display:block;font-size:15px;font-weight:600;margin-bottom:4px}
 .view span{display:block;font-size:14px;line-height:1.45;color:var(--dim)}
+.ver{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,48px);align-items:start}
+.ver .view{width:100%}
+.ver dl div{grid-template-columns:9em minmax(0,1fr)}
+.ver dl div:first-child{padding-top:12px}
 .hood{padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--line)}
 dl{margin:0;border-top:1px solid var(--line)}
 dl div{display:grid;grid-template-columns:10em minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -71,8 +75,8 @@ dialog::backdrop{background:rgba(8,10,16,.82)}
 dialog img{display:block;width:100%;max-height:74vh;object-fit:contain;background:#000}
 .lb-cap{margin:0;padding:12px 16px;font-size:14px;color:rgba(255,255,255,.8);max-width:none}
 @media(max-width:840px){
-  .hero,.triad,.views{grid-template-columns:minmax(0,1fr)}
-  dl div{grid-template-columns:minmax(0,1fr);gap:2px}
+  .hero,.triad,.views,.ver{grid-template-columns:minmax(0,1fr)}
+  dl div,.ver dl div{grid-template-columns:minmax(0,1fr);gap:2px}
 }
 </style>
 <script src="../popup.js"></script>
@@ -121,6 +125,18 @@ dialog img{display:block;width:100%;max-height:74vh;object-fit:contain;backgroun
     <div class="views" id="views"></div>
   </section>
 
+  <section class="sec" id="version-1">
+    <h2 data-t="verH"></h2>
+    <p data-t="verP"></p>
+    <div class="ver">
+      <button type="button" class="view" id="v1">
+        <img src="./v1-1200.webp" srcset="./v1-640.webp 640w, ./v1-1200.webp 1200w" sizes="(max-width: 840px) 92vw, 500px" width="1200" height="750" loading="lazy" decoding="async" data-alt="v1Alt" alt="">
+        <div class="body"><b data-t="v1Name"></b><span data-t="v1Desc"></span></div>
+      </button>
+      <dl id="gains"></dl>
+    </div>
+  </section>
+
   <section class="sec hood">
     <h2 data-t="hoodH"></h2>
     <dl id="specs"></dl>
@@ -137,7 +153,7 @@ dialog img{display:block;width:100%;max-height:74vh;object-fit:contain;backgroun
 </dialog>
 
 <script>
-// Facts checked against src/content.ts and live El Niño Américas app (Dec 22, 2026).
+// Facts checked against src/content.ts and live El Niño Américas app (Dec 25, 2026).
 const T = {
   en: {
     back: "Projects", group: "Language", newTab: "(opens in a new tab)", close: "Close",
@@ -145,26 +161,41 @@ const T = {
     tags: ["Climate", "Data viz", "Bilingual"],
     lead: "Public map of the 2026–27 El Niño's impacts in 20 regions. Updated weekly with data from NOAA, the UN and national agencies.",
     cta: "Open live map ↗",
-    heroAlt: "El Niño Américas hazard map showing the 2026–27 peak-phase NOAA strength meter, warm equatorial Pacific contours, and 20 regional impacts across the Americas",
+    heroAlt: "El Niño Américas opening on a globe: the hot Pacific glows orange along the equator, with areas of flood in blue, drought in brown and labels for the places hit hardest",
     probK: "Problem",
     probP: "Whether you're a scientist or just curious, El Niño is hard to picture as a whole. The data, the news and the plans all live in different places.",
     appK: "Approach",
-    appP: "Built one public map across 20 Americas regions where visitors can switch between physical hazard and who is most at risk (hazard tier × INFORM vulnerability), alongside NOAA forecast tracking, plain-language explainers and weekly news.",
+    appP: "One globe that links cause to effect: the hot Pacific, the winds it bends, the rain that moves and the people it reaches. Five steps tell that story, a search answers for any country, U.S. state or major city covered, and a second view shows who is most at risk (hazard tier × INFORM vulnerability).",
     outK: "What shipped",
-    outP: "A bilingual public dashboard updated weekly with primary data from NOAA, the UN and national agencies — turning complex ocean-atmosphere signals into a scannable regional picture.",
+    outP: "A bilingual public dashboard, updated weekly with NOAA, UN and national agency data. Version 2 went live on December 25, 2026, with measured ocean temperatures on the globe and a 3D model of the Pacific.",
     viewsH: "Key views",
     viewsHint: "Click any view to enlarge",
     views: [
-      ["risk", "Who's most at risk", "Ranks all 20 regions by hazard tier multiplied by INFORM vulnerability so moderate hazards in vulnerable places stand out alongside extreme floods.", "Vulnerability map mode of El Niño Américas ranking regions by hazard multiplied by INFORM vulnerability"],
-      ["explained", "Pacific cross-section explainer", "Two pictures of the same slice of the equatorial Pacific, a normal year above an El Niño year, showing how warm surface water shifts the trade winds and the storms.", "Explained tab showing an equatorial Pacific cross-section diagram comparing normal and El Niño conditions"],
-      ["history", "History & NOAA forecast data", "Plots the 2026–27 three-month RONI curve and NOAA's likely range against past major events (1982–83, 1997–98, 2015–16) alongside sourced economic impacts.", "History and data chart comparing the 2026–27 El Niño RONI strength curve against 1982–83, 1997–98 and 2015–16"],
+      ["explained", "3D model of the Pacific", "One block of ocean, from Indonesia to South America, that changes from a normal year to an El Niño year. Arrows show the winds and the warm water moving. It is an illustration, not a measurement.", "3D block of the equatorial Pacific in an El Niño year, with storms over the middle of the ocean, weak trade winds and warm water spreading east"],
+      ["risk", "Who's most at risk", "Ranks the risk regions by hazard tier multiplied by INFORM vulnerability, so moderate hazards in vulnerable places stand out alongside extreme floods.", "Globe with Latin America shaded in purple by vulnerability, beside a ranked list of the regions most at risk"],
+      ["history", "History and NOAA forecast", "Plots the 2026–27 three-month RONI curve and NOAA's likely range against 1982–83, 1997–98 and 2015–16, alongside what past events cost.", "History chart comparing the 2026–27 El Niño strength curve with 1982–83, 1997–98 and 2015–16"],
+    ],
+    verH: "Version 1 and what improved",
+    verP: "The first version put every fact on one screen. It was complete, but a visitor had to work out the story alone. Version 2 keeps the facts and sources, and tells the story first.",
+    v1Name: "Version 1",
+    v1Desc: "Live until December 25, 2026: a flat map with a strength meter, filters, 20 markers and a list, all at once.",
+    v1Alt: "Version 1 of El Niño Américas: a dark flat map with a strength meter, filter buttons, 20 regional markers and a list of regions",
+    gains: [
+      ["First screen", "One plain sentence and one button, in place of a meter, filters, markers and a list competing for attention."],
+      ["Cause and effect", "The hot ocean is now visible, and five steps link it to the winds, the rain and the people affected."],
+      ["Ocean data", "The glow is NOAA's measured sea temperature. Version 1 used drawn rings."],
+      ["Explainer", "A 3D block that changes between a normal year and an El Niño year replaces two flat drawings."],
+      ["Map accuracy", "Where only part of a country is affected, only those provinces or states are colored. Version 1 filled in the whole country."],
+      ["Figures", "Deaths are listed by country with a source and never added together. Hunger figures were updated, and two NOAA temperature scales that had been mixed are now separate."],
+      ["Phones", "The globe fills the first screen, with the controls below it."],
+      ["Accessibility", "Stripes and words back up the colors, and all motion can be paused."],
     ],
     hoodH: "Under the hood",
     specs: [
       ["Coverage", "20 regions across North America, Central America & the Caribbean, and South America"],
       ["Update cadence", "Updated weekly during the 2026–27 event"],
-      ["Primary sources", "NOAA (RONI & seasonal outlooks), UN (FAO, WFP, INFORM vulnerability), and national meteorological and emergency agencies"],
-      ["Core views", "Hazard map, Who's most at risk ranking, This week news feed, Pacific cross-section explainer, History & data comparisons"],
+      ["Primary sources", "NOAA (RONI, seasonal outlooks & OISST sea temperature), UN (FAO, WFP, INFORM vulnerability), and national meteorological and emergency agencies"],
+      ["Core views", "Globe with a five-step story, Who's most at risk ranking, This week news feed, 3D Pacific model, History & data comparisons"],
       ["Languages", "English and Spanish"],
       ["Live site", '<a href="https://octavio-iz.github.io/El-nino-americas-/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px">octavio-iz.github.io/El-nino-americas-/</a>'],
     ],
@@ -175,26 +206,41 @@ const T = {
     tags: ["Clima", "Visualización de datos", "Bilingüe"],
     lead: "Mapa público de los impactos de El Niño 2026–27 en 20 regiones. Se actualiza cada semana con datos de NOAA, la ONU y agencias nacionales.",
     cta: "Abrir mapa en vivo ↗",
-    heroAlt: "Mapa de amenazas de El Niño Américas con el indicador de fuerza de NOAA, contornos cálidos del Pacífico ecuatorial y las 20 regiones de las Américas",
+    heroAlt: "El Niño Américas abre con un globo: el Pacífico caliente brilla en naranja a lo largo del ecuador, con zonas de inundación en azul, sequía en marrón y etiquetas en los lugares más golpeados",
     probK: "Problema",
     probP: "Tanto para la ciencia como para cualquier persona curiosa, El Niño es difícil de ver como un todo. Los datos, las noticias y los planes están cada uno en un lugar distinto.",
     appK: "Enfoque",
-    appP: "Armé un mapa público de 20 regiones donde se puede alternar entre amenaza física y quiénes corren más riesgo (nivel de amenaza × vulnerabilidad INFORM), junto al seguimiento de NOAA, explicaciones claras y noticias semanales.",
+    appP: "Un globo que une la causa con el efecto: el Pacífico caliente, los vientos que cambia, la lluvia que se mueve y la gente a la que llega. Cinco pasos cuentan esa historia, un buscador responde por país, estado de EE. UU. o ciudad principal, y otra vista muestra quiénes corren más riesgo (nivel de amenaza × vulnerabilidad INFORM).",
     outK: "Qué se publicó",
-    outP: "Un tablero público bilingüe que se actualiza cada semana con fuentes primarias de NOAA, la ONU y agencias nacionales, traduciendo señales oceánicas en un panorama regional claro.",
+    outP: "Un tablero público bilingüe que se actualiza cada semana con datos de NOAA, la ONU y agencias nacionales. La versión 2 salió el 25 de diciembre de 2026, con la temperatura medida del océano sobre el globo y un modelo 3D del Pacífico.",
     viewsH: "Vistas clave",
     viewsHint: "Tocá cualquier vista para ampliarla",
     views: [
-      ["risk", "Quiénes corren más riesgo", "Ordena las 20 regiones multiplicando el nivel de amenaza por la vulnerabilidad INFORM, para que amenazas moderadas en zonas vulnerables pesen junto a inundaciones extremas.", "Vista de vulnerabilidad de El Niño Américas ordenando las regiones por amenaza por vulnerabilidad INFORM"],
-      ["explained", "Corte del Pacífico ecuatorial", "Dos dibujos del mismo corte del Pacífico ecuatorial, un año normal arriba de uno de El Niño, que muestran cómo el agua cálida altera los vientos alisios y las tormentas.", "Sección Explicado con el diagrama de corte del Pacífico ecuatorial comparando un año normal y El Niño"],
-      ["history", "Historia y pronóstico NOAA", "Grafica el índice RONI 2026–27 y el rango probable de NOAA frente a eventos históricos (1982–83, 1997–98, 2015–16) con impactos económicos documentados.", "Gráfico histórico que compara la curva RONI 2026–27 con 1982–83, 1997–98 y 2015–16"],
+      ["explained", "Modelo 3D del Pacífico", "Un bloque de océano, de Indonesia a Sudamérica, que pasa de un año normal a un año El Niño. Las flechas muestran cómo se mueven los vientos y el agua cálida. Es una ilustración, no una medición.", "Bloque 3D del Pacífico ecuatorial en un año El Niño, con tormentas en el centro del océano, alisios débiles y agua cálida que va al este"],
+      ["risk", "Quiénes corren más riesgo", "Ordena las regiones en riesgo multiplicando el nivel de amenaza por la vulnerabilidad INFORM, para que amenazas moderadas en zonas vulnerables pesen junto a inundaciones extremas.", "Globo con Latinoamérica en tonos violeta según su vulnerabilidad, junto a una lista ordenada de las regiones con más riesgo"],
+      ["history", "Historia y pronóstico de NOAA", "Grafica el índice RONI 2026–27 y el rango probable de NOAA frente a 1982–83, 1997–98 y 2015–16, junto a lo que costaron eventos pasados.", "Gráfico que compara la curva de fuerza de El Niño 2026–27 con 1982–83, 1997–98 y 2015–16"],
+    ],
+    verH: "Versión 1 y qué mejoró",
+    verP: "La primera versión ponía todos los datos en una pantalla. Estaba completa, pero cada visitante tenía que armar la historia por su cuenta. La versión 2 conserva los datos y las fuentes, y cuenta la historia primero.",
+    v1Name: "Versión 1",
+    v1Desc: "En línea hasta el 25 de diciembre de 2026: un mapa plano con medidor de fuerza, filtros, 20 marcadores y una lista, todo a la vez.",
+    v1Alt: "Versión 1 de El Niño Américas: mapa plano oscuro con medidor de fuerza, filtros, 20 marcadores regionales y una lista de regiones",
+    gains: [
+      ["Primera pantalla", "Una frase clara y un botón, en lugar de un medidor, filtros, marcadores y una lista que competían por la atención."],
+      ["Causa y efecto", "El océano caliente ahora se ve, y cinco pasos lo unen con los vientos, la lluvia y la gente afectada."],
+      ["Datos del océano", "El brillo es la temperatura del mar medida por NOAA. La versión 1 usaba anillos dibujados."],
+      ["Explicación", "Un bloque 3D que cambia entre un año normal y uno de El Niño reemplaza dos dibujos planos."],
+      ["Precisión del mapa", "Cuando solo una parte del país está afectada, se colorean solo esas provincias o estados. La versión 1 pintaba el país entero."],
+      ["Cifras", "Las muertes van por país, con su fuente, y nunca se suman. Se actualizaron las cifras de hambre y se separaron dos escalas de temperatura de NOAA que estaban mezcladas."],
+      ["Celulares", "El globo ocupa la primera pantalla, con los controles debajo."],
+      ["Accesibilidad", "Rayas y palabras refuerzan los colores, y todo el movimiento se puede pausar."],
     ],
     hoodH: "Por dentro",
     specs: [
       ["Cobertura", "20 regiones entre Norteamérica, Centroamérica, el Caribe y Sudamérica"],
       ["Frecuencia", "Actualización semanal durante el evento 2026–27"],
-      ["Fuentes primarias", "NOAA (índice RONI y pronósticos), ONU (FAO, WFP, índice INFORM) y agencias meteorológicas y de emergencia nacionales"],
-      ["Vistas", "Mapa de amenazas, ranking de riesgo, noticias de la semana, corte del Pacífico en lenguaje simple, historia y datos"],
+      ["Fuentes primarias", "NOAA (índice RONI, pronósticos y temperatura del mar OISST), ONU (FAO, WFP, índice INFORM) y agencias meteorológicas y de emergencia nacionales"],
+      ["Vistas", "Globo con una historia en cinco pasos, ranking de riesgo, noticias de la semana, modelo 3D del Pacífico, historia y datos"],
       ["Idiomas", "Inglés y español"],
       ["Sitio en vivo", '<a href="https://octavio-iz.github.io/El-nino-americas-/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px">octavio-iz.github.io/El-nino-americas-/</a>'],
     ],
@@ -225,22 +271,25 @@ function show(l) {
       <div class="body"><b>${name}</b><span>${desc}</span></div>
     </button>`).join("");
   $("specs").innerHTML = t.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  $("gains").innerHTML = t.gains.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   $("cta").setAttribute("aria-label", t.cta + " " + t.newTab);
   $("lang").setAttribute("aria-label", t.group);
   $("back").href = "../?lang=" + l + "#works";
   document.querySelectorAll("#lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
 }
 
-$("views").addEventListener("click", (e) => {
-  const btn = e.target.closest(".view");
-  if (!btn) return;
-  const [pic, name, desc, alt] = T[lang].views[+btn.dataset.i];
+function enlarge(pic, name, desc, alt) {
   $("lb-title").textContent = name;
   $("lb-img").src = `./${pic}-1200.webp`;
   $("lb-img").alt = alt;
   $("lb-cap").textContent = desc;
   $("lb").showModal();
+}
+$("views").addEventListener("click", (e) => {
+  const btn = e.target.closest(".view");
+  if (btn) enlarge(...T[lang].views[+btn.dataset.i]);
 });
+$("v1").addEventListener("click", () => { const t = T[lang]; enlarge("v1", t.v1Name, t.v1Desc, t.v1Alt); });
 $("lb-close").addEventListener("click", () => $("lb").close());
 $("lb").addEventListener("click", (e) => { if (e.target === $("lb")) $("lb").close(); });
 
