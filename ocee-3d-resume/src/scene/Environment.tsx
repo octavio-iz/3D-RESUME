@@ -637,7 +637,7 @@ export function MangoTree() {
           </Suspense>
         </AvatarErrorBoundary>
         {/* desktop: warm sunlit-sidewalk bounce on her face and book under the canopy */}
-        {!LITE && <pointLight position={[0.25, 1.2, 0.95]} intensity={0.6} distance={2.6} decay={2} color="#fff0d8" />}
+        {!LITE && <pointLight position={[0.25, 1.2, 0.95]} intensity={0.6 * light.rooms} distance={2.6} decay={2} color="#fff0d8" />}
         {/* one ripe mango resting on the bench */}
         <mesh position={[-0.35, 0.497, 0.04]} scale={[0.48, 0.64, 0.448]} rotation={[0, 0.4, 1.3]} castShadow>
           <sphereGeometry args={[0.08, 32, 24]} />

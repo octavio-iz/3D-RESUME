@@ -316,7 +316,7 @@ const FRAG_TOON = /* glsl */ `
   if ( surfK != 12 ) {
     float e = fwidth( lum ) * 1.5 + 0.01;
     vec3 st = ${glVec(light.steps)};
-    vec3 se = min( vec3( e ), st * 0.6 );
+    vec3 se = max( min( vec3( e ), st * 0.6 ), st * ${glNum(light.soft)} );
     float target = dot( smoothstep( st - se, st + se, vec3( lum ) ), ${glVec(light.tones)} );
     reflectedLight.directDiffuse *= target / max( lum, 0.02 );
     // flat highlights instead of a plastic sheen: specular becomes a
@@ -396,7 +396,7 @@ const FRAG_TOON = /* glsl */ `
 }
 `;
 
-// The kiosco's lamps at dusk and after dark (daylight.ts), added to the sun
+// The kiosco's lamps after dark (daylight.ts), added to the sun
 // before the ramp above flattens it. Same falloff as a three.js point light,
 // without the shine. Nothing at all by day.
 const LAMP_FN = lampCode
@@ -407,6 +407,23 @@ vec3 lamp( vec3 at, vec3 color, float reach, vec3 n ) {
   float w = d2 / ( reach * reach );
   float f = clamp( 1.0 - w * w, 0.0, 1.0 );
   return color * ( max( dot( n, d ) * inversesqrt( d2 ), 0.0 ) * f * f / d2 );
+}
+// what a lampshade lets out
+float shade( vec3 at, vec3 aim, float none, float full ) {
+  return smoothstep( none, full, dot( normalize( vSWPos - at ), aim ) );
+}
+// the ceiling lamp reaches the street only through the kiosco's window
+float throughWindow( vec3 at ) {
+  if ( vSWPos.z < 2.5 ) return 1.0;
+  vec2 q = mix( at.xy, vSWPos.xy, ( 2.5 - at.z ) / ( vSWPos.z - at.z ) );
+  float s = 0.03 + 0.12 * ( vSWPos.z - 2.5 );
+  vec2 low = smoothstep( vec2( -2.75, 0.97 ) - s, vec2( -2.75, 0.97 ) + s, q );
+  vec2 high = 1.0 - smoothstep( vec2( -0.45, 2.4 ) - s, vec2( -0.45, 2.4 ) + s, q );
+  return low.x * low.y * high.x * high.y;
+}
+// the studio behind the door has walls: only its own lamp lights it
+bool inStudio( vec3 p ) {
+  return p.x > 0.05 && p.x < 3.4 && p.z > -0.8 && p.z < 2.4 && p.y < 3.39;
 }
 `
   : "";
@@ -431,7 +448,11 @@ function lampsOnly(m: THREE.Material) {
       .replace("#include <project_vertex>", "#include <project_vertex>\n" + VERT_BODY);
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vSWPos;\nvarying vec3 vSWNrm;\n" + LAMP_FN)
-      .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + FRAG_LAMPS);
+      .replace(
+        "#include <lights_fragment_end>",
+        // no ramp here to hold the light back, so it levels off by itself
+        "#include <lights_fragment_end>\n" + FRAG_LAMPS.replace("lampSum * diffuseColor", "lampSum * 0.75 / ( 1.0 + 1.6 * lampSum.r ) * diffuseColor"),
+      );
   };
   m.customProgramCacheKey = () => "lamps";
   m.needsUpdate = true;

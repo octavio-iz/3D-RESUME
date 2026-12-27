@@ -14,53 +14,40 @@
         if (e.target && e.target.tagName === "SCRIPT") document.documentElement.classList.remove("loading", "early");
       }, true);
     </script>
-    <!-- The light follows the visitor's own clock (Ocee, Dec 27): late sun by
-         day, the glowing kiosco after dark, dawn and dusk in between. Worked
-         out here, before anything is drawn, so the still, the words and the 3D
-         agree. It uses only the device's clock and time zone: no location is
-         asked for and nothing is sent. A zone is wide, so its sunrise and
-         sunset are right to within about an hour. The lights themselves are in
-         src/scene/daylight.ts; ?time=night (dawn, day, dusk) or ?time=18:30
-         shows another hour. -->
+    <!-- The light follows the time in Miami, for everyone (Ocee, Dec 27): dawn
+         from first light to an hour after sunrise, day until sunset, then
+         night. Worked out here, before anything is drawn, so the still, the
+         words and the 3D agree. The sun's height over Miami comes from the date
+         and time alone, so the visitor's own time zone changes nothing. The
+         lights themselves are in src/scene/daylight.ts. On a trial preview,
+         ?time=dawn (day, night) opens that one. -->
     <script>
       (function () {
-        var d = new Date(), y = d.getFullYear(), zone = "";
-        try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
-        // hours ahead of UTC, in January and July: the smaller is the zone's own
-        // time, and the gap says which half of the world it is in
-        var jan = -new Date(y, 0, 1).getTimezoneOffset() / 60, jul = -new Date(y, 6, 1).getTimezoneOffset() / 60;
-        var lat = jan > jul ? -34 : jan < jul ? 40 : 15, lon = Math.min(jan, jul) * 15;
-        // the middle of the zones most visitors are likely to be in
-        [
-          [/New_York|Detroit|Toronto|Montreal/, 36, -79], [/Chicago|Winnipeg/, 36, -91], [/Denver|Edmonton|Phoenix/, 38, -108],
-          [/Los_Angeles|Vancouver|Tijuana/, 39, -120], [/Mexico|Monterrey|Merida/, 20, -100], [/Argentina|Buenos_Aires|Cordoba/, -33, -62],
-          [/Montevideo|Santiago/, -34, -62], [/Sao_Paulo|Bahia/, -20, -46], [/Bogota|Lima|Quito|Guayaquil|Panama/, 0, -77], [/Caracas|La_Paz/, 0, -67],
-          [/Madrid/, 40, -4], [/Lisbon/, 39, -9], [/London|Dublin/, 52, -2], [/Paris|Brussels|Amsterdam/, 49, 3], [/Johannesburg/, -28, 27], [/Brisbane/, -27, 153],
-        ].some(function (z) { if (z[0].test(zone)) { lat = z[1]; lon = z[2]; return true; } });
-
-        var rad = Math.PI / 180, day = (Date.UTC(y, d.getMonth(), d.getDate()) - Date.UTC(y, 0, 0)) / 864e5, b = 2 * Math.PI * (day - 81) / 364;
-        var tilt = 23.44 * Math.sin(b) * rad;
-        // sun time: 12 when the sun is highest there
-        var asked = /[?&]time=(\d{1,2})(?::|%3A)?(\d\d)?(?:&|#|$)/i.exec(location.search), when = d;
-        if (asked) { when = new Date(d); when.setHours(+asked[1], +(asked[2] || 0), 0, 0); }
-        var sun = when.getUTCHours() + when.getUTCMinutes() / 60 + lon / 15 + (9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b)) / 60;
-        sun = ((sun % 24) + 24) % 24;
-        var turn = (sun - 12) * 15 * rad;
-        // how high the sun is, in degrees; below 0 it has set
-        var high = Math.asin(Math.sin(lat * rad) * Math.sin(tilt) + Math.cos(lat * rad) * Math.cos(tilt) * Math.cos(turn)) / rad;
-
-        var low = sun < 12 ? "dawn" : "dusk", from = low, to = low, t = 0;
-        if (high >= 12) from = to = "day";
-        else if (high > 2) { to = "day"; t = (high - 2) / 10; }
-        else if (high <= -9) from = to = "night";
-        else if (high < -1) { to = "night"; t = (-1 - high) / 8; }
-        // halfway between two lights the sky is a middle gray-blue that neither
-        // dark nor light words read well on, so the change steps over it
-        if (t > 0.25 && t < 0.85) t = t < 0.55 ? 0.25 : 0.85;
-        var named = /[?&]time=(dawn|day|dusk|night)\b/.exec(location.search);
-        if (named) { from = to = named[1]; t = 0; }
-        window.daylight = { from: from, to: to, t: t };
-        document.documentElement.setAttribute("data-light", t > 0.5 ? to : from);
+        var rad = Math.PI / 180, lat = 25.76, lon = -80.19;
+        function now() {
+          var d = new Date(), day = (d - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5, b = 2 * Math.PI * (day - 81) / 364;
+          var tilt = 23.44 * Math.sin(b) * rad;
+          // sun time in Miami: 12 when the sun is highest there
+          var sun = d.getUTCHours() + d.getUTCMinutes() / 60 + lon / 15 + (9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b)) / 60;
+          sun = ((sun % 24) + 24) % 24;
+          // how high it is, in degrees; it rises and sets at -0.83
+          var high = Math.asin(Math.sin(lat * rad) * Math.sin(tilt) + Math.cos(lat * rad) * Math.cos(tilt) * Math.cos((sun - 12) * 15 * rad)) / rad;
+          if (sun < 12) return high < -6 ? "night" : high < 11 ? "dawn" : "day";
+          return high > -0.83 ? "day" : "night";
+        }
+        var asked = /\.workers\.dev$|^localhost$/.test(location.hostname) && /[?&]time=(dawn|day|night)\b/.exec(location.search);
+        window.daylight = asked ? asked[1] : now();
+        document.documentElement.setAttribute("data-light", window.daylight);
+        // back on a tab left open since another part of the day: open it afresh
+        if (!asked) document.addEventListener("visibilitychange", function () {
+          if (!document.hidden && now() !== window.daylight) location.reload();
+        });
+        // the time beside "Miami, FL", also used by src/App.tsx
+        window.miamiTime = function (lang) {
+          try {
+            return new Intl.DateTimeFormat(lang === "es" ? "es-AR" : "en-US", { timeZone: "America/New_York", hour: lang === "es" ? "2-digit" : "numeric", minute: "2-digit", hourCycle: lang === "es" ? "h23" : "h12" }).format(new Date());
+          } catch (e) { return ""; }
+        };
       })();
     </script>
     <meta name="description" content="Design and sustainability projects, a small batch brand and photography by Octavio Izaurralde. Take a walk around the 3D kiosco house." />
@@ -135,7 +122,7 @@
     </script>
     <div id="root">
       <div class="scroller"><main><section class="panel hero">
-        <p class="eyebrow">Miami, FL</p>
+        <p class="eyebrow">Miami, FL<span id="miami-time"></span></p>
         <h1 data-es="sobre Octavio">about Octavio</h1>
         <p class="lead" data-es="Soy diseñador en sustentabilidad y fundador de Kiosco. Me interesa unir diseño, ciencia y negocios para que elegir lo sustentable sea más fácil.">I'm a sustainability designer and founder of Kiosco. I'm interested in bringing design, science and business together to make sustainable choices easier.</p>
       </section><!-- resume and projects: filled in from src/content.ts by vite.config.ts --></main></div>
@@ -153,26 +140,10 @@
       })();
     </script>
     <script>
-      // Trial previews only (never on the live address): a small menu to see
-      // each time of day without waiting for it.
+      // the time in Miami, until React is in and keeps it current
       (function () {
-        if (!/\.workers\.dev$|^localhost$/.test(location.hostname)) return;
-        var q = new URLSearchParams(location.search), at = q.get("time") || "", d = document.createElement("details");
-        var names = { "": "My clock", dawn: "Dawn", day: "Day", dusk: "Dusk", night: "Night" };
-        d.className = "try-time";
-        d.innerHTML = "<summary></summary><nav></nav>";
-        d.firstChild.textContent = names[at] || at;
-        Object.keys(names).forEach(function (k) {
-          var a = document.createElement("a");
-          if (k) q.set("time", k); else q.delete("time");
-          a.textContent = names[k];
-          if (k === at) a.setAttribute("aria-current", "true");
-          // keeps the language and the stop you are at
-          a.onclick = function () { a.hash = location.hash; };
-          a.href = location.pathname + (q.toString() ? "?" + q : "");
-          d.lastChild.appendChild(a);
-        });
-        document.body.appendChild(d);
+        var t = window.miamiTime(document.documentElement.lang);
+        if (t) document.getElementById("miami-time").textContent = " \u00b7 " + t;
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>

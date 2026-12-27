@@ -1,5 +1,5 @@
-// Extra solarpunk touches on the house front: planters along the parapet with
-// trailing vines, hanging macramé planters, a PV-glass pergola over the door,
+// Extra solarpunk touches on the house front: planters along the parapet,
+// hanging macramé planters, a PV-glass pergola over the door,
 // warm solar string lights and copper gutters. World coordinates.
 import { Box, Leaves, Tube, Instanced, cached, type Inst } from "./Primitives";
 import { Coontie, MuhlyGrass } from "./NativePlants";
@@ -12,7 +12,8 @@ const COPPER = "#c8794a";
 const bulbGeo = new THREE.SphereGeometry(1, 16, 12);
 const bulbMat = new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffd98a").multiplyScalar(light.glow), toneMapped: false });
 
-// Planter box on the cornice ledge, plants on top and vines trailing down the wall.
+// Planter box on the cornice ledge, with grasses on top. The vine that runs
+// along the ledge is one plant of its own (KioscoVine.tsx).
 function ParapetPlanter({ x, w = 0.6 }: { x: number; w?: number }) {
   // sits on the white cornice ledge just under the parapet
   const z = FRONT + 0.11;
@@ -29,15 +30,6 @@ function ParapetPlanter({ x, w = 0.6 }: { x: number; w?: number }) {
           <MuhlyGrass p={[x + dx, top + 0.19, z]} h={0.26} seed={i + x} />
         </group>
       ))}
-      {/* leafy vines from under the box, over the ledge and down the wall. The
-          clumps overlap, so they need no bare stem, and the front of the box
-          stays clean (Ocee, Dec 24: the old stems ran down through it, so
-          they showed below the soil) */}
-      {[-w / 3, 0, w / 3].map((dx, i) =>
-        Array.from({ length: 3 + (i % 2) * 3 }, (_, k) => (
-          <Leaves key={`${i}-${k}`} at={[x + dx + (k % 2 ? 0.03 : -0.03), top - 0.05 - k * 0.1, z + 0.12]} n={2} spread={0.05} size={0.052} color="#2fb37e" smooth tight centred />
-        )),
-      )}
     </group>
   );
 }

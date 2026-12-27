@@ -41,18 +41,11 @@
   -webkit-text-size-adjust: 100%;
 }
 [data-light="dawn"] { --words: #2b2052; --words-halo: rgba(255, 255, 255, 0.5); --card-head: #2f2456; --card-text: #453a66; }
-[data-light="dusk"], [data-light="night"] {
+[data-light="night"] {
   --label: #ffeeda; --label-soft: #e6dcec; --mint: #7fe3d3;
   --words: #fff3df; --thumb: rgba(255, 255, 255, 0.22);
   --hairline: rgba(255, 255, 255, 0.2); --hairline-dark: rgba(255, 255, 255, 0.14);
   --card-head: #fff3e2; --focus: #fff; --card-link: #7fe3d3;
-}
-[data-light="dusk"] {
-  --tint: #ff9a66; --words-halo: rgba(40, 18, 66, 0.6);
-  --glass: rgba(58, 28, 84, 0.8); --glass-solid: rgba(58, 28, 84, 0.95); --track: rgba(58, 28, 84, 0.86); --track-solid: rgba(58, 28, 84, 0.95);
-  --card: rgba(52, 26, 80, 0.92); --card-solid: rgba(52, 26, 80, 0.95); --card-text: #f0dfee; --card-org: #ffb891; --card-line: rgba(255, 180, 138, 0.35);
-}
-[data-light="night"] {
   --tint: #ffbe6b; --words-halo: rgba(10, 12, 44, 0.65);
   --glass: rgba(20, 24, 66, 0.82); --glass-solid: rgba(20, 24, 66, 0.95); --track: rgba(20, 24, 66, 0.86); --track-solid: rgba(20, 24, 66, 0.95);
   --card: rgba(17, 20, 58, 0.92); --card-solid: rgba(17, 20, 58, 0.95); --card-text: #dcdff6; --card-org: #ffc277; --card-line: rgba(255, 190, 107, 0.38);
@@ -62,7 +55,6 @@ html, body, #root { margin: 0; height: 100%; overflow: hidden; }
 /* Sky-coloured backdrop if the 3D can't run */
 body { background: linear-gradient(#3f9dba, #f3c9ae 55%, #ffe6c6); overscroll-behavior: none; }
 [data-light="dawn"] body { background: linear-gradient(#8fb0e8, #e4c9ea 55%, #fbe3e4); }
-[data-light="dusk"] body { background: linear-gradient(#38367c, #dc6a8c 60%, #ffb27c); }
 [data-light="night"] body { background: linear-gradient(#10133f, #3f4088 70%, #565098); }
 
 /* Visually hidden, still read by screen readers */
@@ -319,7 +311,7 @@ main { position: relative; z-index: 1; pointer-events: none; }
 }
 /* a soft halo in the sky's own colour, for where a cloud or a palm passes behind */
 .hero h1, .hero .lead, .hero .eyebrow { color: var(--words); text-shadow: 0 0 3px var(--words-halo), 0 0 10px var(--words-halo), 0 0 22px var(--words-halo); }
-.hero .eyebrow { margin: 0 0 0.35rem; font-size: 0.8125rem; font-weight: 600; }
+.hero .eyebrow { margin: 0 0 0.35rem; font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* "about Octavio" in a handwritten face (Gochi Hand has one weight, 400) */
 .hero h1 {
   margin: 0;
@@ -533,17 +525,6 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
 .keep-scroll.gone { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .cue-arrow, .keep-line { animation: none; } }
 
-/* ── Trial previews only: the time-of-day menu (see index.html) ─────────── */
-.try-time { position: fixed; left: calc(0.6rem + var(--safe-l)); bottom: calc(0.5rem + var(--safe-b)); z-index: 4; font-size: 0.75rem; font-weight: 600; }
-.try-time summary, .try-time a { display: flex; align-items: center; min-height: 32px; padding: 0 0.8rem; color: #fff; background: rgba(15, 17, 24, 0.86); text-decoration: none; }
-.try-time summary { width: max-content; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; cursor: pointer; list-style: none; }
-.try-time summary::-webkit-details-marker { display: none; }
-.try-time summary::before { content: "◐"; margin-right: 0.4rem; }
-.try-time nav { position: absolute; left: 0; bottom: 100%; margin-bottom: 0.4rem; border-radius: 14px; overflow: hidden; }
-.try-time a { min-width: 8rem; min-height: 44px; }
-.try-time a:hover, .try-time a[aria-current] { background: #3a3f52; }
-.try-time :focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
-
 /* ── Loading ───────────────────────────────────────────────────────────── */
 /* The screen stays dark under the infinity sign while its light goes round
    once, then both lift off the still and the words (Ocee, Dec 24). The timing
@@ -598,7 +579,7 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
   @page { margin: 12mm 14mm; }
   html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
   .poster, .canvas-wrap, .veil, .loader, .sunrays, .grain, .actions, .topbar, .top-shade, .stop-nav, .scroll-cue, .keep-scroll,
-  .skip, .sr-only, .row-link, .open-arrow, .sheet-ask, .try-time { display: none !important; }
+  .skip, .sr-only, .row-link, .open-arrow, .sheet-ask { display: none !important; }
   .scroller { position: static !important; height: auto !important; overflow: visible !important; }
   .panel { min-height: 0 !important; height: auto !important; display: block !important; padding: 0.6rem 0 !important; background: none !important; }
   a, .hero h1, .hero .lead, .hero .eyebrow, .card h2, .card ul, .card ul li::marker, .card .org, .card .org a,

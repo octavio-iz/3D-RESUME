@@ -37,7 +37,7 @@ import { MoebiusBike } from "./scene/MoebiusBike";
 import { Chameleon } from "./scene/Chameleon";
 import { SUN_POS } from "./scene/Sunflower";
 import { light } from "./scene/daylight";
-import { NightGlow } from "./scene/NightGlow";
+import { NightGlow, NightLamps } from "./scene/NightGlow";
 
 // Gives every material its real-world surface detail (see scene/surface.ts).
 // Re-checks for a few seconds so lazily loaded pieces get it too.
@@ -100,6 +100,7 @@ const Scene = memo(function Scene({ lite = false }: { lite?: boolean }) {
       <StaticBatch>
         <Facade lite={lite} />
         <Mural lite={lite} />
+        {light.lamps > 0.01 && <NightLamps />}
         <EvergladesMural />
         {/* bike rack in front of the mural, bikes nosed in toward the wall */}
         <BikeRack position={[-4.55, 0, 0]} count={3} gap={1.15} />

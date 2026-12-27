@@ -17,6 +17,7 @@ import { MateSet } from "./MateSet";
 import { LeaningSleeve, Turntable } from "./Turntable";
 import { PottedPlant } from "./PottedPlant";
 import { SolarpunkDetails } from "./Solarpunk";
+import { KioscoVine } from "./KioscoVine";
 import { Pigeon, ProductDisplay, RaisedLetters, useCategoryBand, useNewsstandSign } from "./Newsstand";
 import { musicLevel } from "../audio";
 import * as THREE from "three";
@@ -26,7 +27,6 @@ import {
   Box,
   Instanced,
   cached,
-  Leaves,
   Tube,
   canvasTexture,
   roundedGeometry,
@@ -186,10 +186,10 @@ function KioscoRoom({ lite = false }: { lite?: boolean }) {
       {/* Dec 21 (Ocee): a spotlight now, 5% softer, from just in front of
           the counter and aimed at him, so the cone falls on him and not on
           the product photos clipped up above the window */}
-      <ShopkeeperSpot intensity={lite ? 0.76 : 0.52} distance={lite ? 4 : 2.6} />
+      <ShopkeeperSpot intensity={(lite ? 0.76 : 0.52) * light.rooms} distance={lite ? 4 : 2.6} />
       {/* warm light over the back shelves, behind him: lights the tees and
           rims his hair and shoulders off the dark back wall (desktop only) */}
-      {!lite && <pointLight position={[0, 2.1, -1.3]} intensity={1.6} distance={3} decay={2} color="#ffd6a4" />}
+      {!lite && <pointLight position={[0, 2.1, -1.3]} intensity={1.6 * light.rooms} distance={3} decay={2} color="#ffd6a4" />}
     </group>
   );
 }
@@ -429,7 +429,7 @@ export function Facade({ lite = false }: { lite?: boolean }) {
         {!lite && (
           <pointLight
             position={[0, 2.0, 0.6]}
-            intensity={1.6}
+            intensity={1.6 * light.rooms}
             distance={4}
             color="#ff9ecf"
           />
@@ -530,33 +530,9 @@ export function Facade({ lite = false }: { lite?: boolean }) {
         ))}
       </group>
 
-      {/* Vine climbing the left corner: a real stem up the wall, leaves on it */}
-      <Tube a={[-W / 2 + 0.12, 0.12, z + 0.1]} b={[-W / 2 + 0.2, 1.8, z + 0.1]} r={0.022} c="#5b4636" metal={0} />
-      <Tube a={[-W / 2 + 0.2, 1.8, z + 0.1]} b={[-W / 2 + 0.28, H + 0.05, z + 0.12]} r={0.018} c="#5b4636" metal={0} />
-      {[0.6, 1.2, 1.8, 2.4, 3.0].map((y, i) => (
-        <Leaves
-          key={y}
-          at={[-W / 2 + 0.14 + i * 0.03, y, z + 0.13]}
-          n={4}
-          spread={0.12}
-          size={0.09}
-          smooth
-          tight
-        />
-      ))}
-      {/* (Dec 21, Ocee: the leaf clumps that floated on the cornice ledge
-          near the left corner, with no planter under them, are gone) */}
-      {/* Vines above door */}
-      {[0.6, 1.2, 1.9, 2.5].map((x) => (
-        <Leaves
-          key={x}
-          at={[x, H - 0.05, z + 0.2]}
-          n={3}
-          spread={0.25}
-          size={0.12}
-          smooth
-        />
-      ))}
+      {/* one climbing plant, from the corner planter up the column and along
+          the top (Ocee, Dec 27; it replaces the separate leaf clumps) */}
+      <KioscoVine />
       <SolarpunkDetails />
     </group>
   );
@@ -1486,7 +1462,7 @@ export function Studio() {
           long reach, so it washes the wall instead of painting a hard disc */}
       <pointLight
         position={[x0 - 0.3, 1.5, zb + 1.0]}
-        intensity={0.45}
+        intensity={0.45 * light.rooms}
         distance={7}
         decay={2}
         color="#ffcf8c"
