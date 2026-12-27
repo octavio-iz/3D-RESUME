@@ -318,7 +318,7 @@ main { position: relative; z-index: 1; pointer-events: none; }
   padding-top: calc(5.4rem + var(--safe-t));
 }
 /* a soft halo in the sky's own colour, for where a cloud or a palm passes behind */
-.hero h1, .hero .lead, .hero .eyebrow { color: var(--words); text-shadow: 0 0 10px var(--words-halo), 0 0 22px var(--words-halo); }
+.hero h1, .hero .lead, .hero .eyebrow { color: var(--words); text-shadow: 0 0 3px var(--words-halo), 0 0 10px var(--words-halo), 0 0 22px var(--words-halo); }
 .hero .eyebrow { margin: 0 0 0.35rem; font-size: 0.8125rem; font-weight: 600; }
 /* "about Octavio" in a handwritten face (Gochi Hand has one weight, 400) */
 .hero h1 {
