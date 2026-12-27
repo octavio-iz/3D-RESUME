@@ -2,6 +2,7 @@ import { forwardRef, useContext, useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { EffectComposerContext } from "@react-three/postprocessing";
 import { BlendFunction, Effect, EffectAttribute } from "postprocessing";
+import { light } from "./daylight";
 
 // Moebius "ligne claire" ink lines (desktop only, in the Effects pass).
 // Three kinds of line, each with its own weight, as an inker would draw them:
@@ -47,7 +48,9 @@ void mainImage( const in vec4 inputColor, const in vec2 uv, const in float depth
   vec2 jit = ( vec2( hash12( cell ), hash12( cell + 17.0 ) ) - 0.5 ) * t;
 
   // creases: curvature of 1/z (zero across any flat surface)
-  float i0 = 1.0 / max( z, 1e-3 );
+  // read with the same wobble as its neighbours: without it, sloping ground
+  // counted as a fold here and there and came out as small grey specks
+  float i0 = invZ( uv + jit );
   float iL = invZ( uv - vec2( t.x, 0.0 ) + jit );
   float iR = invZ( uv + vec2( t.x, 0.0 ) + jit );
   float iD = invZ( uv - vec2( 0.0, t.y ) + jit );
@@ -102,7 +105,7 @@ class LigneClaireEffect extends Effect {
 
 type Props = { strength?: number; color?: string; fade?: [number, number] };
 export const LigneClaire = forwardRef<LigneClaireEffect, Props>(function LigneClaire(
-  { strength = 0.72, color = "#271d3a", fade = [26, 62] },
+  { strength = light.ink, color = light.inkColor, fade = [26, 62] },
   ref,
 ) {
   const effect = useMemo(() => new LigneClaireEffect(strength, color, fade), [strength, color, fade[0], fade[1]]);

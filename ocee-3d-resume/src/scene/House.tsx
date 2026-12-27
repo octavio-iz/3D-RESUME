@@ -47,8 +47,12 @@ import {
 } from "./palette";
 import { STOP_COUNT } from "./stops";
 import { drawDecoMural } from "./DecoMural";
+import { light } from "./daylight";
 import { drawEvergladesMural } from "./EvergladesMural";
 import { DecoFanlight, StainedGlass, WindowNook } from "./StainedGlass";
+
+// the neon round the sign; it shines after dark
+const NEON = new THREE.Color("#7df9ff").multiplyScalar(light.glow);
 
 // Folded tees on one kiosco shelf: one instanced draw call per shelf.
 const TEE_COLORS = [
@@ -395,7 +399,7 @@ export function Facade({ lite = false }: { lite?: boolean }) {
         ].map(([x, y, w, h], i) => (
           <mesh key={i} position={[x, y, 0.16]}>
             <boxGeometry args={[w, h, 0.04]} />
-            <meshBasicMaterial color="#7df9ff" toneMapped={false} />
+            <meshBasicMaterial color={NEON} toneMapped={false} />
           </mesh>
         ))}
         {/* newsstand category band (replaces the roll-up shutter) */}

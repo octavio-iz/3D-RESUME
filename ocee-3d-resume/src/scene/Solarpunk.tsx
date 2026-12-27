@@ -6,10 +6,11 @@ import { Coontie, MuhlyGrass } from "./NativePlants";
 import { useMemo } from "react";
 import * as THREE from "three";
 import { DOOR_X, FRONT, H, W, type V3 } from "./palette";
+import { light } from "./daylight";
 
 const COPPER = "#c8794a";
 const bulbGeo = new THREE.SphereGeometry(1, 16, 12);
-const bulbMat = new THREE.MeshBasicMaterial({ color: "#ffd98a", toneMapped: false });
+const bulbMat = new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffd98a").multiplyScalar(light.glow), toneMapped: false });
 
 // Planter box on the cornice ledge, plants on top and vines trailing down the wall.
 function ParapetPlanter({ x, w = 0.6 }: { x: number; w?: number }) {

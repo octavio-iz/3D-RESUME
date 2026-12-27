@@ -1,4 +1,4 @@
-import{r as c,j as f}from"./react-BGQkUaTG.js";import{E as j,a as w,b as y,B as p,c as L,C as D,V as R,d as A,S as P,D as z,e as N}from"./fx-DJihHTAF.js";import{s as k,F as I,c as b}from"./SceneCanvas-BCVcQhBZ.js";import{aD as l,m,e as M,at as Z,ab as g,bf as B,f as O,U,G as C,p as G,d as V}from"./three-C9_6UKHt.js";import{u as S,a as W}from"./r3f-BNluzLWJ.js";import"./preload-C1FmrZbK.js";import"./index-DTllUafi.js";const H=`
+import{r as c,j as f}from"./react-BGQkUaTG.js";import{E as j,a as w,b as y,B as p,c as L,C as D,V as R,d as A,S as P,e as N}from"./fx-DJihHTAF.js";import{s as k,F as I,c as DL}from"./SceneCanvas-c22f93ea.js";import{aD as l,m,e as M,at as Z,ab as g,bf as B,f as O,U,G as C,p as G,d as V}from"./three-C9_6UKHt.js";import{u as S}from"./r3f-BNluzLWJ.js";import"./preload-C1FmrZbK.js";import"./index-c22f93ea.js";const H=`
 uniform vec3 uInk;
 uniform float uStrength;
 uniform vec2 uFade;
@@ -32,7 +32,9 @@ void mainImage( const in vec4 inputColor, const in vec2 uv, const in float depth
   vec2 jit = ( vec2( hash12( cell ), hash12( cell + 17.0 ) ) - 0.5 ) * t;
 
   // creases: curvature of 1/z (zero across any flat surface)
-  float i0 = 1.0 / max( z, 1e-3 );
+  // read with the same wobble as its neighbours: without it, sloping ground
+  // counted as a fold here and there and came out as small grey specks
+  float i0 = invZ( uv + jit );
   float iL = invZ( uv - vec2( t.x, 0.0 ) + jit );
   float iR = invZ( uv + vec2( t.x, 0.0 ) + jit );
   float iD = invZ( uv - vec2( 0.0, t.y ) + jit );
@@ -67,7 +69,7 @@ void mainImage( const in vec4 inputColor, const in vec2 uv, const in float depth
   line *= 1.0 - smoothstep( uFade.x, uFade.y, z );
   outputColor.rgb = mix( inputColor.rgb, uInk, line * uStrength );
 }
-`;class q extends w{constructor(e,o,n){super("LigneClaireEffect",H,{blendFunction:p.NORMAL,attributes:y.DEPTH,uniforms:new Map([["uInk",new l(new m(o))],["uStrength",new l(e)],["uFade",new l(new M(...n))],["uNormals",new l(null)],["uHasNormals",new l(0)]])})}}const $=c.forwardRef(function({strength:e=.72,color:o="#271d3a",fade:n=[26,62]},a){const s=c.useMemo(()=>new q(e,o,n),[e,o,n[0],n[1]]),{normalPass:u}=c.useContext(j);return c.useEffect(()=>{const i=(u==null?void 0:u.texture)??null;s.uniforms.get("uNormals").value=i,s.uniforms.get("uHasNormals").value=i?1:0},[s,u]),f.jsx("primitive",{ref:a,object:s,dispose:null})}),r=16,K=new V(-1.6,2.825,I+.135),Y=`
+`;class q extends w{constructor(e,o,n){super("LigneClaireEffect",H,{blendFunction:p.NORMAL,attributes:y.DEPTH,uniforms:new Map([["uInk",new l(new m(o))],["uStrength",new l(e)],["uFade",new l(new M(...n))],["uNormals",new l(null)],["uHasNormals",new l(0)]])})}}const $=c.forwardRef(function({strength:e=DL.light.ink,color:o=DL.light.inkColor,fade:n=[26,62]},a){const s=c.useMemo(()=>new q(e,o,n),[e,o,n[0],n[1]]),{normalPass:u}=c.useContext(j);return c.useEffect(()=>{const i=(u==null?void 0:u.texture)??null;s.uniforms.get("uNormals").value=i,s.uniforms.get("uHasNormals").value=i?1:0},[s,u]),f.jsx("primitive",{ref:a,object:s,dispose:null})}),r=16,K=new V(-1.6,2.825,I+.135),Y=`
 uniform highp sampler3D uLut;
 uniform float uStrength;
 uniform mat4 uClipToWorld;
@@ -90,9 +92,9 @@ void mainImage( const in vec4 inputColor, const in vec2 uv, const in float depth
   outputColor = vec4( mix( base, graded, uStrength * ( 1.0 - onSign * dark ) ) + hdr, inputColor.a );
 }
 `;function _(){const t=new Uint8Array(r*r*r*4),e=new m,o=new m,n=new m("#3b3066"),a=new m("#e8f4ff"),s=new m("#fff5e6");let u=0;for(let v=0;v<r;v++)for(let d=0;d<r;d++)for(let h=0;h<r;h++){e.setRGB(h/(r-1),d/(r-1),v/(r-1),Z);const x=.2126*e.r+.7152*e.g+.0722*e.b;k(e,o),e.lerp(o,.22);const E=Math.max(0,1-x/.28),F=Math.max(0,(x-.55)/.45),T=Math.max(0,1-Math.abs(x-.42)/.42);e.lerp(n,E*.11),e.lerp(a,T*.05),e.lerp(s,F*.08),e.convertLinearToSRGB(),t[u++]=Math.round(g.clamp(e.r,0,1)*255),t[u++]=Math.round(g.clamp(e.g,0,1)*255),t[u++]=Math.round(g.clamp(e.b,0,1)*255),t[u++]=255}const i=new B(t,r,r,r);return i.format=O,i.type=U,i.minFilter=C,i.magFilter=C,i.unpackAlignment=1,i.needsUpdate=!0,i}class J extends w{constructor(e,o,n){super("PaletteLutEffect",Y,{blendFunction:p.NORMAL,attributes:y.DEPTH,uniforms:new Map([["uLut",new l(e)],["uStrength",new l(o)],["uClipToWorld",new l(new G)],["uSignPos",new l(K)]])}),this.view=n}update(){this.uniforms.get("uClipToWorld").value.multiplyMatrices(this.view.matrixWorld,this.view.projectionMatrixInverse)}}const Q=`
-const vec3 TOP = vec3( 0.9608, 0.8314, 0.7843 ); // #f5d4c8
-const vec3 MID = vec3( 0.8627, 0.8157, 0.9333 ); // #dcd0ee
-const vec3 LOW = vec3( 0.4471, 0.8118, 0.8235 ); // #72cfd2
+const vec3 TOP = ${DL.glHex(DL.light.tint[0])};
+const vec3 MID = ${DL.glHex(DL.light.tint[1])};
+const vec3 LOW = ${DL.glHex(DL.light.tint[2])};
 
 vec3 encode( vec3 c ) {
   return mix( c * 12.92, 1.055 * pow( c, vec3( 1.0 / 2.4 ) ) - 0.055, step( 0.0031308, c ) );
@@ -108,11 +110,11 @@ void mainImage( const in vec4 inputColor, const in vec2 uv, out vec4 outputColor
   float l = dot( c, vec3( 0.213, 0.715, 0.072 ) );
   c = clamp( mix( vec3( l ), c, 1.05 ), 0.0, 1.0 ); // saturation
   c = min( c * 1.02, 1.0 ); // brightness
-  // soft light, 20%, from blush at the top through lilac to aqua
+  // soft light from top to bottom, in the colours of the hour (daylight.ts)
   float y = 1.0 - uv.y;
   vec3 s = y < 0.42 ? mix( TOP, MID, y / 0.42 ) : mix( MID, LOW, ( y - 0.42 ) / 0.58 );
   vec3 d = mix( ( ( 16.0 * c - 12.0 ) * c + 4.0 ) * c, sqrt( c ), step( 0.25, c ) );
   vec3 soft = mix( c - ( 1.0 - 2.0 * s ) * c * ( 1.0 - c ), c + ( 2.0 * s - 1.0 ) * ( d - c ), step( 0.5, s ) );
-  outputColor = vec4( decode( mix( c, soft, 0.2 ) ), inputColor.a );
+  outputColor = vec4( decode( mix( c, soft, ${DL.glNum(DL.light.tintAmount)} ) ), inputColor.a );
 }
-`;class X extends w{constructor(){super("PageTintEffect",Q,{blendFunction:p.NORMAL})}}function ee({grade:t=.85}){const e=S(a=>a.camera),{pass:o,lut:n}=c.useMemo(()=>{const a=_();return{pass:new L(e,new D({blendFunction:p.NORMAL,offset:new M(5e-4,5e-4),radialModulation:!0,modulationOffset:.45}),new J(a,t,e),new R({offset:.22,darkness:.42}),new X),lut:a}},[e,t]);return c.useEffect(()=>()=>{o.dispose(),n.dispose()},[o,n]),f.jsx("primitive",{object:o,dispose:null})}function ce(){const t=c.useRef(null);c.useEffect(()=>{t.current&&(t.current.target=b)},[]);const{camera:e,size:o,viewport:n}=S(),a=c.useRef(null);return c.useEffect(()=>{const s=a.current;s&&(s.outputBuffer.samples&&(s.outputBuffer.samples=0,s.outputBuffer.dispose()),s.setSize(o.width,o.height))},[n.dpr,o]),W(()=>{t.current&&(t.current.cocMaterial.focusRange=Math.max(4,e.position.distanceTo(b)*.4))}),f.jsxs(A,{ref:a,multisampling:4,enableNormalPass:!0,children:[f.jsx(P,{blendFunction:p.MULTIPLY,samples:24,rings:5,radius:.06,intensity:2.4,luminanceInfluence:.65,depthAwareUpsampling:!0,resolutionScale:.5,bias:.04,worldDistanceThreshold:30,worldDistanceFalloff:8,worldProximityThreshold:.6,worldProximityFalloff:.3,color:"#2c2463"}),f.jsx($,{strength:.7}),f.jsx(z,{ref:t,focusRange:4,bokehScale:1.76,height:480}),f.jsx(N,{luminanceThreshold:.85,luminanceSmoothing:.25,intensity:.52,mipmapBlur:!0}),f.jsx(ee,{})]})}export{ce as default};
+`;class X extends w{constructor(){super("PageTintEffect",Q,{blendFunction:p.NORMAL})}}function ee({grade:t=DL.light.grade}){const e=S(a=>a.camera),{pass:o,lut:n}=c.useMemo(()=>{const a=_();return{pass:new L(e,new D({blendFunction:p.NORMAL,offset:new M(5e-4,5e-4),radialModulation:!0,modulationOffset:.45}),new J(a,t,e),new R({offset:DL.light.vignette[0],darkness:DL.light.vignette[1]}),new X),lut:a}},[e,t]);return c.useEffect(()=>()=>{o.dispose(),n.dispose()},[o,n]),f.jsx("primitive",{object:o,dispose:null})}function ce(){const{size:o,viewport:n}=S(),a=c.useRef(null);return c.useEffect(()=>{const s=a.current;s&&(s.outputBuffer.samples&&(s.outputBuffer.samples=0,s.outputBuffer.dispose()),s.setSize(o.width,o.height))},[n.dpr,o]),f.jsxs(A,{ref:a,multisampling:4,enableNormalPass:!0,children:[f.jsx(P,{blendFunction:p.MULTIPLY,samples:24,rings:5,radius:.06,intensity:2.4,luminanceInfluence:.65,depthAwareUpsampling:!0,resolutionScale:.5,bias:.04,worldDistanceThreshold:30,worldDistanceFalloff:8,worldProximityThreshold:.6,worldProximityFalloff:.3,color:"#2c2463"}),f.jsx($,{}),f.jsx(N,{luminanceThreshold:DL.light.bloomFrom,luminanceSmoothing:DL.light.bloomSoft,intensity:DL.light.bloom,mipmapBlur:!0}),f.jsx(ee,{})]})}export{ce as default};

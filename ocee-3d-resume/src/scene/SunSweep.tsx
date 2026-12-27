@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { reducedMotion, scrollState } from "../scroll";
 import { STOP_COUNT } from "./stops";
+import { light } from "./daylight";
 
 // While the camera travels between stops, a warm shaft of sunlight sweeps
 // across the scene and its colour drifts (gold → peach → pink → aqua), so
@@ -23,7 +24,7 @@ export function SunSweep() {
     const f = p - i;
     const between = Math.sin(Math.PI * f);
     glow.current += (between - glow.current) * Math.min(1, dt * 6);
-    l.intensity = still ? 0 : glow.current * 2.4;
+    l.intensity = still ? 0 : glow.current * 2.4 * light.sweep;
     // stays "on" at zero intensity: switching it off and on would change the
     // scene's light count, and every material would recompile its shader the
     // first time the camera moves (a long freeze on phones)

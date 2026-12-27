@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { light } from "./daylight";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { LightProbeGenerator } from "three/examples/jsm/lights/LightProbeGenerator.js";
@@ -42,7 +43,7 @@ export function SkyLight({ size = 256, lite = false }: { size?: number; lite?: b
       cam.update(gl, env);
       // added now (so the shaders compile with it), filled in once the
       // cube has been read back
-      const probe = new THREE.LightProbe(undefined, PROBE_INTENSITY);
+      const probe = new THREE.LightProbe(undefined, light.probe);
       scene.add(probe);
       let live = true;
       LightProbeGenerator.fromCubeRenderTarget(gl, crt).then((p) => {
@@ -64,7 +65,7 @@ export function SkyLight({ size = 256, lite = false }: { size?: number; lite?: b
     const pmrem = new THREE.PMREMGenerator(gl);
     const rt = pmrem.fromScene(env, 0.03, 0.1, 100, { size });
     scene.environment = rt.texture;
-    scene.environmentIntensity = 0.48;
+    scene.environmentIntensity = light.env;
     pmrem.dispose();
     env.traverse((o) => {
       const m = o as THREE.Mesh;
@@ -80,6 +81,3 @@ export function SkyLight({ size = 256, lite = false }: { size?: number; lite?: b
   }, [gl, scene, size, lite]);
   return null;
 }
-
-// matches scene.environmentIntensity on desktop
-const PROBE_INTENSITY = 0.48;

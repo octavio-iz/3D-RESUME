@@ -14,6 +14,55 @@
         if (e.target && e.target.tagName === "SCRIPT") document.documentElement.classList.remove("loading", "early");
       }, true);
     </script>
+    <!-- The light follows the visitor's own clock (Ocee, Dec 27): late sun by
+         day, the glowing kiosco after dark, dawn and dusk in between. Worked
+         out here, before anything is drawn, so the still, the words and the 3D
+         agree. It uses only the device's clock and time zone: no location is
+         asked for and nothing is sent. A zone is wide, so its sunrise and
+         sunset are right to within about an hour. The lights themselves are in
+         src/scene/daylight.ts; ?time=night (dawn, day, dusk) or ?time=18:30
+         shows another hour. -->
+    <script>
+      (function () {
+        var d = new Date(), y = d.getFullYear(), zone = "";
+        try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+        // hours ahead of UTC, in January and July: the smaller is the zone's own
+        // time, and the gap says which half of the world it is in
+        var jan = -new Date(y, 0, 1).getTimezoneOffset() / 60, jul = -new Date(y, 6, 1).getTimezoneOffset() / 60;
+        var lat = jan > jul ? -34 : jan < jul ? 40 : 15, lon = Math.min(jan, jul) * 15;
+        // the middle of the zones most visitors are likely to be in
+        [
+          [/New_York|Detroit|Toronto|Montreal/, 36, -79], [/Chicago|Winnipeg/, 36, -91], [/Denver|Edmonton|Phoenix/, 38, -108],
+          [/Los_Angeles|Vancouver|Tijuana/, 39, -120], [/Mexico|Monterrey|Merida/, 20, -100], [/Argentina|Buenos_Aires|Cordoba/, -33, -62],
+          [/Montevideo|Santiago/, -34, -62], [/Sao_Paulo|Bahia/, -20, -46], [/Bogota|Lima|Quito|Guayaquil|Panama/, 0, -77], [/Caracas|La_Paz/, 0, -67],
+          [/Madrid/, 40, -4], [/Lisbon/, 39, -9], [/London|Dublin/, 52, -2], [/Paris|Brussels|Amsterdam/, 49, 3], [/Johannesburg/, -28, 27], [/Brisbane/, -27, 153],
+        ].some(function (z) { if (z[0].test(zone)) { lat = z[1]; lon = z[2]; return true; } });
+
+        var rad = Math.PI / 180, day = (Date.UTC(y, d.getMonth(), d.getDate()) - Date.UTC(y, 0, 0)) / 864e5, b = 2 * Math.PI * (day - 81) / 364;
+        var tilt = 23.44 * Math.sin(b) * rad;
+        // sun time: 12 when the sun is highest there
+        var asked = /[?&]time=(\d{1,2})(?::|%3A)?(\d\d)?(?:&|#|$)/i.exec(location.search), when = d;
+        if (asked) { when = new Date(d); when.setHours(+asked[1], +(asked[2] || 0), 0, 0); }
+        var sun = when.getUTCHours() + when.getUTCMinutes() / 60 + lon / 15 + (9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b)) / 60;
+        sun = ((sun % 24) + 24) % 24;
+        var turn = (sun - 12) * 15 * rad;
+        // how high the sun is, in degrees; below 0 it has set
+        var high = Math.asin(Math.sin(lat * rad) * Math.sin(tilt) + Math.cos(lat * rad) * Math.cos(tilt) * Math.cos(turn)) / rad;
+
+        var low = sun < 12 ? "dawn" : "dusk", from = low, to = low, t = 0;
+        if (high >= 12) from = to = "day";
+        else if (high > 2) { to = "day"; t = (high - 2) / 10; }
+        else if (high <= -9) from = to = "night";
+        else if (high < -1) { to = "night"; t = (-1 - high) / 8; }
+        // halfway between two lights the sky is a middle gray-blue that neither
+        // dark nor light words read well on, so the change steps over it
+        if (t > 0.4 && t < 0.75) t = t < 0.575 ? 0.4 : 0.75;
+        var named = /[?&]time=(dawn|day|dusk|night)\b/.exec(location.search);
+        if (named) { from = to = named[1]; t = 0; }
+        window.daylight = { from: from, to: to, t: t };
+        document.documentElement.setAttribute("data-light", t > 0.5 ? to : from);
+      })();
+    </script>
     <meta name="description" content="Design and sustainability projects, a small batch brand and photography by Octavio Izaurralde. Take a walk around the 3D kiosco house." />
     <link rel="canonical" href="https://octavio-iz.github.io/3D-RESUME/" />
     <!-- link previews (LinkedIn, email, messages) -->
@@ -34,17 +83,20 @@
     <!-- The opening screen as plain HTML: shows at once, and is what a slow
          phone, a search crawler or a visitor without scripts sees. React
          replaces it when it starts. Keep the words in step with src/content.ts. -->
-    <!-- the opening view as a still, one per screen shape so it lines up with
-         the 3D (see README) -->
-    <picture class="poster" aria-hidden="true">
-      <source media="(max-aspect-ratio: 50/100)" srcset="./hero-p47.webp" />
-      <source media="(max-aspect-ratio: 555/1000)" srcset="./hero-p53.webp" />
-      <source media="(max-aspect-ratio: 615/1000)" srcset="./hero-port.webp" />
-      <source media="(max-aspect-ratio: 700/1000)" srcset="./hero-p65.webp" />
-      <source media="(max-aspect-ratio: 99/100)" srcset="./hero-p75.webp" />
-      <source media="(min-aspect-ratio: 170/100)" srcset="./hero-wide.webp" />
-      <img src="./hero-land.webp" alt="" fetchpriority="high" />
-    </picture>
+    <!-- the opening view as a still, one per light and screen shape so it lines
+         up with the 3D (see README) -->
+    <picture class="poster" aria-hidden="true"></picture>
+    <script>
+      (function () {
+        var l = document.documentElement.getAttribute("data-light"), end = (l === "day" ? "" : "-" + l) + ".webp";
+        document.querySelector(".poster").innerHTML = [
+          ["max-aspect-ratio: 50/100", "p47"], ["max-aspect-ratio: 555/1000", "p53"], ["max-aspect-ratio: 615/1000", "port"],
+          ["max-aspect-ratio: 700/1000", "p65"], ["max-aspect-ratio: 99/100", "p75"], ["min-aspect-ratio: 170/100", "wide"],
+        ].map(function (s) { return '<source media="(' + s[0] + ')" srcset="./hero-' + s[1] + end + '">'; }).join("") +
+          '<img src="./hero-land' + end + '" alt="" fetchpriority="high">';
+      })();
+    </script>
+    <noscript><picture class="poster" aria-hidden="true"><source media="(max-aspect-ratio: 99/100)" srcset="./hero-port.webp" /><img src="./hero-land.webp" alt="" /></picture></noscript>
     <div class="veil" aria-hidden="true"></div>
     <div class="loader" aria-hidden="true"><svg viewBox="0 0 120 60" aria-hidden="true"><path class="inf-track" d="M15.0 30.0 L15.1 32.0 L15.4 33.9 L15.9 35.7 L16.5 37.5 L17.4 39.1 L18.4 40.6 L19.6 41.9 L21.0 43.0 L22.6 43.9 L24.3 44.5 L26.2 44.9 L28.2 45.0 L30.3 44.9 L32.6 44.5 L35.0 43.9 L37.5 43.0 L40.1 41.9 L42.8 40.6 L45.5 39.1 L48.4 37.5 L51.2 35.7 L54.1 33.9 L57.1 32.0 L60.0 30.0 L62.9 28.0 L65.9 26.1 L68.8 24.3 L71.6 22.5 L74.5 20.9 L77.2 19.4 L79.9 18.1 L82.5 17.0 L85.0 16.1 L87.4 15.5 L89.7 15.1 L91.8 15.0 L93.8 15.1 L95.7 15.5 L97.4 16.1 L99.0 17.0 L100.4 18.1 L101.6 19.4 L102.6 20.9 L103.5 22.5 L104.1 24.3 L104.6 26.1 L104.9 28.0 L105.0 30.0 L104.9 32.0 L104.6 33.9 L104.1 35.7 L103.5 37.5 L102.6 39.1 L101.6 40.6 L100.4 41.9 L99.0 43.0 L97.4 43.9 L95.7 44.5 L93.8 44.9 L91.8 45.0 L89.7 44.9 L87.4 44.5 L85.0 43.9 L82.5 43.0 L79.9 41.9 L77.2 40.6 L74.5 39.1 L71.6 37.5 L68.8 35.7 L65.9 33.9 L62.9 32.0 L60.0 30.0 L57.1 28.0 L54.1 26.1 L51.2 24.3 L48.4 22.5 L45.5 20.9 L42.8 19.4 L40.1 18.1 L37.5 17.0 L35.0 16.1 L32.6 15.5 L30.3 15.1 L28.2 15.0 L26.2 15.1 L24.3 15.5 L22.6 16.1 L21.0 17.0 L19.6 18.1 L18.4 19.4 L17.4 20.9 L16.5 22.5 L15.9 24.3 L15.4 26.1 L15.1 28.0Z" /></svg><span class="inf-dots"><span class="inf-dot" style="--k:0"><i></i></span><span class="inf-dot" style="--k:1"><i></i></span><span class="inf-dot" style="--k:2"><i></i></span><span class="inf-dot" style="--k:3"><i></i></span><span class="inf-dot" style="--k:4"><i></i></span><span class="inf-dot" style="--k:5"><i></i></span><span class="inf-dot" style="--k:6"><i></i></span><span class="inf-dot" style="--k:7"><i></i></span><span class="inf-dot" style="--k:8"><i></i></span><span class="inf-dot" style="--k:9"><i></i></span><span class="inf-dot" style="--k:10"><i></i></span><span class="inf-dot" style="--k:11"><i></i></span><span class="inf-dot" style="--k:12"><i></i></span><span class="inf-dot" style="--k:13"><i></i></span><span class="inf-dot" style="--k:14"><i></i></span><span class="inf-dot" style="--k:15"><i></i></span><span class="inf-dot" style="--k:16"><i></i></span><span class="inf-dot" style="--k:17"><i></i></span><span class="inf-dot" style="--k:18"><i></i></span><span class="inf-dot" style="--k:19"><i></i></span><span class="inf-dot" style="--k:20"><i></i></span><span class="inf-dot" style="--k:21"><i></i></span><span class="inf-dot" style="--k:22"><i></i></span><span class="inf-dot" style="--k:23"><i></i></span></span></div>
     <script>
@@ -82,7 +134,6 @@
       })();
     </script>
     <div id="root">
-      <div class="hero-wash" aria-hidden="true"></div>
       <div class="scroller"><main><section class="panel hero">
         <p class="eyebrow">Miami, FL</p>
         <h1 data-es="sobre Octavio">about Octavio</h1>
@@ -99,6 +150,29 @@
         if (l !== "es") return;
         document.documentElement.lang = "es";
         document.querySelectorAll("[data-es]").forEach(function (n) { n.textContent = n.getAttribute("data-es"); });
+      })();
+    </script>
+    <script>
+      // Trial previews only (never on the live address): a small menu to see
+      // each time of day without waiting for it.
+      (function () {
+        if (!/\.workers\.dev$|^localhost$/.test(location.hostname)) return;
+        var q = new URLSearchParams(location.search), at = q.get("time") || "", d = document.createElement("details");
+        var names = { "": "My clock", dawn: "Dawn", day: "Day", dusk: "Dusk", night: "Night" };
+        d.className = "try-time";
+        d.innerHTML = "<summary></summary><nav></nav>";
+        d.firstChild.textContent = names[at] || at;
+        Object.keys(names).forEach(function (k) {
+          var a = document.createElement("a");
+          if (k) q.set("time", k); else q.delete("time");
+          a.textContent = names[k];
+          if (k === at) a.setAttribute("aria-current", "true");
+          // keeps the language and the stop you are at
+          a.onclick = function () { a.hash = location.hash; };
+          a.href = location.pathname + (q.toString() ? "?" + q : "");
+          d.lastChild.appendChild(a);
+        });
+        document.body.appendChild(d);
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>

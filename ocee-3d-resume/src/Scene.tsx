@@ -36,6 +36,8 @@ import { Blimp } from "./scene/Blimp";
 import { MoebiusBike } from "./scene/MoebiusBike";
 import { Chameleon } from "./scene/Chameleon";
 import { SUN_POS } from "./scene/Sunflower";
+import { light } from "./scene/daylight";
+import { NightGlow } from "./scene/NightGlow";
 
 // Gives every material its real-world surface detail (see scene/surface.ts).
 // Re-checks for a few seconds so lazily loaded pieces get it too.
@@ -59,15 +61,15 @@ const Scene = memo(function Scene({ lite = false }: { lite?: boolean }) {
     <>
       <SurfacePatcher lite={lite} />
       <SunsetSky />
-      <fog attach="fog" args={["#d6e4f8", 22, 68]} />
+      <fog attach="fog" args={[light.fog, light.fogNear, light.fogFar]} />
       {/* image-based light: sky, horizon, low sun and ground bounce, made in code */}
       <SkyLight size={lite ? 128 : 256} lite={lite} />
-      <hemisphereLight args={["#9ed4ff", "#b89ec9", 0.26]} />
+      <hemisphereLight args={[...light.sky2, light.hemi]} />
       <directionalLight
-        // midday sun, tilted just off vertical so walls and faces get shape
+        // the sun, or the moon: low and from the front (see daylight.ts)
         position={SUN_POS}
-        intensity={2.85}
-        color="#fff2dc"
+        intensity={light.sunPower}
+        color={light.sunColor}
         castShadow
         shadow-mapSize={lite ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0004}
@@ -82,8 +84,8 @@ const Scene = memo(function Scene({ lite = false }: { lite?: boolean }) {
       />
       <directionalLight
         position={[-6, 8, -12]}
-        intensity={0.48}
-        color="#8e94f2"
+        intensity={light.backPower}
+        color={light.back}
       />
       {/* no ambient light: the sky light and hemisphere carry the bounce */}
       <CameraRig />
@@ -92,6 +94,7 @@ const Scene = memo(function Scene({ lite = false }: { lite?: boolean }) {
       {/* solarpunk airship drifting very slowly far behind the house */}
       <Blimp />
       <SunSweep />
+      {light.lamps > 0.01 && <NightGlow />}
       {/* electric Citroën 2CV that drives by on the final (Works) view */}
       <Citroen2CV lane={[0, 0, FRONT + 4.6]} />
       <StaticBatch>

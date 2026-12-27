@@ -55,9 +55,18 @@ sticker panels, hanging sneakers and pigeons. The images are baked once into `sr
 
 ## Review fixes (Gemini critique, verified against the code)
 
-- Instant hero: `public/hero-*.webp` are stills of the opening view (UI hidden), one per screen shape so the 3D fades in without a jump. They show after one lap of the loading light, and stay as the fallback without WebGL. Re-render them after changing the opening view: each is drawn at the framing of its screen shape (0.47, 0.53, 0.57, 0.65, 0.76, 1.7 and 2.4 wide to high) and a little wider.
+- Instant hero: `public/hero-*.webp` are stills of the opening view (UI hidden), one per screen shape so the 3D fades in without a jump. They show after one lap of the loading light, and stay as the fallback without WebGL. Re-render them after changing the opening view: each is drawn at the framing of its screen shape (0.47, 0.53, 0.57, 0.65, 0.76, 1.7 and 2.4 wide to high) and a little wider, once per light: `hero-p47.webp` is the day, `hero-p47-dawn.webp`, `-dusk` and `-night` the rest.
 - StaticBatch leaves instanced sets bigger than 40 alone (faster startup); phones use a one-lookup surface shader (`SURF_LITE`).
 - Reduced motion: no camera glide, parallax or neon flicker; Home/End keys; stop re-snaps after a resize. Nav dots have 44px hit areas.
+
+## Light by the clock (src/scene/daylight.ts)
+
+- The first script in `index.html` works out how high the sun is for the visitor, from the device's clock and time zone alone (no location, nothing sent), and sets `window.daylight` and `data-light` on `<html>`. Sunrise and sunset are right to within about an hour, since a time zone is wide.
+- Four lights: day (late sun), dawn, dusk and night, with blends in between. `daylight.ts` holds their values; they are baked into shaders and materials once, when the page opens, so an open page keeps its light.
+- `styles.css` has the page colours per light: `[data-light="dawn"]`, `dusk`, `night`. The still is picked the same way.
+- The kiosco's lamps are worked out inside the surface shader (`lampCode`), not as lights of the scene, which would cost every surface a full light each. Printed and see-through pieces get only the lamps (`lampsOnly`).
+- `?time=night` (or dawn, day, dusk) and `?time=18:30` show another hour. On `*.workers.dev` and localhost there is a small menu for it, bottom left; the live site has none.
+- The opening words stand in the sky, so the opening view looks up more (`stops.ts`), and stars are kept out from behind them.
 
 ## Sound (src/audio.ts)
 
