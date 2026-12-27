@@ -123,13 +123,19 @@ type Lamp = {
 // under the solar panels over the sign, and the shades over the mural
 export const BAR: RGB = [-1.6, 3.225, 3.2];
 export const SHADES: RGB[] = [-1.6, 0, 1.6].map((z) => [-4.12, 3.46, z]);
-export const LANTERN: RGB = [4.3, 2.12, 5.1];
+export const LANTERN: RGB = [4.26, 1.95, 5.56];
+// two small ones at the ends of the kiosco's window, turned toward the counter
+export const COUNTER: { at: RGB; aim: RGB }[] = [
+  { at: [-2.72, 1.8, 2.8], aim: [0.62, -0.42, -0.62] },
+  { at: [-0.48, 1.8, 2.8], aim: [-0.7, -0.36, -0.56] },
+];
 const STREET: Lamp[] = [
   { at: BAR, color: "#ffc27e", power: 8, reach: 7.5, aim: [0, -1, 0.05], cone: [45, 90], long: 1 },
   { at: [-1.6, 2.2, 1.75], color: "#ffcb8c", power: 6, reach: 6, window: true }, // the kiosco's ceiling lamp
+  ...COUNTER.map((l): Lamp => ({ ...l, color: "#ffcf98", power: 5, reach: 3, cone: [30, 75] })),
   { at: [1.1, 3.1, 3.05], color: "#ffbd6a", power: 1.7, reach: 4.5 }, // the string lights
   { at: [2.7, 3.1, 3.05], color: "#ffbd6a", power: 1.7, reach: 4.5 },
-  { at: LANTERN, color: "#ffbe74", power: 2.8, reach: 4.5 }, // in the mango tree
+  { at: LANTERN, color: "#ffbe74", power: 5, reach: 4.5 }, // in the mango tree
 ];
 const MURAL: Lamp[] = SHADES.map((at): Lamp => ({ at, color: "#ffcf98", power: 5, reach: 5, aim: [0.3, -1, 0], cone: [20, 52] }));
 const STUDIO: Lamp[] = [{ at: [1.4, 1.08, -0.3], color: "#ffc27a", power: 0.5, reach: 2.6 }]; // the desk lamp

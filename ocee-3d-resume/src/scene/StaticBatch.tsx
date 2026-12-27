@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { guessSurface, KIND } from "./surface";
+import { guessSurface, KIND, surfaceAll } from "./surface";
 import { snapToPalette } from "./palette";
 import { INK_HULL } from "./Primitives";
 import { LITE } from "../lite";
@@ -392,6 +392,8 @@ export function StaticBatch({ children, outline = true }: { children: ReactNode;
     }
 
     const wake = sleepBranches(g);
+    // a figure put in late (see Ocee.tsx) is merged after the scene's own passes
+    surfaceAll(g, LITE);
 
     return () => {
       wake();

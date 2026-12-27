@@ -2,7 +2,7 @@
 // with a little grey, white square sunglasses with blue mirror lenses, light
 // stubble, wearing Kiosco's "LA Mona" tee. Smooth (higher-poly) shapes, arms folded on the
 // counter ledge. Coordinates are relative to where the person sits.
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { scrollState } from "../scroll";
 import { STOP_COUNT } from "./stops";
@@ -11,6 +11,7 @@ import { LITE } from "../lite";
 import { Instanced, cached, type Inst } from "./Primitives";
 import type { V3 } from "./palette";
 import { laMonaTee, torsoGeometry } from "./body";
+import { surfaceAll } from "./surface";
 import { Hand, PROFILES, limbGeometry, placeLimb } from "./Anatomy";
 
 const SKIN = "#c89a7c";
@@ -187,8 +188,15 @@ export function Ocee({ position }: { position: V3 }) {
     m.userData.surface = "fabric";
     return m;
   }, []);
+  // The figure is put in more than once while the model loads, the last time
+  // after Scene has stopped looking for new pieces. Its tee then missed the
+  // lamps and stood dark between its lit sleeves (Ocee, Dec 27).
+  const figure = useRef<THREE.Group>(null);
+  useLayoutEffect(() => {
+    if (figure.current) surfaceAll(figure.current, LITE);
+  }, []);
   return (
-    <group position={position}>
+    <group ref={figure} position={position}>
       {/* sculpted torso in the white LA Mona tee, with a ribbed crew neck */}
       <mesh position={[0, 0.87, 0]} scale={[1, 1, 0.64]} geometry={torsoGeometry("m")} material={teeMat} castShadow />
       <mesh position={[0, 1.392, 0.004]} rotation={[Math.PI / 2 - 0.12, 0, 0]} scale={[1, 0.8, 1]} geometry={cached("ocee-crew", () => new THREE.TorusGeometry(0.052, 0.009, 16, 48))} material={mat(TEE, 0.95)} />

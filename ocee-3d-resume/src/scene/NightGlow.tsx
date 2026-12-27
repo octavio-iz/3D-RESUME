@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { LITE } from "../lite";
 import { FRONT } from "./palette";
-import { BAR, LANTERN, SHADES, light } from "./daylight";
+import { BAR, COUNTER, LANTERN, SHADES, light } from "./daylight";
 import { Tube } from "./Primitives";
 
 // Soft halos round the bulbs after dark: flat washes, all in one mesh, so they
@@ -18,6 +18,7 @@ const SPOTS: Spot[] = [
   }),
   ...SHADES.map(([x, y, z]): Spot => ({ at: [x, y - 0.03, z], size: 0.5, color: "#ffb35c", power: 0.3 })),
   { at: [BAR[0], BAR[1] - 0.02, BAR[2] + 0.03], size: 1.9, tall: 0.22, color: "#ffb35c", power: 0.35 },
+  ...COUNTER.map(({ at }): Spot => ({ at, size: 0.32, color: "#ffb35c", power: 0.25 })),
   { at: [LANTERN[0], LANTERN[1], LANTERN[2]], size: 0.8, color: "#ff9d3e", power: 0.5 },
   ...(LITE ? [{ at: [-1.6, 2.95, FRONT + 0.03], size: 4.6, tall: 1.7, color: "#2fb7d8", power: 0.32 } as Spot] : []),
 ];
@@ -87,7 +88,7 @@ void main() {
 
 // The lamps themselves, there only when they are lit: three enamel shades on
 // swan-neck arms over the mural, a slim bar under the solar panels over the
-// sign, and a paper lantern in the mango tree.
+// sign, two little ones over the counter, and a paper lantern in the mango tree.
 const BULB = "#ffe3ae";
 export function NightLamps() {
   return (
@@ -109,6 +110,25 @@ export function NightLamps() {
             </mesh>
             <mesh position={[0, 0.02, 0]}>
               <sphereGeometry args={[0.05, 16, 12]} />
+              <meshBasicMaterial color={BULB} toneMapped={false} />
+            </mesh>
+          </group>
+        </group>
+      ))}
+      {COUNTER.map(({ at: [x, y, z], aim }) => (
+        <group key={x} position={[x, y, z]}>
+          <Tube a={[0, 0.07, 0]} b={[0, 0.4, -0.08]} r={0.006} c="#2a1b3d" metal={0} />
+          <group quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(...aim).normalize())}>
+            <mesh position={[0, 0.035, 0]}>
+              <cylinderGeometry args={[0.022, 0.075, 0.09, 20, 1, true]} />
+              <meshStandardMaterial color="#1f3d2b" roughness={0.6} />
+            </mesh>
+            <mesh position={[0, 0.034, 0]}>
+              <cylinderGeometry args={[0.02, 0.073, 0.088, 20, 1, true]} />
+              <meshBasicMaterial color="#ffcf8a" side={THREE.BackSide} toneMapped={false} />
+            </mesh>
+            <mesh>
+              <sphereGeometry args={[0.024, 12, 10]} />
               <meshBasicMaterial color={BULB} toneMapped={false} />
             </mesh>
           </group>

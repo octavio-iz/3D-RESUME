@@ -181,7 +181,12 @@ vec3 surfBump( vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float faceDirection ) 
   vec3 R2 = cross( surf_norm, vSigmaX );
   float fDet = dot( vSigmaX, R1 ) * faceDirection;
   vec3 vGrad = sign( fDet ) * ( dHdxy.x * R1 + dHdxy.y * R2 );
-  return normalize( abs( fDet ) * surf_norm - vGrad );
+  // On a sliver of a surface there is no slope to measure. Normalizing nothing
+  // gives not-a-number there, and the bloom spreads that one dot over the whole
+  // picture: the last stop came out black at 2x pixels.
+  vec3 bent = abs( fDet ) * surf_norm - vGrad;
+  float len2 = dot( bent, bent );
+  return len2 > 1e-12 && len2 < 1e12 ? bent * inversesqrt( len2 ) : surf_norm;
 }
 `;
 
@@ -479,6 +484,13 @@ const FRAG_NORMAL = /* glsl */ `
 normal = surfBump( - vViewPosition, normal, vec2( dFdx( surfH ), dFdy( surfH ) ) * surfBumpFor( surfK ), faceDirection );
 `;
 
+// One broken pixel (not a number, or endless) is enough for the bloom to turn
+// the whole picture black. Where the light can't be worked out, it gets a dot of
+// ink instead.
+const FRAG_SAFE = /* glsl */ `
+if ( ! ( abs( gl_FragColor.r ) + abs( gl_FragColor.g ) + abs( gl_FragColor.b ) < 1000.0 ) ) gl_FragColor.rgb = vec3( 0.03, 0.02, 0.065 );
+`;
+
 const BUMP: Record<Surface, number> = {
   none: 0,
   plaster: 0.25,
@@ -565,7 +577,8 @@ export function applySurface(
         "#include <normal_fragment_maps>\n" + FRAG_NORMAL,
       )
       .replace("#include <lights_fragment_begin>", LIGHTS_BEGIN)
-      .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + FRAG_LAMPS + FRAG_TOON);
+      .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + FRAG_LAMPS + FRAG_TOON)
+      .replace("#include <opaque_fragment>", "#include <opaque_fragment>\n" + FRAG_SAFE);
   };
   // One shader program for every surface kind (the kind is a uniform), so
   // the extra detail doesn't multiply shader compiles at load.
