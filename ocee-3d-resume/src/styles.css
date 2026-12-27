@@ -15,6 +15,22 @@
   --hairline: rgba(255, 255, 255, 0.7);
   --hairline-dark: rgba(255, 255, 255, 0.14);
   --lift: 0 1px 1px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.1);
+  /* the colours that change with the hour (data-light on <html>, set by the
+     first script in index.html): by day, dark words on a bright sky and
+     cream cards */
+  --words: #35183a; /* the opening words, straight on the sky */
+  --words-halo: rgba(255, 240, 220, 0.55);
+  --card: rgba(255, 245, 226, 0.93);
+  --card-solid: rgba(255, 245, 226, 0.96);
+  --card-head: #35183a;
+  --card-text: #4a2f50;
+  --card-org: #a33c26;
+  --card-link: #0f7468;
+  --card-line: rgba(163, 60, 38, 0.22);
+  --thumb: #fff; /* the picked language */
+  --track: rgba(232, 232, 238, 0.86);
+  --track-solid: rgba(235, 235, 240, 0.95);
+  --focus: #17181c;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -24,10 +40,30 @@
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
+[data-light="dawn"] { --words: #2b2052; --words-halo: rgba(255, 255, 255, 0.5); --card-head: #2f2456; --card-text: #453a66; }
+[data-light="dusk"], [data-light="night"] {
+  --label: #ffeeda; --label-soft: #e6dcec; --mint: #7fe3d3;
+  --words: #fff3df; --thumb: rgba(255, 255, 255, 0.22);
+  --hairline: rgba(255, 255, 255, 0.2); --hairline-dark: rgba(255, 255, 255, 0.14);
+  --card-head: #fff3e2; --focus: #fff; --card-link: #7fe3d3;
+}
+[data-light="dusk"] {
+  --tint: #ff9a66; --words-halo: rgba(40, 18, 66, 0.6);
+  --glass: rgba(58, 28, 84, 0.8); --glass-solid: rgba(58, 28, 84, 0.95); --track: rgba(58, 28, 84, 0.86); --track-solid: rgba(58, 28, 84, 0.95);
+  --card: rgba(52, 26, 80, 0.92); --card-solid: rgba(52, 26, 80, 0.95); --card-text: #f0dfee; --card-org: #ffb891; --card-line: rgba(255, 180, 138, 0.35);
+}
+[data-light="night"] {
+  --tint: #ffbe6b; --words-halo: rgba(10, 12, 44, 0.65);
+  --glass: rgba(20, 24, 66, 0.82); --glass-solid: rgba(20, 24, 66, 0.95); --track: rgba(20, 24, 66, 0.86); --track-solid: rgba(20, 24, 66, 0.95);
+  --card: rgba(17, 20, 58, 0.92); --card-solid: rgba(17, 20, 58, 0.95); --card-text: #dcdff6; --card-org: #ffc277; --card-line: rgba(255, 190, 107, 0.38);
+}
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; overflow: hidden; }
 /* Sky-coloured backdrop if the 3D can't run */
-body { background: linear-gradient(#3f8fe8, #bfe6ff 55%, #ffe8cf); overscroll-behavior: none; }
+body { background: linear-gradient(#3f9dba, #f3c9ae 55%, #ffe6c6); overscroll-behavior: none; }
+[data-light="dawn"] body { background: linear-gradient(#8fb0e8, #e4c9ea 55%, #fbe3e4); }
+[data-light="dusk"] body { background: linear-gradient(#38367c, #dc6a8c 60%, #ffb27c); }
+[data-light="night"] body { background: linear-gradient(#10133f, #3f4088 70%, #565098); }
 
 /* Visually hidden, still read by screen readers */
 .sr-only {
@@ -38,14 +74,14 @@ body { background: linear-gradient(#3f8fe8, #bfe6ff 55%, #ffe8cf); overscroll-be
 /* keyboard: focus rings, and "Skip to content", which shows only while it
    has the focus */
 .stop-nav button:focus-visible, .sound:focus-visible, .card a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #17181c; }
-.actions a:focus-visible, .actions button:focus-visible, .lang button:focus-visible { outline: 3px solid #17181c; outline-offset: -4px; border-radius: 999px; }
+.actions a:focus-visible, .actions button:focus-visible, .lang button:focus-visible { outline: 3px solid var(--focus); outline-offset: -4px; border-radius: 999px; }
 .card a:focus-visible { border-radius: 4px; }
 main:focus { outline: none; }
 .skip {
   position: fixed; left: 50%; top: calc(0.8rem + var(--safe-t)); z-index: 5;
   transform: translate(-50%, -200%);
   padding: 0.7rem 1.1rem; border-radius: 999px;
-  background: #fff; color: var(--label); font-size: 0.875rem; font-weight: 600; text-decoration: none;
+  background: #fff; color: #1d1d1f; font-size: 0.875rem; font-weight: 600; text-decoration: none;
 }
 .skip:focus { transform: translate(-50%, 0); outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #17181c; }
 
@@ -99,6 +135,8 @@ main:focus { outline: none; }
   mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 45%, transparent 85%);
   filter: blur(6px);
 }
+/* no sunbeams after dark */
+[data-light="night"] .sunrays { display: none; }
 
 /* ── Scrolling: one panel per stop ─────────────────────────────────────── */
 .scroller { position: fixed; inset: 0; z-index: 1; overflow-y: auto; overscroll-behavior: contain; overscroll-behavior-y: none; -webkit-overflow-scrolling: touch; }
@@ -162,9 +200,9 @@ main { position: relative; z-index: 1; pointer-events: none; }
 .actions a:hover, .actions button:hover { background: rgba(118, 118, 128, 0.12); }
 .actions a.icon-link { width: 38px; padding: 0; justify-content: center; }
 .actions a.icon-link svg { width: 17px; height: 17px; display: block; }
-/* language switch: its own light track, so ES never fades into the tree, the
-   Kiosco sign or the dark projects sheet, and a white thumb */
-.lang { display: flex; padding: 3px; background: rgba(232, 232, 238, 0.86); }
+/* language switch: its own denser track, so ES never fades into the tree, the
+   Kiosco sign or the projects sheet, and a brighter thumb */
+.lang { display: flex; padding: 3px; background: var(--track); }
 .lang button {
   min-width: 40px;
   padding: 0 0.6rem;
@@ -174,7 +212,7 @@ main { position: relative; z-index: 1; pointer-events: none; }
   color: var(--label-soft);
   transition: background 0.2s, color 0.2s;
 }
-.lang button[aria-pressed="true"] { background: #fff; color: var(--label); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
+.lang button[aria-pressed="true"] { background: var(--thumb); color: var(--label); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
 /* sound toggle with little equaliser bars */
 .sound { display: flex; align-items: center; gap: 0.45rem; padding: 0.5rem 0.85rem; line-height: 1; }
 .sound .bars { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
@@ -190,7 +228,7 @@ main { position: relative; z-index: 1; pointer-events: none; }
      re-blur each frame on iPhones: nearly solid glass instead. */
   .actions, .lang, .sound { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .actions, .sound { background: var(--glass-solid); }
-  .lang { background: rgba(235, 235, 240, 0.95); }
+  .lang { background: var(--track-solid); }
 }
 @media (max-width: 640px) {
   .actions, .topbar { top: calc(0.6rem + var(--safe-t)); }
@@ -273,26 +311,15 @@ main { position: relative; z-index: 1; pointer-events: none; }
   .stop-nav.last:not(:focus-within) { opacity: 0; pointer-events: none; }
 }
 
-/* ── Opening view: white text over a dark wash ─────────────────────────── */
+/* ── Opening view: the words sit in the sky ────────────────────────────── */
 .hero {
   align-items: flex-start;
-  justify-content: flex-end;
-  padding-bottom: calc(5.5vh + var(--safe-b));
+  justify-content: flex-start;
+  padding-top: calc(5.4rem + var(--safe-t));
 }
-/* the wash behind the opening text is pinned to the screen, not to the text:
-   it stays at the bottom and fades out where it is on the way to the kiosco
-   (opacity set in scroll.ts), so no dark shape travels up the page */
-.hero-wash {
-  position: fixed;
-  left: 0; right: 0; top: 0;
-  height: var(--sh, 100dvh);
-  z-index: 1; /* over the scene; the text comes later in the page, so on top */
-  pointer-events: none;
-  background: linear-gradient(to bottom,
-    rgba(10, 12, 18, 0) 48%, rgba(10, 12, 18, 0.5) 66%, rgba(10, 12, 18, 0.78) 93%, rgba(10, 12, 18, 0.72) 100%);
-}
-.hero h1, .hero .lead, .hero .eyebrow { color: #fff; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35); }
-.hero .eyebrow { margin: 0 0 0.4rem; font-size: 0.8125rem; font-weight: 600; color: rgba(255, 255, 255, 0.82); }
+/* a soft halo in the sky's own colour, for where a cloud or a palm passes behind */
+.hero h1, .hero .lead, .hero .eyebrow { color: var(--words); text-shadow: 0 0 3px var(--words-halo), 0 0 10px var(--words-halo), 0 0 22px var(--words-halo); }
+.hero .eyebrow { margin: 0 0 0.35rem; font-size: 0.8125rem; font-weight: 600; }
 /* "about Octavio" in a handwritten face (Gochi Hand has one weight, 400) */
 .hero h1 {
   margin: 0;
@@ -304,47 +331,47 @@ main { position: relative; z-index: 1; pointer-events: none; }
 }
 .hero .lead { max-width: 34rem; margin: 0.7rem 0 0; font-size: clamp(1rem, 1.35vw, 1.2rem); font-weight: 500; letter-spacing: -0.01em; line-height: 1.45; }
 @media (max-width: 640px) {
-  .hero { padding-bottom: calc(8vh + var(--safe-b)); }
-  .hero-wash {
-    background: linear-gradient(to bottom,
-      rgba(10, 12, 18, 0) 54%, rgba(10, 12, 18, 0.5) 69%, rgba(10, 12, 18, 0.8) 94.5%, rgba(10, 12, 18, 0.74) 100%);
-  }
+  .hero { padding-top: calc(3.9rem + var(--safe-t)); }
   .hero .eyebrow { font-size: 0.75rem; }
   .hero h1 { font-size: clamp(1.56rem, 7.8vw, 2.04rem); } /* stays on one line */
   .hero .lead { margin-top: 0.5rem; font-size: 0.95rem; line-height: 1.42; }
 }
-/* phones on their side: a wider measure keeps the bio at three lines, clear of the scroll prompt */
-@media (max-height: 480px) and (min-width: 641px) { .hero .lead { max-width: 37rem; } }
+/* phones on their side: a wider measure and tighter lines keep the words above the house */
+@media (max-height: 480px) and (min-width: 641px) {
+  .hero { padding-top: calc(4.1rem + var(--safe-t)); }
+  .hero h1 { font-size: 2.1rem; }
+  .hero .lead { max-width: 40rem; margin-top: 0.35rem; font-size: 0.9375rem; line-height: 1.35; }
+}
 
-/* ── Stop cards: light text on dark glass ──────────────────────────────── */
+/* ── Stop cards: cream paper by day, dark glass after sunset ──────────────────────────────── */
 .card {
   pointer-events: auto;
   max-width: 360px;
   padding: 1.2rem 1.4rem;
-  border: 1px solid var(--hairline-dark);
+  border: 1px solid var(--card-line);
   border-radius: 20px;
-  background: rgba(18, 20, 26, 0.72); /* dark enough to read over pale sand and sky */
+  background: var(--card);
   backdrop-filter: blur(22px) saturate(150%);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
   box-shadow: 0 10px 34px rgba(0, 0, 0, 0.22);
   color: #f5f5f7;
 }
-.card h2 { margin: 0; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: #fff; }
-.card .org { margin: 0.2rem 0 0.6rem; font-size: 0.9375rem; font-weight: 600; color: var(--mint); }
+.card h2 { margin: 0; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--card-head); }
+.card .org { margin: 0.2rem 0 0.6rem; font-size: 0.9375rem; font-weight: 600; color: var(--card-org); }
 .card .org a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .card li > a { color: inherit; } /* the plain page, before React */
 /* the arrow after a project's line opens it: small to look at, 44 px to tap */
 .card .tail { white-space: nowrap; }
-.open-arrow { position: relative; display: inline-block; margin-left: 0.4em; color: var(--mint); }
+.open-arrow { position: relative; display: inline-block; margin-left: 0.4em; color: var(--card-link); }
 .open-arrow::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
 .open-arrow svg { display: block; width: 0.8em; height: 0.8em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
 .open-arrow:hover svg { transform: translate(1px, -1px); }
-.card ul { margin: 0; padding-left: 1.1rem; font-size: 0.9375rem; line-height: 1.4; color: rgba(255, 255, 255, 0.84); }
-.card ul li::marker { color: rgba(255, 255, 255, 0.45); }
+.card ul { margin: 0; padding-left: 1.1rem; font-size: 0.9375rem; line-height: 1.4; color: var(--card-text); }
+.card ul li::marker { color: var(--card-org); }
 .card li + li { margin-top: 0.3rem; }
 @media (max-width: 640px), (pointer: coarse) and (max-width: 900px) {
   /* no live blur (see the top bar), so the glass is a little denser */
-  .card { background: rgba(20, 22, 28, 0.76); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .card { background: var(--card-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @media (max-width: 640px) {
   .card { max-width: none; padding: 0.85rem 1rem; border-radius: 16px; }
@@ -448,9 +475,8 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
 @media screen and (max-width: 640px) { .row-detail { display: none; } }
 
 /* ── Scroll prompts ────────────────────────────────────────────────────── */
-/* "Scroll" and an arrow, bottom centre, at every stop but the last: a slight
-   dark gradient across the screen and a soft glow just behind the words, so
-   they read over the white tiles and the rug */
+/* "Scroll" and an arrow, bottom centre, at every stop but the last: a soft
+   dark glow just behind the words, so they read over the pale tiles and the rug */
 .scroll-cue {
   position: fixed;
   left: 0; right: 0; bottom: 0;
@@ -460,8 +486,7 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
   padding: 0 0 calc(0.85rem + var(--safe-b));
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.1rem;
   background:
-    radial-gradient(ellipse 6.5rem 60% at 50% 60%, rgba(10, 12, 18, 0.46), rgba(10, 12, 18, 0.38) 30%, rgba(10, 12, 18, 0.16) 62%, rgba(10, 12, 18, 0.05) 84%, rgba(10, 12, 18, 0)),
-    linear-gradient(to bottom, rgba(10, 12, 18, 0), rgba(10, 12, 18, 0.42));
+    radial-gradient(ellipse 6.5rem 60% at 50% 60%, rgba(10, 12, 18, 0.46), rgba(10, 12, 18, 0.38) 30%, rgba(10, 12, 18, 0.16) 62%, rgba(10, 12, 18, 0.05) 84%, rgba(10, 12, 18, 0));
   color: #fff;
   font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap;
   text-shadow: 0 0 2px rgba(10, 12, 18, 0.8), 0 0 5px rgba(10, 12, 18, 0.65), 0 1px 10px rgba(10, 12, 18, 0.5);
@@ -507,6 +532,17 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
 /* while you read it is lower and a little smaller, so it covers less text (Ocee, Dec 23) */
 .keep-scroll.gone { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .cue-arrow, .keep-line { animation: none; } }
+
+/* ── Trial previews only: the time-of-day menu (see index.html) ─────────── */
+.try-time { position: fixed; left: calc(0.6rem + var(--safe-l)); bottom: calc(0.5rem + var(--safe-b)); z-index: 4; font-size: 0.75rem; font-weight: 600; }
+.try-time summary, .try-time a { display: flex; align-items: center; min-height: 32px; padding: 0 0.8rem; color: #fff; background: rgba(15, 17, 24, 0.86); text-decoration: none; }
+.try-time summary { width: max-content; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; cursor: pointer; list-style: none; }
+.try-time summary::-webkit-details-marker { display: none; }
+.try-time summary::before { content: "◐"; margin-right: 0.4rem; }
+.try-time nav { position: absolute; left: 0; bottom: 100%; margin-bottom: 0.4rem; border-radius: 14px; overflow: hidden; }
+.try-time a { min-width: 8rem; min-height: 44px; }
+.try-time a:hover, .try-time a[aria-current] { background: #3a3f52; }
+.try-time :focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
 
 /* ── Loading ───────────────────────────────────────────────────────────── */
 /* The screen stays dark under the infinity sign while its light goes round
@@ -562,7 +598,7 @@ a.row:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; borde
   @page { margin: 12mm 14mm; }
   html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
   .poster, .canvas-wrap, .veil, .loader, .sunrays, .grain, .actions, .topbar, .top-shade, .stop-nav, .scroll-cue, .keep-scroll,
-  .skip, .sr-only, .row-link, .open-arrow, .sheet-ask, .hero-wash { display: none !important; }
+  .skip, .sr-only, .row-link, .open-arrow, .sheet-ask, .try-time { display: none !important; }
   .scroller { position: static !important; height: auto !important; overflow: visible !important; }
   .panel { min-height: 0 !important; height: auto !important; display: block !important; padding: 0.6rem 0 !important; background: none !important; }
   a, .hero h1, .hero .lead, .hero .eyebrow, .card h2, .card ul, .card ul li::marker, .card .org, .card .org a,

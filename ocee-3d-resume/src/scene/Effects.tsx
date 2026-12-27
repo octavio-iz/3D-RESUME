@@ -1,28 +1,21 @@
 import { useEffect, useRef } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useThree } from "@react-three/fiber";
 import {
   EffectComposer,
   SSAO,
   Bloom,
-  DepthOfField,
 } from "@react-three/postprocessing";
-import { BlendFunction, type DepthOfFieldEffect, type EffectComposer as Composer } from "postprocessing";
-import { cameraFocus } from "./CameraRig";
+import { BlendFunction, type EffectComposer as Composer } from "postprocessing";
+import { light } from "./daylight";
 import { LigneClaire } from "./LigneClaire";
 import { FinishPass } from "./FinishPass";
 
 // Desktop-only finishing pass: ambient occlusion (soft shading where things
-// meet), rack focus on whatever the camera looks at, a gentle bloom on the
-// neon and string lights, then the finishing touches (see FinishPass).
+// meet), the ink lines, a gentle bloom on the neon and string lights, then the
+// finishing touches (see FinishPass). No lens blur: every line stays sharp,
+// like a printed page.
 export default function Effects() {
-  const dof = useRef<DepthOfFieldEffect>(null);
-  // Auto-focus: the effect measures the distance to this point every frame
-  // (in metres, as this postprocessing version expects).
-  useEffect(() => {
-    if (dof.current) dof.current.target = cameraFocus;
-  }, []);
-  // Deeper zone of sharpness on far views, so the whole house stays crisp.
-  const { camera, size, viewport } = useThree();
+  const { size, viewport } = useThree();
   // The composer only resizes itself when the window does. When a slow
   // machine drops to 1x pixels (see SceneCanvas) it kept drawing at the old
   // size, so nothing got faster, and the contact shading, out of step with
@@ -40,10 +33,6 @@ export default function Effects() {
     }
     c.setSize(size.width, size.height);
   }, [viewport.dpr, size]);
-  useFrame(() => {
-    if (!dof.current) return;
-    dof.current.cocMaterial.focusRange = Math.max(4, camera.position.distanceTo(cameraFocus) * 0.4);
-  });
   return (
     <EffectComposer ref={composer} multisampling={4} enableNormalPass>
       <SSAO
@@ -64,10 +53,9 @@ export default function Effects() {
         worldProximityFalloff={0.3}
         color={"#2c2463" as never}
       />
-      {/* Moebius ink lines, before depth of field so far lines soften with the focus */}
-      <LigneClaire strength={0.7} />
-      <DepthOfField ref={dof} focusRange={4} bokehScale={1.76} height={480} />
-      <Bloom luminanceThreshold={0.85} luminanceSmoothing={0.25} intensity={0.52} mipmapBlur />
+      {/* Moebius ink lines */}
+      <LigneClaire />
+      <Bloom luminanceThreshold={light.bloomFrom} luminanceSmoothing={light.bloomSoft} intensity={light.bloom} mipmapBlur />
       <FinishPass />
     </EffectComposer>
   );
