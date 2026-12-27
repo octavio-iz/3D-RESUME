@@ -14,10 +14,10 @@ const HUES = ["#ffd27a", "#ffb48a", "#ff9ec4", "#9fe7ff", "#ffe39a", "#ffc0a0", 
 const still = reducedMotion(); // no passing light then
 const ca = new THREE.Color(), cb = new THREE.Color();
 export function SunSweep() {
-  const light = useRef<THREE.DirectionalLight>(null);
+  const lamp = useRef<THREE.DirectionalLight>(null);
   const glow = useRef(0);
   useFrame((st, dt) => {
-    const l = light.current;
+    const l = lamp.current;
     if (!l) return;
     const p = scrollState.progress * (STOP_COUNT - 1);
     const i = Math.min(Math.floor(p), STOP_COUNT - 2);
@@ -37,5 +37,5 @@ export function SunSweep() {
     l.target.position.set(cam.x, 0, cam.z - 8);
     l.target.updateMatrixWorld();
   });
-  return <directionalLight ref={light} intensity={0} />;
+  return <directionalLight ref={lamp} intensity={0} />;
 }
