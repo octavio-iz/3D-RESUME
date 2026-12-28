@@ -287,6 +287,29 @@ export function Facade({ lite = false }: { lite?: boolean }) {
         map={stucco}
         sharp
       />
+      {/* backing behind the seams of the front wall: where two pieces only
+          touch, single pixels saw through, and each got its own ink speck */}
+      {[
+        [KO_L, 0, KO_B],
+        [KO_R, 0, KO_B],
+        [KO_L, KO_T, H],
+        [KO_R, KO_T, H],
+        [WIN_L, 0, WIN_B],
+        [WIN_R, 0, WIN_B],
+        [WIN_L, WIN_T, H],
+        [WIN_R, WIN_T, H],
+        [DOOR_L, DOOR_H, H],
+        [DOOR_R, DOOR_H, H],
+      ].map(([x, y0, y1]) => (
+        <Box
+          key={`b${x},${y0}`}
+          p={[x, (y0 + y1) / 2, z - 0.05]}
+          s={[0.04, y1 - y0 - 0.01, 0.096]}
+          c="#ffffff"
+          map={stucco}
+          sharp
+        />
+      ))}
       {/* side walls + roof slab over the hollow strip */}
       {[-W / 2 + 0.075, W / 2 - 0.075].map((x) => (
         <Box
@@ -351,7 +374,10 @@ export function Facade({ lite = false }: { lite?: boolean }) {
       {/* pilasters */}
       {[-W / 2 + 0.15, -0.15, W / 2 - 0.15].map((x) => (
         <group key={x}>
-          <Box p={[x, H / 2, z + 0.06]} s={[0.3, H, 0.12]} c={C.cornice} />
+          {/* sharp, a hair proud of the side wall and sunk into the front one:
+              the ink in the groove behind its rounded edge broke into dashes
+              that crawled up the corner */}
+          <Box p={[x, H / 2, z + 0.055]} s={[0.304, H, 0.13]} c={C.cornice} sharp />
           {/* three Deco flutes, drawn flat on the face (2 mm proud, never
               coplanar); the middle pilaster breaks them around the OPEN sign.
               As thin raised strips, the ink pass caught their edges only in
