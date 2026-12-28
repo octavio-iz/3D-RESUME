@@ -142,7 +142,7 @@ export function NightLamps() {
         <boxGeometry args={[2.1, 0.014, 0.04]} />
         <meshBasicMaterial color={BULB} toneMapped={false} />
       </mesh>
-      <Tube a={[LANTERN[0], LANTERN[1] + 0.1, LANTERN[2]]} b={[LANTERN[0], LANTERN[1] + 0.62, LANTERN[2]]} r={0.005} c="#2a1b3d" metal={0} />
+      <Tube a={[LANTERN[0], LANTERN[1] + 0.1, LANTERN[2]]} b={[LANTERN[0], LANTERN[1] + 0.85, LANTERN[2]]} r={0.005} c="#2a1b3d" metal={0} />
       <mesh position={LANTERN} scale={[1, 1.15, 1]}>
         <sphereGeometry args={[0.105, 20, 14]} />
         <meshBasicMaterial color="#ffc777" toneMapped={false} />
