@@ -8,6 +8,35 @@ import SunRays from "./SunRays";
 import ProjectPopup, { projectSlug, useProjectPopup } from "./ProjectPopup";
 import ErrorBoundary from "./ErrorBoundary";
 
+declare global {
+  interface Window {
+    miamiTime?: (lang: Lang) => string; // set by the first script in index.html
+  }
+}
+
+// The time in Miami beside "Miami, FL" (Ocee, Dec 27), kept to the minute while
+// the page is open. The clock itself is in index.html, which shows it first.
+function MiamiTime({ lang }: { lang: Lang }) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    let id = 0;
+    const next = () => {
+      tick((n) => n + 1);
+      window.clearTimeout(id);
+      id = window.setTimeout(next, 60050 - (Date.now() % 60000));
+    };
+    next();
+    // a hidden tab's timers run late
+    document.addEventListener("visibilitychange", next);
+    return () => {
+      window.clearTimeout(id);
+      document.removeEventListener("visibilitychange", next);
+    };
+  }, []);
+  const time = window.miamiTime?.(lang);
+  return time ? <> · <time>{time}</time></> : null;
+}
+
 // one project row in the dark sheet: a thumbnail, the title, two lines
 // about it, and (when it links) a "Visit" link on the right
 function RowBody({ w, id, open }: { w: Work; id: number; open?: string }) {
@@ -251,11 +280,10 @@ export default function App() {
         <span className="label">{sound ? ui.soundOn : ui.soundOff}</span>
       </button>
       </div>
-      <div className="hero-wash" aria-hidden="true" />
       <div className="scroller" ref={scroller}>
         <main ref={mainRef} tabIndex={-1}>
           <section className="panel hero" aria-label={STOP_NAMES[0]}>
-            <p className="eyebrow">{profile.location}</p>
+            <p className="eyebrow">{profile.location}<MiamiTime lang={lang} /></p>
             <h1>{profile.heading}</h1>
             <p className="lead">{profile.title}</p>
           </section>

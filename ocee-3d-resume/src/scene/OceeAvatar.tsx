@@ -7,7 +7,7 @@ import type { V3 } from "./palette";
 import { LITE } from "../lite";
 import { kioscoFocus, Sunglasses } from "./Ocee";
 import { laMonaPrint } from "./body";
-import { tagAvatarSurfaces } from "./surface";
+import { surfaceAll, tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
 import { refreshSunShadow } from "./sunShadow";
 import { addInkHulls } from "./Primitives";
@@ -159,6 +159,9 @@ export function OceeWears({ rig }: { rig: Rig }) {
     return toBone(b.RightForeArm, at);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geo, rig]);
+
+  // the scene's own passes may be over before this arrives
+  useEffect(() => surfaceAll(b.Hips, LITE), [b]);
 
   return (
     <>

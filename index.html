@@ -14,6 +14,42 @@
         if (e.target && e.target.tagName === "SCRIPT") document.documentElement.classList.remove("loading", "early");
       }, true);
     </script>
+    <!-- The light follows the time in Miami, for everyone (Ocee, Dec 27): dawn
+         from first light to an hour after sunrise, day until sunset, then
+         night. Worked out here, before anything is drawn, so the still, the
+         words and the 3D agree. The sun's height over Miami comes from the date
+         and time alone, so the visitor's own time zone changes nothing. The
+         lights themselves are in src/scene/daylight.ts. On a trial preview,
+         ?time=dawn (day, night) opens that one. -->
+    <script>
+      (function () {
+        var rad = Math.PI / 180, lat = 25.76, lon = -80.19;
+        function now() {
+          var d = new Date(), day = (d - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5, b = 2 * Math.PI * (day - 81) / 364;
+          var tilt = 23.44 * Math.sin(b) * rad;
+          // sun time in Miami: 12 when the sun is highest there
+          var sun = d.getUTCHours() + d.getUTCMinutes() / 60 + lon / 15 + (9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b)) / 60;
+          sun = ((sun % 24) + 24) % 24;
+          // how high it is, in degrees; it rises and sets at -0.83
+          var high = Math.asin(Math.sin(lat * rad) * Math.sin(tilt) + Math.cos(lat * rad) * Math.cos(tilt) * Math.cos((sun - 12) * 15 * rad)) / rad;
+          if (sun < 12) return high < -6 ? "night" : high < 11 ? "dawn" : "day";
+          return high > -0.83 ? "day" : "night";
+        }
+        var asked = /\.workers\.dev$|^localhost$/.test(location.hostname) && /[?&]time=(dawn|day|night)\b/.exec(location.search);
+        window.daylight = asked ? asked[1] : now();
+        document.documentElement.setAttribute("data-light", window.daylight);
+        // back on a tab left open since another part of the day: open it afresh
+        if (!asked) document.addEventListener("visibilitychange", function () {
+          if (!document.hidden && now() !== window.daylight) location.reload();
+        });
+        // the time beside "Miami, FL", also used by src/App.tsx
+        window.miamiTime = function (lang) {
+          try {
+            return new Intl.DateTimeFormat(lang === "es" ? "es-AR" : "en-US", { timeZone: "America/New_York", hour: lang === "es" ? "2-digit" : "numeric", minute: "2-digit", hourCycle: lang === "es" ? "h23" : "h12" }).format(new Date());
+          } catch (e) { return ""; }
+        };
+      })();
+    </script>
     <meta name="description" content="Design and sustainability projects, a small batch brand and photography by Octavio Izaurralde. Take a walk around the 3D kiosco house." />
     <link rel="canonical" href="https://octavio-iz.github.io/3D-RESUME/" />
     <!-- link previews (LinkedIn, email, messages) -->
@@ -29,29 +65,32 @@
     <meta name="theme-color" content="#3f8fe8" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23ffb347%27/%3E%3Crect x=%274%27 y=%2718%27 width=%2724%27 height=%273%27 fill=%27%233f8fe8%27/%3E%3Crect x=%276%27 y=%2724%27 width=%2720%27 height=%273%27 fill=%27%233f8fe8%27/%3E%3C/svg%3E" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Octavio Izaurralde","url":"https://octavio-iz.github.io/3D-RESUME/","jobTitle":"Sustainability designer and founder","address":{"@type":"PostalAddress","addressLocality":"Miami","addressRegion":"FL","addressCountry":"US"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Arizona State University"},"sameAs":["https://www.linkedin.com/in/oizaurra/","https://github.com/octavio-iz","https://kiosco.us"]}</script>
-    <script type="module" crossorigin src="./assets/index-DTllUafi.js"></script>
+    <script type="module" crossorigin src="./assets/index-8a240e8b.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/react-BGQkUaTG.js">
     <link rel="modulepreload" crossorigin href="./assets/preload-C1FmrZbK.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BMie030d.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-8a240e8b.css">
     <link rel="modulepreload" crossorigin href="./assets/r3f-BNluzLWJ.js" fetchpriority="low">
     <link rel="modulepreload" crossorigin href="./assets/three-C9_6UKHt.js" fetchpriority="low">
-    <link rel="modulepreload" crossorigin href="./assets/SceneCanvas-BCVcQhBZ.js" fetchpriority="low">
+    <link rel="modulepreload" crossorigin href="./assets/SceneCanvas-8a240e8b.js" fetchpriority="low">
   </head>
   <body>
     <!-- The opening screen as plain HTML: shows at once, and is what a slow
          phone, a search crawler or a visitor without scripts sees. React
          replaces it when it starts. Keep the words in step with src/content.ts. -->
-    <!-- the opening view as a still, one per screen shape so it lines up with
-         the 3D (see README) -->
-    <picture class="poster" aria-hidden="true">
-      <source media="(max-aspect-ratio: 50/100)" srcset="./hero-p47.webp" />
-      <source media="(max-aspect-ratio: 555/1000)" srcset="./hero-p53.webp" />
-      <source media="(max-aspect-ratio: 615/1000)" srcset="./hero-port.webp" />
-      <source media="(max-aspect-ratio: 700/1000)" srcset="./hero-p65.webp" />
-      <source media="(max-aspect-ratio: 99/100)" srcset="./hero-p75.webp" />
-      <source media="(min-aspect-ratio: 170/100)" srcset="./hero-wide.webp" />
-      <img src="./hero-land.webp" alt="" fetchpriority="high" />
-    </picture>
+    <!-- the opening view as a still, one per light and screen shape so it lines
+         up with the 3D (see README) -->
+    <picture class="poster" aria-hidden="true"></picture>
+    <script>
+      (function () {
+        var l = document.documentElement.getAttribute("data-light"), end = (l === "day" ? "" : "-" + l) + ".webp";
+        document.querySelector(".poster").innerHTML = [
+          ["max-aspect-ratio: 50/100", "p47"], ["max-aspect-ratio: 555/1000", "p53"], ["max-aspect-ratio: 615/1000", "port"],
+          ["max-aspect-ratio: 700/1000", "p65"], ["max-aspect-ratio: 99/100", "p75"], ["min-aspect-ratio: 170/100", "wide"],
+        ].map(function (s) { return '<source media="(' + s[0] + ')" srcset="./hero-' + s[1] + end + '">'; }).join("") +
+          '<img src="./hero-land' + end + '" alt="" fetchpriority="high">';
+      })();
+    </script>
+    <noscript><picture class="poster" aria-hidden="true"><source media="(max-aspect-ratio: 99/100)" srcset="./hero-port.webp" /><img src="./hero-land.webp" alt="" /></picture></noscript>
     <div class="veil" aria-hidden="true"></div>
     <div class="loader" aria-hidden="true"><svg viewBox="0 0 120 60" aria-hidden="true"><path class="inf-track" d="M15.0 30.0 L15.1 32.0 L15.4 33.9 L15.9 35.7 L16.5 37.5 L17.4 39.1 L18.4 40.6 L19.6 41.9 L21.0 43.0 L22.6 43.9 L24.3 44.5 L26.2 44.9 L28.2 45.0 L30.3 44.9 L32.6 44.5 L35.0 43.9 L37.5 43.0 L40.1 41.9 L42.8 40.6 L45.5 39.1 L48.4 37.5 L51.2 35.7 L54.1 33.9 L57.1 32.0 L60.0 30.0 L62.9 28.0 L65.9 26.1 L68.8 24.3 L71.6 22.5 L74.5 20.9 L77.2 19.4 L79.9 18.1 L82.5 17.0 L85.0 16.1 L87.4 15.5 L89.7 15.1 L91.8 15.0 L93.8 15.1 L95.7 15.5 L97.4 16.1 L99.0 17.0 L100.4 18.1 L101.6 19.4 L102.6 20.9 L103.5 22.5 L104.1 24.3 L104.6 26.1 L104.9 28.0 L105.0 30.0 L104.9 32.0 L104.6 33.9 L104.1 35.7 L103.5 37.5 L102.6 39.1 L101.6 40.6 L100.4 41.9 L99.0 43.0 L97.4 43.9 L95.7 44.5 L93.8 44.9 L91.8 45.0 L89.7 44.9 L87.4 44.5 L85.0 43.9 L82.5 43.0 L79.9 41.9 L77.2 40.6 L74.5 39.1 L71.6 37.5 L68.8 35.7 L65.9 33.9 L62.9 32.0 L60.0 30.0 L57.1 28.0 L54.1 26.1 L51.2 24.3 L48.4 22.5 L45.5 20.9 L42.8 19.4 L40.1 18.1 L37.5 17.0 L35.0 16.1 L32.6 15.5 L30.3 15.1 L28.2 15.0 L26.2 15.1 L24.3 15.5 L22.6 16.1 L21.0 17.0 L19.6 18.1 L18.4 19.4 L17.4 20.9 L16.5 22.5 L15.9 24.3 L15.4 26.1 L15.1 28.0Z" /></svg><span class="inf-dots"><span class="inf-dot" style="--k:0"><i></i></span><span class="inf-dot" style="--k:1"><i></i></span><span class="inf-dot" style="--k:2"><i></i></span><span class="inf-dot" style="--k:3"><i></i></span><span class="inf-dot" style="--k:4"><i></i></span><span class="inf-dot" style="--k:5"><i></i></span><span class="inf-dot" style="--k:6"><i></i></span><span class="inf-dot" style="--k:7"><i></i></span><span class="inf-dot" style="--k:8"><i></i></span><span class="inf-dot" style="--k:9"><i></i></span><span class="inf-dot" style="--k:10"><i></i></span><span class="inf-dot" style="--k:11"><i></i></span><span class="inf-dot" style="--k:12"><i></i></span><span class="inf-dot" style="--k:13"><i></i></span><span class="inf-dot" style="--k:14"><i></i></span><span class="inf-dot" style="--k:15"><i></i></span><span class="inf-dot" style="--k:16"><i></i></span><span class="inf-dot" style="--k:17"><i></i></span><span class="inf-dot" style="--k:18"><i></i></span><span class="inf-dot" style="--k:19"><i></i></span><span class="inf-dot" style="--k:20"><i></i></span><span class="inf-dot" style="--k:21"><i></i></span><span class="inf-dot" style="--k:22"><i></i></span><span class="inf-dot" style="--k:23"><i></i></span></span></div>
     <script>
@@ -89,9 +128,8 @@
       })();
     </script>
     <div id="root">
-      <div class="hero-wash" aria-hidden="true"></div>
       <div class="scroller"><main><section class="panel hero">
-        <p class="eyebrow">Miami, FL</p>
+        <p class="eyebrow">Miami, FL<span id="miami-time"></span></p>
         <h1 data-es="sobre Octavio">about Octavio</h1>
         <p class="lead" data-es="Soy diseñador en sustentabilidad y fundador de Kiosco. Me interesa unir diseño, ciencia y negocios para que elegir lo sustentable sea más fácil.">I'm a sustainability designer and founder of Kiosco. I'm interested in bringing design, science and business together to make sustainable choices easier.</p>
       </section><section class="panel"><article class="card"><h2>Founder &amp; creative director</h2><p class="org">Kiosco</p><ul><li>Lifestyle brand: tees, caps, totes, prints and art.</li><li><a href="./sustainability-stack/?lang=en">Sets each drop's sustainability stack: the material, print and packaging.</a></li><li>A small-batch lab: 13 releases since July 2025, seven of them artist collabs.</li></ul></article></section><section class="panel"><article class="card"><h2>Education &amp; experience</h2><p class="org">Arizona State University · Ironhack</p><ul><li>B.S. in Sustainability, concentration in energy, 2024.</li><li>UX/UI Design Bootcamp, Ironhack.</li><li>Earlier: QA analyst at Electronic Arts.</li><li>Tools: Shopify, Adobe Creative Suite, Procreate.</li><li>React, Three.js and D3, built with AI coding in Claude Code and Antigravity.</li></ul></article></section><section class="panel"><article class="card"><h2>Sustainability, data, design</h2><p class="org">Independent projects</p><ul><li><a href="./el-nino-americas/?lang=en">El Niño Américas: a bilingual public map of the 2026–27 El Niño in 20 regions, with weekly data from NOAA, the UN and national agencies.</a></li><li><a href="./interstellar/?lang=en">Interstellar Object Tracker: a true-scale 3D map of the three known objects from other stars.</a></li><li><a href="./copa-caliente/?lang=en">La Copa Caliente: a bilingual dashboard that scores all 104 matches of the 2026 World Cup by host-city heat.</a></li></ul></article></section><section class="panel"><article class="card"><h2>Interests</h2><p class="org">Visual arts and speculative futures</p><ul><li>Solarpunk futures: cities that run on sun, shade and shared gardens.</li><li>Photography: polo and nature.</li><li>Sports sustainability initiatives.</li><li>Clean energy for homes and cities.</li></ul></article></section><section class="panel works rise"><div class="sheet"><h2>Projects</h2><ul class="rows"><li><h3 class="row-group">Dashboards</h3><a class="row" href="./copa-caliente/?lang=en"><div class="row-text"><h3>La Copa Caliente</h3><p class="row-line">How hot was each match of the 2026 World Cup? All 104, scored against each host city’s own normal.</p></div></a></li><li><a class="row" href="./el-nino-americas/?lang=en"><div class="row-text"><h3>El Niño Américas</h3><p class="row-line">Where the 2026–27 El Niño is hitting, and who is most at risk, in 20 regions of the Americas. Updated every week.</p></div></a></li><li><a class="row" href="./interstellar/?lang=en"><div class="row-text"><h3>Interstellar Object Tracker</h3><p class="row-line">Three known objects have come from other stars. See where each one is today.</p></div></a></li><li><h3 class="row-group">Brand and design</h3><a class="row" href="./3d-resume/?lang=en"><div class="row-text"><h3>3D résumé</h3><p class="row-line">The house you just walked around, and how it was made.</p></div></a></li><li><a class="row" href="./kiosco/?lang=en"><div class="row-text"><h3>Kiosco</h3><p class="row-line">Small batch lifestyle brand: tees, caps, totes, prints and art.</p></div></a></li><li><a class="row" href="./sustainability-stack/?lang=en"><div class="row-text"><h3>The sustainability stack</h3><p class="row-line">What is a t-shirt made of? Three layers answer: Material, Print and Packaging.</p></div></a></li><li><a class="row" href="./energetic-resilience/?lang=en"><div class="row-text"><h3>Energetic Resilience</h3><p class="row-line">Merch for a band that doesn’t exist: climate wins, posed as tour dates.</p></div></a></li><li><a class="row" href="./la-teteria/?lang=en"><div class="row-text"><h3>La Tetería brand guidelines</h3><p class="row-line">The look of a new tea house in Río Ceballos, Argentina.</p></div></a></li><li><a class="row" href="./polo/?lang=en"><div class="row-text"><h3>Wellington Polo Season, 2026</h3><p class="row-line">Full gallops, turf dust and quiet moments between chukkers, in black and white.</p></div></a></li></ul></div></section></main></div>
@@ -106,6 +144,13 @@
         if (l !== "es") return;
         document.documentElement.lang = "es";
         document.querySelectorAll("[data-es]").forEach(function (n) { n.textContent = n.getAttribute("data-es"); });
+      })();
+    </script>
+    <script>
+      // the time in Miami, until React is in and keeps it current
+      (function () {
+        var t = window.miamiTime(document.documentElement.lang);
+        if (t) document.getElementById("miami-time").textContent = " \u00b7 " + t;
       })();
     </script>
   </body>

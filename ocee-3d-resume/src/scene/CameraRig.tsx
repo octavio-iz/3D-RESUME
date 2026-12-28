@@ -9,11 +9,8 @@ const portraitLook = new THREE.Vector3();
 const portraitPos = new THREE.Vector3();
 import { STOPS, smooth, stops } from "./stops";
 
-// Where the camera is looking right now; the depth-of-field pass focuses here.
+// Where the camera is looking right now.
 export const cameraTarget = new THREE.Vector3(...STOPS[0].look);
-// What the depth-of-field pass keeps sharp.
-export const cameraFocus = new THREE.Vector3(...STOPS[0].look);
-const targetFocus = new THREE.Vector3();
 
 export function CameraRig() {
   const { camera, pointer, size } = useThree();
@@ -90,8 +87,6 @@ export function CameraRig() {
     camera.lookAt(cameraTarget);
     // bank gently into the turn (about 2°), level at each stop
     if (!still) camera.rotateZ(Math.sin(Math.PI * raw) * 0.035 * (stops[i + 1].pos.x > stops[i].pos.x ? -1 : 1));
-    targetFocus.lerpVectors(stops[i].focus, stops[i + 1].focus, t);
-    cameraFocus.lerp(targetFocus, k);
   });
   return null;
 }

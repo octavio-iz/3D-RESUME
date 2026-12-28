@@ -88,10 +88,8 @@ export function trackScroll(el: HTMLElement) {
     return idx;
   };
 
-  const wash = document.querySelector<HTMLElement>(".hero-wash");
   const works = el.querySelector<HTMLElement>(".panel.works");
   const sheet = el.querySelector<HTMLElement>(".works .sheet");
-  let washOpacity = "";
   const update = () => {
     const ps = panels();
     const st = el.scrollTop;
@@ -113,13 +111,6 @@ export function trackScroll(el: HTMLElement) {
     // corners and visually covers the viewport top, the 3D canvas behind it is
     // completely hidden.
     scrollState.occluded = !!sheet && st >= sheet.offsetTop + 32 && sheet.getBoundingClientRect().top <= -32;
-    // The opening view's dark wash stays at the bottom of the screen and fades
-    // out there over most of the swipe to the kiosco.
-    const shown = (1 - clamp01(st / Math.max(1, el.clientHeight * 0.7))).toFixed(2);
-    if (wash && shown !== washOpacity) {
-      washOpacity = shown;
-      wash.style.opacity = shown;
-    }
     moveListeners.forEach((fn) => fn());
     const idx = currentIndex();
     if (idx !== scrollState.activeIndex) {

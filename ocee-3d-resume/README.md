@@ -55,9 +55,19 @@ sticker panels, hanging sneakers and pigeons. The images are baked once into `sr
 
 ## Review fixes (Gemini critique, verified against the code)
 
-- Instant hero: `public/hero-*.webp` are stills of the opening view (UI hidden), one per screen shape so the 3D fades in without a jump. They show after one lap of the loading light, and stay as the fallback without WebGL. Re-render them after changing the opening view: each is drawn at the framing of its screen shape (0.47, 0.53, 0.57, 0.65, 0.76, 1.7 and 2.4 wide to high) and a little wider.
+- Instant hero: `public/hero-*.webp` are stills of the opening view (UI hidden), one per screen shape so the 3D fades in without a jump. They show after one lap of the loading light, and stay as the fallback without WebGL. Re-render them after changing the opening view: each is drawn at the framing of its screen shape (0.47, 0.53, 0.57, 0.65, 0.76, 1.7 and 2.4 wide to high) and a little wider, once per light: `hero-p47.webp` is the day, `hero-p47-dawn.webp` and `-night` the others.
 - StaticBatch leaves instanced sets bigger than 40 alone (faster startup); phones use a one-lookup surface shader (`SURF_LITE`).
 - Reduced motion: no camera glide, parallax or neon flicker; Home/End keys; stop re-snaps after a resize. Nav dots have 44px hit areas.
+
+## Light by the clock (src/scene/daylight.ts)
+
+- The scene follows the time in Miami for everyone (America/New_York). The first script in `index.html` works out how high the sun is over Miami from the date and time (no location, nothing sent) and sets `window.daylight` and `data-light` on `<html>`.
+- Three lights: `dawn` (first light to about an hour after sunrise), `day` (late sun, until sunset) and `night`. `daylight.ts` holds their values; they are baked into shaders and materials once, when the page opens. Coming back to a tab left open since another part of the day reloads it.
+- The time in Miami stands beside "Miami, FL" in the opening line (`window.miamiTime`, `MiamiTime` in `App.tsx`).
+- `styles.css` has the page colours per light: `[data-light="dawn"]`, `[data-light="night"]`. The still is picked the same way: `hero-<shape>.webp`, `-dawn`, `-night`.
+- Night lamps are worked out inside the surface shader (`lampCode`), not as lights of the scene, which would cost every surface a full light each. Every lamp has a fixture you can see (`NightLamps`) and shines the way it would: shades over the mural, a bar under the solar panels, light through the kiosco's window, string lights, a lantern in the mango tree (it lights the reader), two small lamps behind the clipped-up tees that light Ocee, the desk lamp in the studio (which no outside lamp reaches). Pieces put in late (the two figures, merged batches) patch themselves with `surfaceAll`, or the lamps would miss them. Printed and see-through pieces get only the lamps (`lampsOnly`).
+- On `*.workers.dev` and localhost, `?time=night` (or dawn, day) opens that light. The live address ignores it.
+- The opening words stand in the sky, so the opening view looks up more (`stops.ts`), and stars are kept out from behind them.
 
 ## Sound (src/audio.ts)
 

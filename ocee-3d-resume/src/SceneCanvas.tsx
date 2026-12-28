@@ -9,6 +9,7 @@ import { WarmUp } from "./scene/WarmUp";
 import { refreshSunShadow, takeSunShadow } from "./scene/sunShadow";
 import { markDrawn } from "./scene/drawn";
 
+import { light } from "./scene/daylight";
 import { LITE } from "./lite";
 export { LITE };
 
@@ -32,7 +33,7 @@ const SceneCanvas = memo(function SceneCanvas({ onReady }: { onReady: () => void
       // full rate while things move and rests at half rate (DesktopClock)
       frameloop={live ? "demand" : "never"}
       dpr={dpr}
-      gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.97, antialias: LITE }}
+      gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: light.exposure, antialias: LITE }}
       // near/far kept tight (sky dome is 90 m) so the depth buffer has the
       // precision to stop close surfaces and the AO pass from shimmering
       camera={{ position: [-11.3, 3.1, 10.9], fov: 50, near: 0.2, far: 220 }}

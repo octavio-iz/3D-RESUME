@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { reducedMotion, scrollState } from "../scroll";
 import { STOP_COUNT } from "./stops";
+import { light } from "./daylight";
 
 // While the camera travels between stops, a warm shaft of sunlight sweeps
 // across the scene and its colour drifts (gold → peach → pink → aqua), so
@@ -13,17 +14,17 @@ const HUES = ["#ffd27a", "#ffb48a", "#ff9ec4", "#9fe7ff", "#ffe39a", "#ffc0a0", 
 const still = reducedMotion(); // no passing light then
 const ca = new THREE.Color(), cb = new THREE.Color();
 export function SunSweep() {
-  const light = useRef<THREE.DirectionalLight>(null);
+  const lamp = useRef<THREE.DirectionalLight>(null);
   const glow = useRef(0);
   useFrame((st, dt) => {
-    const l = light.current;
+    const l = lamp.current;
     if (!l) return;
     const p = scrollState.progress * (STOP_COUNT - 1);
     const i = Math.min(Math.floor(p), STOP_COUNT - 2);
     const f = p - i;
     const between = Math.sin(Math.PI * f);
     glow.current += (between - glow.current) * Math.min(1, dt * 6);
-    l.intensity = still ? 0 : glow.current * 2.4;
+    l.intensity = still ? 0 : glow.current * 2.4 * light.sweep;
     // stays "on" at zero intensity: switching it off and on would change the
     // scene's light count, and every material would recompile its shader the
     // first time the camera moves (a long freeze on phones)
@@ -36,5 +37,5 @@ export function SunSweep() {
     l.target.position.set(cam.x, 0, cam.z - 8);
     l.target.updateMatrixWorld();
   });
-  return <directionalLight ref={light} intensity={0} />;
+  return <directionalLight ref={lamp} intensity={0} />;
 }

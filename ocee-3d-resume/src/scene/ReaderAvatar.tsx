@@ -5,7 +5,7 @@ import * as THREE from "three";
 import type { V3 } from "./palette";
 import { LITE } from "../lite";
 import { Book, PAGE_EVERY, PAGE_RELEASE, pageClock, type BookGrip } from "./Reader";
-import { tagAvatarSurfaces } from "./surface";
+import { surfaceAll, tagAvatarSurfaces } from "./surface";
 import { useCompiledBeforeShow } from "./WarmUp";
 import { refreshSunShadow } from "./sunShadow";
 import { addInkHulls } from "./Primitives";
@@ -85,6 +85,7 @@ export function ReaderAvatar({ position }: { position: V3 }) {
     scene.add(hat);
     scene.updateMatrixWorld(true);
     b.Head.attach(hat);
+    surfaceAll(hat, LITE); // the scene's own passes may be over before this file arrives
     if (LITE) addInkHulls(hat);
   }, [rig, b, scene]);
   // stay on the stand-in until this model's shaders are compiled

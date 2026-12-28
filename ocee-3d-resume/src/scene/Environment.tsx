@@ -23,6 +23,9 @@ import { Reader } from "./Reader";
 import { ReaderAvatar } from "./ReaderAvatar";
 import { Deferred } from "./Deferred";
 import { LITE } from "../lite";
+import { scrollState } from "../scroll";
+import { glHex, glNum, glVec, light } from "./daylight";
+import { STOP_COUNT } from "./stops";
 import { AvatarErrorBoundary } from "./AvatarErrorBoundary";
 import { Sunflower, sunFacing } from "./Sunflower";
 
@@ -34,7 +37,7 @@ const ROAD_LEN = 2 * ISLAND + 8;
 const onRoad = (x: number, z: number) => Math.abs(x) < ROAD_LEN / 2 + 0.5 && z > FRONT - 0.4 && z < FRONT + 9.4;
 
 export function Street() {
-  // Pastel pink/white checkerboard tiles, Miami-deco style.
+  // Checkerboard tiles, Miami-deco style; quiet by day, so the house leads.
   const tiles = useMemo(() => {
     // toned down from pure white so the pattern survives the midday sun
     const t = canvasTexture(256, 256, (g) => {
@@ -42,7 +45,7 @@ export function Street() {
       g.fillRect(0, 0, 256, 256);
       for (let y = 0; y < 2; y++)
         for (let x = 0; x < 2; x++) {
-          g.fillStyle = (x + y) % 2 ? "#6fc4c9" : "#e4dccd";
+          g.fillStyle = (x + y) % 2 ? light.tiles[0] : light.tiles[1];
           g.fillRect(x * 128 + 3, y * 128 + 3, 122, 122);
         }
     });
@@ -634,7 +637,7 @@ export function MangoTree() {
           </Suspense>
         </AvatarErrorBoundary>
         {/* desktop: warm sunlit-sidewalk bounce on her face and book under the canopy */}
-        {!LITE && <pointLight position={[0.25, 1.2, 0.95]} intensity={0.6} distance={2.6} decay={2} color="#fff0d8" />}
+        {!LITE && <pointLight position={[0.25, 1.2, 0.95]} intensity={0.6 * light.rooms} distance={2.6} decay={2} color="#fff0d8" />}
         {/* one ripe mango resting on the bench */}
         <mesh position={[-0.35, 0.497, 0.04]} scale={[0.48, 0.64, 0.448]} rotation={[0, 0.4, 1.3]} castShadow>
           <sphereGeometry args={[0.08, 32, 24]} />
@@ -1711,7 +1714,7 @@ export function Swamp() {
       >
         <circleGeometry args={[85, 64]} />
         <meshStandardMaterial
-          color="#2c5c50"
+          color={light.water}
           roughness={0.07}
           envMapIntensity={1.2}
           metalness={0}
@@ -1810,7 +1813,36 @@ void main() {
 }
 `;
 
+// Moon and stars (daylight.ts). The stars keep to the open bands, and stay out
+// from behind the opening words while the page is at the top (uWords).
+const TALL = typeof window !== "undefined" && window.innerWidth < window.innerHeight;
+const NIGHT_SKY =
+  light.stars < 0.01
+    ? ""
+    : /* glsl */ `
+  {
+    vec2 sp = vec2( az * 46.0, y * 60.0 );
+    vec2 si = floor( sp );
+    vec2 sf = fract( sp ) - 0.5;
+    vec2 off = ( vec2( hash2( si + 3.0 ), hash2( si + 9.0 ) ) - 0.5 ) * 0.6;
+    float r = 0.05 + 0.09 * hash2( si + 5.0 );
+    float star = step( 0.86, hash2( si ) ) * ( 1.0 - smoothstep( r * 0.6, r, length( sf - off ) ) ) * smoothstep( 0.06, 0.25, y );
+    star *= min( step( length( col - cZenith ), 0.03 ) + step( length( col - cHigh ), 0.03 ) + step( length( col - cMid ), 0.03 ), 1.0 );
+    vec2 suv = gl_FragCoord.xy / uRes;
+    float words = ${TALL ? "smoothstep( 0.62, 0.68, suv.y )" : "smoothstep( 0.60, 0.66, suv.y ) * ( 1.0 - smoothstep( 0.46, 0.54, suv.x ) )"};
+    star *= 1.0 - words * uWords;
+    col += vec3( 0.95, 0.9, 0.75 ) * star * ${glNum(light.stars)};
+    vec3 md = normalize( ${TALL ? "vec3( 0.769, 0.270, -0.555 )" : "vec3( 0.825, 0.40, -0.565 )"} );
+    float am = acos( clamp( dot( dir, md ), -1.0, 1.0 ) );
+    float am2 = acos( clamp( dot( dir, normalize( md + vec3( 0.035, 0.018, 0.0 ) ) ), -1.0, 1.0 ) );
+    col += vec3( 0.063, 0.07, 0.147 ) * ( 1.0 - smoothstep( 0.05, 0.30, am ) ) * ${glNum(light.stars)};
+    float moon = ( 1.0 - smoothstep( 0.052, 0.055, am ) ) * smoothstep( 0.043, 0.047, am2 );
+    col = mix( col, vec3( 1.0, 0.93, 0.74 ), moon * ${glNum(Math.max(0, light.stars * 1.4 - 0.4))} );
+  }`;
+
 const SKY_FRAG = /* glsl */ `
+uniform vec2 uRes;
+uniform float uWords;
 uniform float uTime;
 varying vec3 vDir;
 
@@ -1874,13 +1906,13 @@ void main() {
   float yb = y + w;
   float fw = max( fwidth( y ) * 1.5, 0.0025 );
 
-  // Hard-edged gouache colour bands (blue-leaning Miami palette, no sun disc)
-  vec3 cGround = toLin( vec3( 1.00, 0.91, 0.80 ) ); // warm cream-apricot below horizon
-  vec3 cHoriz  = toLin( vec3( 0.84, 0.894, 0.973 ) ); // the fog colour, so the mist runs on into the sky
-  vec3 cLow    = toLin( vec3( 0.74, 0.90, 0.96 ) ); // airy pastel aqua-blue
-  vec3 cMid    = toLin( vec3( 0.53, 0.80, 0.96 ) ); // Miami sky blue
-  vec3 cHigh   = toLin( vec3( 0.34, 0.66, 0.92 ) ); // bright cerulean
-  vec3 cZenith = toLin( vec3( 0.22, 0.51, 0.84 ) ); // deep cobalt zenith
+  // Hard-edged gouache colour bands, for the hour (daylight.ts)
+  vec3 cGround = toLin( ${glHex(light.bands[0])} );
+  vec3 cHoriz  = toLin( ${glHex(light.bands[1])} );
+  vec3 cLow    = toLin( ${glHex(light.bands[2])} );
+  vec3 cMid    = toLin( ${glHex(light.bands[3])} );
+  vec3 cHigh   = toLin( ${glHex(light.bands[4])} );
+  vec3 cZenith = toLin( ${glHex(light.bands[5])} );
 
   vec3 col = cGround;
   col = mix( col, cHoriz,  smoothstep( -0.015 - fw, -0.015 + fw, yb ) );
@@ -1898,12 +1930,12 @@ void main() {
   float nB = noise2( vec2( az * 2.6 - drift * 1.3, y * 46.0 + 3.1 ) );
   float cirrusBand = smoothstep( 0.07, 0.15, y ) * ( 1.0 - smoothstep( 0.36, 0.50, y ) );
   float cirrus = smoothstep( 0.63, 0.69, nA * 0.65 + nB * 0.35 ) * cirrusBand;
-  col = mix( col, toLin( vec3( 0.97, 0.97, 0.94 ) ), cirrus * 0.44 );
+  col = mix( col, toLin( ${glVec(light.cirrus)} ), cirrus * ${glNum(light.cirrusAmount)} );
 
   // Flat inked Moebius clouds (cumulus + low stratus ribbons)
-  vec3 cTop  = toLin( vec3( 1.00, 0.98, 0.93 ) ); // warm gouache cream
-  vec3 cBase = toLin( vec3( 0.74, 0.73, 0.89 ) ); // cool lilac underside
-  vec3 cInk  = toLin( vec3( 0.24, 0.19, 0.36 ) ); // plum ink outline
+  vec3 cTop  = toLin( ${glHex(light.cloud[0])} ); // warm gouache cream
+  vec3 cBase = toLin( ${glHex(light.cloud[1])} ); // cool lilac underside
+  vec3 cInk  = toLin( ${glHex(light.cloud[2])} ); // plum ink outline
 
   // Low stratus ribbons first (behind cumulus, also visible on the Works stop)
   // Avoid fwidth() inside branches so mobile GPU quads never show a box seam.
@@ -1947,6 +1979,7 @@ void main() {
     }
   }
 
+${NIGHT_SKY}
   gl_FragColor = vec4( col, 1.0 );
   #include <colorspace_fragment>
 }
@@ -1958,7 +1991,7 @@ export function SunsetSky() {
       new THREE.ShaderMaterial({
         vertexShader: SKY_VERT,
         fragmentShader: SKY_FRAG,
-        uniforms: { uTime: { value: 0 } },
+        uniforms: { uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uWords: { value: 1 } },
         side: THREE.BackSide,
         fog: false,
       }),
@@ -1966,6 +1999,8 @@ export function SunsetSky() {
   );
   useFrame((st) => {
     mat.uniforms.uTime.value = st.clock.elapsedTime;
+    st.gl.getDrawingBufferSize(mat.uniforms.uRes.value);
+    mat.uniforms.uWords.value = Math.max(0, 1 - scrollState.progress * (STOP_COUNT - 1) * 2);
   });
   return (
     <mesh scale={90} material={mat}>

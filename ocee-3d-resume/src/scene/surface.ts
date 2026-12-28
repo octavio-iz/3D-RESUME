@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { glNum, glVec, lampCode, light } from "./daylight";
 
 // Real-looking surfaces without image downloads. Every standard material in the
 // scene gets a small shader patch that reads one tiny generated noise texture
@@ -147,11 +148,12 @@ float surfCastSh;
 float surfBumpFor( int k ) {
   #ifdef SURF_ATTR
   // same strengths as BUMP in surface.ts
-  float b = k == 1 ? 0.25 : k == 2 ? 0.75 : k == 3 ? 0.9 : k == 4 ? 0.7 : k == 5 ? 0.5 : k == 6 ? 0.6 : k == 7 ? 0.5 : k == 8 ? 0.2 : k == 9 ? 0.1 : k == 10 ? 0.5 : k == 11 ? 0.15 : k == 12 ? 0.35 : 0.0;
-  return b * uSurfBump;
+  float b = k == 1 ? 0.25 : k == 2 ? 0.22 : k == 3 ? 0.9 : k == 4 ? 0.7 : k == 5 ? 0.5 : k == 6 ? 0.6 : k == 7 ? 0.5 : k == 8 ? 0.2 : k == 9 ? 0.1 : k == 10 ? 0.5 : k == 11 ? 0.15 : k == 12 ? 0.35 : 0.0;
   #else
-  return uSurfBump;
+  float b = 1.0;
   #endif
+  if ( k > 2 && k < 7 ) b *= ${glNum(light.grit)}; // tiles, road, concrete, sand
+  return b * uSurfBump;
 }
 #ifdef SURF_LITE
 // phones: one lookup on the dominant axis instead of three
@@ -179,7 +181,12 @@ vec3 surfBump( vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float faceDirection ) 
   vec3 R2 = cross( surf_norm, vSigmaX );
   float fDet = dot( vSigmaX, R1 ) * faceDirection;
   vec3 vGrad = sign( fDet ) * ( dHdxy.x * R1 + dHdxy.y * R2 );
-  return normalize( abs( fDet ) * surf_norm - vGrad );
+  // On a sliver of a surface there is no slope to measure. Normalizing nothing
+  // gives not-a-number there, and the bloom spreads that one dot over the whole
+  // picture: the last stop came out black at 2x pixels.
+  vec3 bent = abs( fDet ) * surf_norm - vGrad;
+  float len2 = dot( bent, bent );
+  return len2 > 1e-12 && len2 < 1e12 ? bent * inversesqrt( len2 ) : surf_norm;
 }
 `;
 
@@ -308,13 +315,14 @@ const FRAG_TOON = /* glsl */ `
 {
   vec3 lw = vec3( 0.299, 0.587, 0.114 );
   float lum = dot( reflectedLight.directDiffuse, lw ) / max( dot( diffuseColor.rgb, lw ), 0.02 );
-  // Cel ramp: the sunlight on a surface snaps to three flat tones (shade,
-  // half-light, full light) with crisp, anti-aliased edges, the way a
+  // Cel ramp: the light on a surface snaps to flat tones (shade, half-light,
+  // full light; at night a faint moon tone and two for the lamps, see daylight.ts) with crisp, anti-aliased edges, the way a
   // colourist lays flat gouache planes. Water keeps its soft shading.
   if ( surfK != 12 ) {
     float e = fwidth( lum ) * 1.5 + 0.01;
-    float tone = smoothstep( 0.12 - e, 0.12 + e, lum ) * 0.5 + smoothstep( 0.46 - e, 0.46 + e, lum ) * 0.5;
-    float target = tone * 0.82;
+    vec3 st = ${glVec(light.steps)};
+    vec3 se = max( min( vec3( e ), st * 0.6 ), st * ${glNum(light.soft)} );
+    float target = dot( smoothstep( st - se, st + se, vec3( lum ) ), ${glVec(light.tones)} );
     reflectedLight.directDiffuse *= target / max( lum, 0.02 );
     // flat highlights instead of a plastic sheen: specular becomes a
     // sharp-edged dab where it is strongest, and nothing elsewhere
@@ -324,7 +332,7 @@ const FRAG_TOON = /* glsl */ `
     reflectedLight.indirectSpecular *= 0.55;
     // B9: crisp flat white highlight ribbon on avatar hair (thin crescent, not a snow cap)
     if ( surfK == 13 ) {
-      vec3 sunH = normalize( vec3( 4.5, 19.5, 5.5 ) );
+      vec3 sunH = normalize( ${glVec(light.sun)} );
       vec3 vH = normalize( cameraPosition - vSWPos );
       vec3 halfV = normalize( sunH + vH );
       vec3 wn = normalize( vSWNrm );
@@ -337,12 +345,12 @@ const FRAG_TOON = /* glsl */ `
   // shade is cooled toward lavender and lit planes warmed a touch, so the
   // shadow side reads as a different colour, not just a darker one
   float inShade = 1.0 - smoothstep( 0.05, 0.26, lum );
-  reflectedLight.indirectDiffuse *= mix( vec3( 1.03, 1.0, 0.95 ), vec3( 0.8, 0.78, 1.2 ), inShade );
+  reflectedLight.indirectDiffuse *= mix( vec3( 1.03, 1.0, 0.95 ), ${glVec(light.cool)}, inShade );
   // B5: cast shadows become flat pastel lavender with a thin plum ink contour
   // along their edge (ground, walls, awnings, pergola)
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
   if ( receiveShadow && surfK != 12 ) {
-    vec3 sunDirW = normalize( vec3( 4.5, 19.5, 5.5 ) );
+    vec3 sunDirW = normalize( ${glVec(light.sun)} );
     float sunFace = smoothstep( 0.12, 0.32, dot( normalize( vSWNrm ), sunDirW ) );
     vec3 sc = vDirectionalShadowCoord[ 0 ].xyz / vDirectionalShadowCoord[ 0 ].w;
     float inBox = step( 0.01, sc.x ) * step( sc.x, 0.99 ) * step( 0.01, sc.y ) * step( sc.y, 0.99 ) * step( sc.z, 0.999 );
@@ -351,12 +359,12 @@ const FRAG_TOON = /* glsl */ `
       float castSh = surfCastSh;
       float shW = fwidth( castSh ) * 1.2 + 0.04;
       // leave surfaces lit by indoor point lights (kiosco room, studio lamp) warm
-      float unlit = 1.0 - smoothstep( 0.14, 0.32, lum );
+      float unlit = 1.0 - smoothstep( ${light.unlit.map(glNum).join(", ")}, lum );
       float inCast = ( 1.0 - smoothstep( 0.46 - shW, 0.46 + shW, castSh ) ) * sunFace * inBox * unlit;
       // flatten cast shadows into a cool lavender gouache wash instead of dark grey
       reflectedLight.directDiffuse *= ( 1.0 - inCast * 0.85 );
       float baseLum = dot( diffuseColor.rgb, lw );
-      vec3 lavShadow = vec3( 0.30, 0.25, 0.56 ) * ( 0.22 + 0.78 * baseLum );
+      vec3 lavShadow = ${glVec(light.cast)} * ( 0.22 + 0.78 * baseLum );
       reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, lavShadow, inCast * 0.72 );
       // thin plum ink line along the cast-shadow boundary, fading in the distance
       float camDSh = length( cameraPosition - vSWPos );
@@ -393,6 +401,68 @@ const FRAG_TOON = /* glsl */ `
 }
 `;
 
+// The kiosco's lamps after dark (daylight.ts), added to the sun
+// before the ramp above flattens it. Same falloff as a three.js point light,
+// without the shine. Nothing at all by day.
+const LAMP_FN = lampCode
+  ? /* glsl */ `
+vec3 lamp( vec3 at, vec3 color, float reach, vec3 n ) {
+  vec3 d = at - vSWPos;
+  float d2 = max( dot( d, d ), 0.01 );
+  float w = d2 / ( reach * reach );
+  float f = clamp( 1.0 - w * w, 0.0, 1.0 );
+  return color * ( max( dot( n, d ) * inversesqrt( d2 ), 0.0 ) * f * f / d2 );
+}
+// what a lampshade lets out
+float shade( vec3 at, vec3 aim, float none, float full ) {
+  return smoothstep( none, full, dot( normalize( vSWPos - at ), aim ) );
+}
+// the ceiling lamp reaches the street only through the kiosco's window
+float throughWindow( vec3 at ) {
+  if ( vSWPos.z < 2.5 ) return 1.0;
+  vec2 q = mix( at.xy, vSWPos.xy, ( 2.5 - at.z ) / ( vSWPos.z - at.z ) );
+  float s = 0.03 + 0.12 * ( vSWPos.z - 2.5 );
+  vec2 low = smoothstep( vec2( -2.75, 0.97 ) - s, vec2( -2.75, 0.97 ) + s, q );
+  vec2 high = 1.0 - smoothstep( vec2( -0.45, 2.4 ) - s, vec2( -0.45, 2.4 ) + s, q );
+  return low.x * low.y * high.x * high.y;
+}
+// the studio behind the door has walls: only its own lamp lights it
+bool inStudio( vec3 p ) {
+  return p.x > 0.05 && p.x < 3.4 && p.z > -0.8 && p.z < 2.4 && p.y < 3.39;
+}
+`
+  : "";
+const FRAG_LAMPS = lampCode
+  ? `
+{
+  vec3 lampN = normalize( vSWNrm ) * ( gl_FrontFacing ? 1.0 : -1.0 );
+  vec3 lampSum = vec3( 0.0 );${lampCode}
+  reflectedLight.directDiffuse += lampSum * diffuseColor.rgb;
+}
+`
+  : "";
+
+// Printed and see-through pieces (the sign, the tees, eyes) keep their own plain
+// shading, so all they get is the lamplight.
+function lampsOnly(m: THREE.Material) {
+  if (!lampCode || m.userData.lampLit) return;
+  m.userData.lampLit = true;
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader
+      .replace("#include <common>", "#include <common>\n" + VERT_DECL)
+      .replace("#include <project_vertex>", "#include <project_vertex>\n" + VERT_BODY);
+    s.fragmentShader = s.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vSWPos;\nvarying vec3 vSWNrm;\n" + LAMP_FN)
+      .replace(
+        "#include <lights_fragment_end>",
+        // no ramp here to hold the light back, so it levels off by itself
+        "#include <lights_fragment_end>\n" + FRAG_LAMPS.replace("lampSum * diffuseColor", "lampSum * 0.75 / ( 1.0 + 1.6 * lampSum.r ) * diffuseColor"),
+      );
+  };
+  m.customProgramCacheKey = () => "lamps";
+  m.needsUpdate = true;
+}
+
 const FRAG_ROUGH = /* glsl */ `
 #ifdef SURF_ATTR
 roughnessFactor = vSurfA.x;
@@ -414,10 +484,17 @@ const FRAG_NORMAL = /* glsl */ `
 normal = surfBump( - vViewPosition, normal, vec2( dFdx( surfH ), dFdy( surfH ) ) * surfBumpFor( surfK ), faceDirection );
 `;
 
+// One broken pixel (not a number, or endless) is enough for the bloom to turn
+// the whole picture black. Where the light can't be worked out, it gets a dot of
+// ink instead.
+const FRAG_SAFE = /* glsl */ `
+if ( ! ( abs( gl_FragColor.r ) + abs( gl_FragColor.g ) + abs( gl_FragColor.b ) < 1000.0 ) ) gl_FragColor.rgb = vec3( 0.03, 0.02, 0.065 );
+`;
+
 const BUMP: Record<Surface, number> = {
   none: 0,
   plaster: 0.25,
-  stucco: 0.75,
+  stucco: 0.22, // light rakes the walls now: rougher plaster speckled where shade begins
   tile: 0.9,
   asphalt: 0.7,
   concrete: 0.5,
@@ -457,7 +534,8 @@ export function applySurface(
   lite = false,
 ) {
   const m = mat as THREE.MeshStandardMaterial & { userData: { surfDone?: string; noSweep?: boolean } };
-  if (kind === "none" || m.userData.surfDone === kind) return;
+  if (kind === "none") return lampsOnly(m);
+  if (m.userData.surfDone === kind) return;
   m.userData.surfDone = kind;
   m.userData.surface = kind;
   // stucco stays matte
@@ -481,7 +559,7 @@ export function applySurface(
         "#include <project_vertex>\n" + VERT_BODY,
       );
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", "#include <common>\n" + FRAG_DECL)
+      .replace("#include <common>", "#include <common>\n" + FRAG_DECL + LAMP_FN)
       .replace(
         "#include <color_fragment>",
         "#include <color_fragment>\n" + FRAG_COLOR,
@@ -499,7 +577,8 @@ export function applySurface(
         "#include <normal_fragment_maps>\n" + FRAG_NORMAL,
       )
       .replace("#include <lights_fragment_begin>", LIGHTS_BEGIN)
-      .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + FRAG_TOON);
+      .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + FRAG_LAMPS + FRAG_TOON)
+      .replace("#include <opaque_fragment>", "#include <opaque_fragment>\n" + FRAG_SAFE);
   };
   // One shader program for every surface kind (the kind is a uniform), so
   // the extra detail doesn't multiply shader compiles at load.
@@ -668,6 +747,7 @@ export function tagAvatarSurfaces(root: THREE.Object3D, lite: boolean) {
     const kind: Surface = isClothes ? "fabric" : isHair ? "hair" : isHead || isBody ? "skin" : "none";
     if (kind === "none") {
       m.userData.surfDone = "none"; // leave eyes and lashes crisp
+      lampsOnly(m);
       return;
     }
     if (m.map && !m.userData.flattened) {

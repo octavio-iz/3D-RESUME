@@ -2,10 +2,11 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { canvasTexture, cached } from "./Primitives";
 import type { V3 } from "./palette";
+import { light } from "./daylight";
 
 // Where the main sun light sits (Scene.tsx, the shadow-casting
-// directionalLight). Keep the two in step.
-export const SUN_POS: V3 = [4.5, 19.5, 5.5];
+// directionalLight): it moves with the visitor's clock (daylight.ts).
+export const SUN_POS: V3 = light.sun;
 
 // Turn and tilt for a flower head at world position `at` so its face looks
 // at the sun. A tiny per-flower variation keeps the row from looking cloned.
