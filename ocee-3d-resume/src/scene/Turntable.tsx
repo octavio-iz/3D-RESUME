@@ -234,7 +234,8 @@ export function Turntable({ position, ry = 0 }: { position: V3; ry?: number }) {
         <meshStandardMaterial color="#b9bdc3" metalness={0.35} roughness={0.55} />
       </mesh>
       <mesh position={[0, H * 0.38, 0]}>
-        <boxGeometry args={[W + 0.004, 0.012, D + 0.004]} />
+        {/* all but flush: a raised lip here drew as a row of moving dots */}
+        <boxGeometry args={[W + 0.001, 0.012, D + 0.001]} />
         <meshStandardMaterial color="#9fd8c9" roughness={0.7} />
       </mesh>
       <mesh position={[0, H + 0.002, 0]} receiveShadow>

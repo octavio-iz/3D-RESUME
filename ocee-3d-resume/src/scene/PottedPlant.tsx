@@ -115,8 +115,19 @@ function stem(l: Leaf) {
   return tube([foot, bend, end, end.clone().addScaledVector(d, 0.02)], 0.0085, 10);
 }
 
-const rib = (l: Leaf) =>
-  tube(spine(l).slice(0, ALONG - 1).map(({ at, up }) => at.clone().addScaledVector(up, 0.001)), 0.0032, ALONG);
+// The midrib is drawn as a pale stripe on the blade: it takes the blade's own
+// facing, so the ink doesn't trace its sides. They are about a pixel wide, and
+// their ink came out as dashes crawling along the leaf.
+const rib = (l: Leaf) => {
+  const line = spine(l).slice(0, ALONG - 1);
+  const g = tube(line.map(({ at, up }) => at.clone().addScaledVector(up, 0.001)), 0.0032, ALONG);
+  const n = g.attributes.normal;
+  for (let k = 0; k < n.count; k++) {
+    const { up } = line[Math.round((Math.floor(k / 7) / ALONG) * (line.length - 1))];
+    n.setXYZ(k, up.x, up.y, up.z);
+  }
+  return g;
+};
 
 const plant = (key: string, make: () => THREE.BufferGeometry[]) => cached(`plant-${key}`, () => mergeGeometries(make())!);
 

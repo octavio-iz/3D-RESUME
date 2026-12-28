@@ -453,9 +453,11 @@ export function Facade({ lite = false }: { lite?: boolean }) {
         </group>
         {/* door frame */}
         {/* frame overlaps the opening's edge, so its faces never sit flush
-            with the wall's cut faces (that z-fight showed as flicker) */}
-        <Box p={[-0.6, 1.3, 0.067]} s={[0.13, 2.6, 0.14]} c={C.cornice} />
-        <Box p={[0.6, 1.3, 0.067]} s={[0.13, 2.6, 0.14]} c={C.cornice} />
+            with the wall's cut faces (that z-fight showed as flicker). Sharp,
+            like the window casing: a rounded corner is under a pixel wide from
+            the street, and its ink came out as dashes crawling up the post */}
+        <Box p={[-0.6, 1.3, 0.067]} s={[0.13, 2.6, 0.14]} c={C.cornice} sharp />
+        <Box p={[0.6, 1.3, 0.067]} s={[0.13, 2.6, 0.14]} c={C.cornice} sharp />
         {/* steps */}
         <Box p={[0, 0.161, 0.35]} s={[1.4, 0.08, 0.5]} c="#fff6ec" />
         {/* WELCOME / BIENVENIDO doormat on the step, outside the door */}

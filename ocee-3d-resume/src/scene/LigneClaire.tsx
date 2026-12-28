@@ -2,6 +2,7 @@ import { forwardRef, useContext, useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { EffectComposerContext } from "@react-three/postprocessing";
 import { BlendFunction, Effect, EffectAttribute } from "postprocessing";
+import { cutOutNormals } from "./cutOutNormals";
 import { light } from "./daylight";
 
 // Moebius "ligne claire" ink lines (desktop only, in the Effects pass).
@@ -112,6 +113,7 @@ export const LigneClaire = forwardRef<LigneClaireEffect, Props>(function LigneCl
   // the composer's normal pass (it is on for the ambient occlusion anyway)
   const { normalPass } = useContext(EffectComposerContext);
   useEffect(() => {
+    cutOutNormals(normalPass);
     const tex = normalPass?.texture ?? null;
     effect.uniforms.get("uNormals")!.value = tex;
     effect.uniforms.get("uHasNormals")!.value = tex ? 1 : 0;

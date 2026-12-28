@@ -1,4 +1,4 @@
-import{r as c,j as f}from"./react-BGQkUaTG.js";import{E as j,a as w,b as y,B as p,c as L,C as D,V as R,d as A,S as P,e as N}from"./fx-DJihHTAF.js";import{s as k,F as I,c as DL}from"./SceneCanvas-8a240e8b.js";import{aD as l,m,e as M,at as Z,ab as g,bf as B,f as O,U,G as C,p as G,d as V}from"./three-C9_6UKHt.js";import{u as S}from"./r3f-BNluzLWJ.js";import"./preload-C1FmrZbK.js";import"./index-8a240e8b.js";const H=`
+import{r as c,j as f}from"./react-BGQkUaTG.js";import{E as j,a as w,b as y,B as p,c as L,C as D,V as R,d as A,S as P,e as N}from"./fx-DJihHTAF.js";import{s as k,F as I,c as DL}from"./SceneCanvas-718a9d9d.js";import{aD as l,m,e as M,at as Z,ab as g,bf as B,f as O,U,G as C,p as G,d as V}from"./three-C9_6UKHt.js";import{u as S}from"./r3f-BNluzLWJ.js";import"./preload-C1FmrZbK.js";import"./index-718a9d9d.js";const H=`
 uniform vec3 uInk;
 uniform float uStrength;
 uniform vec2 uFade;
@@ -69,7 +69,50 @@ void mainImage( const in vec4 inputColor, const in vec2 uv, const in float depth
   line *= 1.0 - smoothstep( uFade.x, uFade.y, z );
   outputColor.rgb = mix( inputColor.rgb, uInk, line * uStrength );
 }
-`;class q extends w{constructor(e,o,n){super("LigneClaireEffect",H,{blendFunction:p.NORMAL,attributes:y.DEPTH,uniforms:new Map([["uInk",new l(new m(o))],["uStrength",new l(e)],["uFade",new l(new M(...n))],["uNormals",new l(null)],["uHasNormals",new l(0)]])})}}const $=c.forwardRef(function({strength:e=DL.light.ink,color:o=DL.light.inkColor,fade:n=[26,62]},a){const s=c.useMemo(()=>new q(e,o,n),[e,o,n[0],n[1]]),{normalPass:u}=c.useContext(j);return c.useEffect(()=>{const i=(u==null?void 0:u.texture)??null;s.uniforms.get("uNormals").value=i,s.uniforms.get("uHasNormals").value=i?1:0},[s,u]),f.jsx("primitive",{ref:a,object:s,dispose:null})}),r=16,K=new V(-1.6,2.825,I+.135),Y=`
+`;class q extends w{constructor(e,o,n){super("LigneClaireEffect",H,{blendFunction:p.NORMAL,attributes:y.DEPTH,uniforms:new Map([["uInk",new l(new m(o))],["uStrength",new l(e)],["uFade",new l(new M(...n))],["uNormals",new l(null)],["uHasNormals",new l(0)]])})}}function cutOutNormals(pass) {
+const manager = pass?.renderPass?.overrideMaterialManager;
+if (!manager || manager.material.userData.cutOut)
+return;
+const plain = manager.material;
+plain.userData.cutOut = true;
+const made = new Map();
+const withHoles = (from) => {
+const map = from.map;
+const key = [map.uuid, from.alphaTest, from.side].join("|");
+const old = made.get(key);
+if (old)
+return old;
+const m = plain.clone();
+m.side = from.side;
+m.onBeforeCompile = (s) => {
+s.uniforms.uHoles = { value: map };
+s.uniforms.uHolesAt = { value: map.matrix };
+s.uniforms.uHolesCut = { value: from.alphaTest };
+s.vertexShader = s.vertexShader.replace("void main() {", "uniform mat3 uHolesAt;\nvarying vec2 vHoles;\nvoid main() {\nvHoles = ( uHolesAt * vec3( uv, 1.0 ) ).xy;");
+s.fragmentShader = s.fragmentShader.replace("void main() {", "uniform sampler2D uHoles;\nuniform float uHolesCut;\nvarying vec2 vHoles;\nvoid main() {\nif ( texture2D( uHoles, vHoles ).a < uHolesCut ) discard;");
+};
+m.customProgramCacheKey = () => "normals-with-holes";
+made.set(key, m);
+return m;
+};
+manager.render = (gl, scene, camera) => {
+const shadows = gl.shadowMap.enabled;
+const kept = [];
+gl.shadowMap.enabled = false;
+scene.traverseVisible((o) => {
+const mesh = o;
+const m = mesh.material;
+if (!mesh.isMesh || !m || m.visible === false)
+return;
+kept.push([mesh, m]);
+mesh.material = m.alphaTest > 0 && m.map && mesh.geometry.getAttribute("uv") ? withHoles(m) : plain;
+});
+gl.render(scene, camera);
+kept.forEach(([mesh, m]) => (mesh.material = m));
+gl.shadowMap.enabled = shadows;
+};
+}
+const $=c.forwardRef(function({strength:e=DL.light.ink,color:o=DL.light.inkColor,fade:n=[26,62]},a){const s=c.useMemo(()=>new q(e,o,n),[e,o,n[0],n[1]]),{normalPass:u}=c.useContext(j);return c.useEffect(()=>{cutOutNormals(u);const i=(u==null?void 0:u.texture)??null;s.uniforms.get("uNormals").value=i,s.uniforms.get("uHasNormals").value=i?1:0},[s,u]),f.jsx("primitive",{ref:a,object:s,dispose:null})}),r=16,K=new V(-1.6,2.825,I+.135),Y=`
 uniform highp sampler3D uLut;
 uniform float uStrength;
 uniform mat4 uClipToWorld;

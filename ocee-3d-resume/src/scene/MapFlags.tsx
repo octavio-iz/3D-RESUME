@@ -107,9 +107,10 @@ export function AmericasMap({ p, ry }: { p: V3; ry: number }) {
   const tex = useAmericasMap();
   return (
     <group position={p} rotation={[0, ry, 0]}>
-      {/* thin wooden frame, poster */}
-      <mesh position={[0, 0, -0.012]}>
-        <boxGeometry args={[0.84, 1.16, 0.02]} />
+      {/* thin wooden frame, poster. The frame is flat: its thin side was under a
+          pixel wide, and its ink came out as dashes crawling up the edge */}
+      <mesh position={[0, 0, -0.002]}>
+        <planeGeometry args={[0.84, 1.16]} />
         <meshStandardMaterial color="#8a5a3c" roughness={0.6} />
       </mesh>
       <mesh>

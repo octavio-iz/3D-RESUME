@@ -123,7 +123,9 @@ type Lamp = {
 // under the solar panels over the sign, and the shades over the mural
 export const BAR: RGB = [-1.6, 3.225, 3.2];
 export const SHADES: RGB[] = [-1.6, 0, 1.6].map((z) => [-4.12, 3.46, z]);
-export const LANTERN: RGB = [4.26, 1.95, 5.56];
+// Far enough back that its cord goes up into the leaves from every camera stop
+// (Ocee, Dec 27: it looked hung from mid air).
+export const LANTERN: RGB = [4.56, 1.98, 4.81];
 // two small ones tucked behind the clipped-up tees, turned toward the
 // counter; any lower and the left one covers Ocee's head in the opening view
 export const COUNTER: { at: RGB; aim: RGB }[] = [
@@ -136,7 +138,9 @@ const STREET: Lamp[] = [
   ...COUNTER.map((l): Lamp => ({ ...l, color: "#ffcf98", power: 6.5, reach: 3, cone: [30, 75] })),
   { at: [1.1, 3.1, 3.05], color: "#ffbd6a", power: 1.7, reach: 4.5 }, // the string lights
   { at: [2.7, 3.1, 3.05], color: "#ffbd6a", power: 1.7, reach: 4.5 },
-  { at: LANTERN, color: "#ffbe74", power: 5, reach: 4.5 }, // in the mango tree
+  // in the mango tree. It hangs right over the reader, so its light is worked out
+  // from a little in front of her: that way it falls on her face and book.
+  { at: [LANTERN[0], LANTERN[1] - 0.3, LANTERN[2] + 0.55], color: "#ffbe74", power: 4.4, reach: 4.5 },
 ];
 const MURAL: Lamp[] = SHADES.map((at): Lamp => ({ at, color: "#ffcf98", power: 5, reach: 5, aim: [0.3, -1, 0], cone: [20, 52] }));
 const STUDIO: Lamp[] = [{ at: [1.4, 1.08, -0.3], color: "#ffc27a", power: 0.5, reach: 2.6 }]; // the desk lamp
