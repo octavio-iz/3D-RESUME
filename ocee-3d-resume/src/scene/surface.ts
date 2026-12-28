@@ -217,7 +217,14 @@ surfK = uSurfKind;
     vec2 id = floor( q );
     vec2 f = fract( q );
     float e = min( min( f.x, 1.0 - f.x ), min( f.y, 1.0 - f.y ) );
+    #ifdef SURF_LITE
     float grout = 1.0 - smoothstep( 0.015, 0.04, e );
+    #else
+    // seen from afar a joint is thinner than a pixel: soften it to a pixel's
+    // width, or it breaks into dashes that crawl
+    float ew = max( length( vec2( dFdx( q.x ), dFdy( q.x ) ) ), length( vec2( dFdx( q.y ), dFdy( q.y ) ) ) );
+    float grout = ( 1.0 - smoothstep( 0.015, 0.04 + ew, e ) ) * min( 1.0, 0.055 / ( 0.055 + ew ) );
+    #endif
     grout *= smoothstep( 0.6, 0.9, abs( vSWNrm.y ) );
     vec4 n = tri( 1.2 );
     float h = hash2( id );
@@ -481,7 +488,16 @@ metalnessFactor = min( metalnessFactor, 0.2 );
 `;
 
 const FRAG_NORMAL = /* glsl */ `
-normal = surfBump( - vViewPosition, normal, vec2( dFdx( surfH ), dFdy( surfH ) ) * surfBumpFor( surfK ), faceDirection );
+{
+  float bumpy = surfBumpFor( surfK );
+  #ifndef SURF_LITE
+  // grain finer than a pixel can't be drawn, only flicker as blocks of light
+  // and dark while the camera drifts: it flattens out with distance
+  // (steps of the surface per pixel, in metres)
+  bumpy *= 1.0 - smoothstep( 0.004, 0.012, max( length( dFdx( vSWPos ) ), length( dFdy( vSWPos ) ) ) );
+  #endif
+  normal = surfBump( - vViewPosition, normal, vec2( dFdx( surfH ), dFdy( surfH ) ) * bumpy, faceDirection );
+}
 `;
 
 // One broken pixel (not a number, or endless) is enough for the bloom to turn

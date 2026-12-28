@@ -52,6 +52,7 @@ export function Street() {
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(ROAD_LEN, 3); // one tile pair per metre, the road's full length
     t.userData.surface = "tile";
+    if (!LITE) t.anisotropy = 16; // thin joints seen at a low angle, unbroken
     return t;
   }, []);
   return (
@@ -1013,20 +1014,17 @@ export function RainCatcher({ position }: { position: V3 }) {
         <cylinderGeometry args={[0.32, 0.3, 0.8, 20]} />
         <meshStandardMaterial color="#2ec4b6" roughness={0.6} />
       </mesh>
-      {/* raised staves round the barrel */}
-      {Array.from({ length: 8 }, (_, i) => {
-        const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-        return (
-          <Box
-            key={i}
-            p={[Math.sin(a) * 0.315, 0.55, Math.cos(a) * 0.315]}
-            r={[0, a, 0]}
-            s={[0.05, 0.78, 0.014]}
-            c="#219e93"
-            sharp
-          />
-        );
-      })}
+      {/* staves round the barrel: flat strips 2 mm proud of it, leaning with
+          its taper. As raised boxes their edges were too shallow to ink all
+          the way, and the line broke into crawling dashes */}
+      {Array.from({ length: 8 }, (_, i) => (
+        <group key={i} position={[0, 0.55, 0]} rotation={[0, (i / 8) * Math.PI * 2 + Math.PI / 8, 0]}>
+          <mesh position={[0, 0, 0.3125]} rotation={[0.025, 0, 0]} receiveShadow>
+            <planeGeometry args={[0.05, 0.78]} />
+            <meshStandardMaterial color="#1f9488" roughness={0.9} />
+          </mesh>
+        </group>
+      ))}
       {[0.3, 0.8].map((y) => (
         <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.325, 0.015, 6, 24]} />

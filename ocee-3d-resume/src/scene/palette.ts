@@ -90,6 +90,7 @@ const KEEP = new Set(
     "#b8694c", "#a95c40", // terracotta front door, its panels, window sash
     "#5a3b2a", "#5c3d2e", "#5b3a29", // dark soil in the beds and planters
     "#7a5440", // mango bark
+    "#1f9488", // rain barrel staves
     "#ffb703", "#fb8500", "#f26a1b", "#e63946", "#a7c957", // ripe mangoes, tomatoes
   ].map((hex) => new THREE.Color(hex).getHex()),
 );
