@@ -66,17 +66,21 @@ const Scene = memo(function Scene({ lite = false }: { lite?: boolean }) {
       <SkyLight size={lite ? 128 : 256} lite={lite} />
       <hemisphereLight args={[...light.sky2, light.hemi]} />
       <directionalLight
-        // the sun, or the moon: low and from the front (see daylight.ts)
-        position={SUN_POS}
+        // the sun, or the moon: low and from the front (see daylight.ts);
+        // placed 2x back along the same direction so near/far stay tight (6..72 m)
+        // instead of the 500 m default, keeping shadow bias from detaching low shadows
+        position={[SUN_POS[0] * 2, SUN_POS[1] * 2, SUN_POS[2] * 2]}
         intensity={light.sunPower}
         color={light.sunColor}
         castShadow
         shadow-mapSize={lite ? [1024, 1024] : [2048, 2048]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
-        shadow-radius={3}
+        shadow-bias={lite ? -0.0004 : -0.0002}
+        shadow-normalBias={lite ? 0.018 : 0.012}
+        shadow-radius={2.5}
         // wide enough to take in the outer palms and their shadows (the far
         // left palm in the opening shot used to sit outside it)
+        shadow-camera-near={6}
+        shadow-camera-far={72}
         shadow-camera-left={-18}
         shadow-camera-right={18}
         shadow-camera-top={18}

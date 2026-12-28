@@ -1639,15 +1639,16 @@ export function SwimmingGator({
   );
 }
 
-// A soft plum shade, darkest under the middle and gone at the edges.
+// A tight, crisp plum contact shade tucked under the basking gator's belly.
 let gatorShadeCache: THREE.MeshBasicMaterial | null = null;
 const gatorShade = () =>
   (gatorShadeCache ??= new THREE.MeshBasicMaterial({
     map: canvasTexture(128, 64, (g) => {
       g.scale(1, 0.5);
-      const grd = g.createRadialGradient(64, 64, 0, 64, 64, 62);
-      grd.addColorStop(0, "rgba(42,27,61,0.85)");
-      grd.addColorStop(0.6, "rgba(42,27,61,0.7)");
+      const grd = g.createRadialGradient(64, 64, 0, 64, 64, 58);
+      grd.addColorStop(0, "rgba(42,27,61,0.58)");
+      grd.addColorStop(0.72, "rgba(42,27,61,0.48)");
+      grd.addColorStop(0.92, "rgba(42,27,61,0.12)");
       grd.addColorStop(1, "rgba(42,27,61,0)");
       g.fillStyle = grd;
       g.fillRect(0, 0, 128, 128);
@@ -1788,11 +1789,9 @@ export function Swamp() {
           a three-quarter view, with the reeds round it cleared away */}
       <group position={BASK} rotation={[0, -1.8, 0]} scale={[1.05, 1.45, 1.6]}>
         <Gator />
-        {/* the shade under it: the midday sun is so high that its real shadow
-            hides beneath the body, and it looked afloat (Ocee, Dec 24). It reaches
-            past the snout, since the card's view is almost level with the sand */}
-        <mesh position={[0.6, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={gatorShade()} renderOrder={1} userData={{ dynamic: true }}>
-          <planeGeometry args={[6, 1.6]} />
+        {/* tight belly contact shade: real directional shadow casts behind it */}
+        <mesh position={[0.15, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} material={gatorShade()} renderOrder={1} userData={{ dynamic: true }}>
+          <planeGeometry args={[3.3, 0.7]} />
         </mesh>
       </group>
     </group>

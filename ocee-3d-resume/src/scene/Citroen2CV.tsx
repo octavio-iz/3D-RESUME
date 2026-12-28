@@ -45,15 +45,35 @@ function plateTexture() {
   });
 }
 function shadowTexture() {
-  return canvasTexture(128, 64, (g) => {
-    const grd = g.createRadialGradient(64, 32, 4, 64, 32, 62);
-    grd.addColorStop(0, "rgba(10,12,20,0.55)");
-    grd.addColorStop(1, "rgba(10,12,20,0)");
+  // Plane is 4.4 m (x: -2.2..2.2) × 1.9 m (z: -0.95..0.95).
+  return canvasTexture(256, 128, (g) => {
+    // Centered body shade (scale before creating the gradient so the centre stays at y = 64).
     g.save();
     g.scale(1, 0.5);
-    g.fillStyle = grd;
-    g.fillRect(0, 0, 128, 128);
+    const body = g.createRadialGradient(128, 128, 12, 128, 128, 108);
+    body.addColorStop(0, "rgba(24,18,38,0.48)");
+    body.addColorStop(0.7, "rgba(24,18,38,0.28)");
+    body.addColorStop(1, "rgba(24,18,38,0)");
+    g.fillStyle = body;
+    g.fillRect(0, 0, 256, 256);
     g.restore();
+    // Tight contact shadows right under the four tyres so their shadows start at the rubber.
+    for (const wx of [FRONT_AXLE, REAR_AXLE]) {
+      for (const wz of [-0.63, 0.63]) {
+        const cx = ((wx + 2.2) / 4.4) * 256;
+        const cy = (0.5 - wz / 1.9) * 128;
+        g.save();
+        g.translate(cx, cy);
+        g.scale(1, 0.45);
+        const t = g.createRadialGradient(0, 0, 2, 0, 0, 22);
+        t.addColorStop(0, "rgba(20,14,34,0.72)");
+        t.addColorStop(0.65, "rgba(20,14,34,0.42)");
+        t.addColorStop(1, "rgba(20,14,34,0)");
+        g.fillStyle = t;
+        g.fillRect(-24, -24, 48, 48);
+        g.restore();
+      }
+    }
   });
 }
 
@@ -306,10 +326,10 @@ export function CarBody({ wheels, hail }: { wheels?: React.MutableRefObject<THRE
         </Suspense>
       </AvatarErrorBoundary>
       </group>
-      {/* soft contact shadow so it sits on the road. It rides 3 cm up: the
-          body roll tilts it by up to ±6 mm, and lower it dipped into the
-          lane dashes and crosswalk stripes (1 cm tall) and flickered. */}
-      <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.shadow} renderOrder={1}>
+      {/* soft contact shadow + per-tyre pads so it sits firmly on the road.
+          Rides 2 cm up so it stays clear of the 1 cm lane dashes and crosswalk
+          stripes even during ±6 mm body roll. */}
+      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.shadow} renderOrder={1}>
         <planeGeometry args={[4.4, 1.9]} />
       </mesh>
       {/* tall, thin show wheels (see donkWheel.ts) */}
@@ -321,7 +341,7 @@ export function CarBody({ wheels, hail }: { wheels?: React.MutableRefObject<THRE
               <mesh geometry={w.tyre} material={mats.tyre} castShadow={!LITE} />
               <mesh geometry={w.metal} material={mats.rim} />
               <mesh geometry={w.paint} material={mats.body} />
-              <mesh geometry={w.dark} material={mats.seal} />
+              <mesh geometry={w.dark} material={mats.seal} castShadow={!LITE} />
             </group>
           </group>
         );
