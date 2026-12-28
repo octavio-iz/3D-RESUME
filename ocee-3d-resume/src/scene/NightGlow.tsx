@@ -88,7 +88,7 @@ void main() {
 
 // The lamps themselves, there only when they are lit: three enamel shades on
 // swan-neck arms over the mural, a slim bar under the solar panels over the
-// sign, two little ones over the counter, and a paper lantern in the mango tree.
+// sign, two little ones behind the clipped-up tees, and a paper lantern in the mango tree.
 const BULB = "#ffe3ae";
 export function NightLamps() {
   return (

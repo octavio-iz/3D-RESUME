@@ -745,6 +745,10 @@ export function WindTurbine({ position }: { position: V3 }) {
   );
 }
 
+// From the opening view the tank stands in front of Ocee. After dark its blue
+// turned his white tee dark between the sleeves, so at night the water is clear.
+const NIGHT = light.lamps > 0.01;
+
 // Free water refill tap on the kiosco counter, with a sign.
 export function RefillStation({ position }: { position: V3 }) {
   const signs = useMemo(() => {
@@ -806,11 +810,11 @@ export function RefillStation({ position }: { position: V3 }) {
       <group userData={{ dynamic: true }}>
         <mesh position={[0, 0.41, 0]} renderOrder={2}>
           <boxGeometry args={[0.172, 0.18, 0.152]} />
-          <meshStandardMaterial color="#38b8e4" transparent opacity={0.68} roughness={0.1} depthWrite={false} />
+          <meshStandardMaterial color={NIGHT ? "#a9e2ee" : "#38b8e4"} transparent opacity={NIGHT ? 0.2 : 0.68} roughness={0.1} depthWrite={false} />
         </mesh>
         <mesh position={[0, 0.5, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}>
           <planeGeometry args={[0.172, 0.152]} />
-          <meshStandardMaterial color="#bff0ff" transparent opacity={0.6} roughness={0.05} depthWrite={false} />
+          <meshStandardMaterial color="#bff0ff" transparent opacity={NIGHT ? 0.25 : 0.6} roughness={0.05} depthWrite={false} />
         </mesh>
         {[[-0.04, 0.36, 0.03], [0.03, 0.42, -0.02], [0.05, 0.46, 0.04], [-0.02, 0.47, -0.04]].map((b, i) => (
           <mesh key={i} position={b as V3} renderOrder={2}>
