@@ -708,7 +708,7 @@ export function CommunityGarden({ position }: { position: V3 }) {
         receiveShadow
       >
         <circleGeometry args={[2.4, 48]} />
-        <meshStandardMaterial map={gravel} roughness={1} transparent depthWrite={false} />
+        <meshStandardMaterial map={gravel} roughness={1} transparent opacity={0.5} depthWrite={false} />
       </mesh>
       {beds.map((x, bi) => (
         <group key={x} position={[x, 0, 0]}>
