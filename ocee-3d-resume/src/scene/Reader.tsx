@@ -8,6 +8,7 @@ import { torsoGeometry } from "./body";
 import { StaticBatch } from "./StaticBatch";
 import { canvasTexture } from "./Primitives";
 import { Hand, PROFILES, TaperedLimb } from "./Anatomy";
+import silentSpringUrl from "../assets/silent-spring.webp";
 
 const skinMat = new THREE.MeshStandardMaterial({ color: "#b57a5c", roughness: 0.5 });
 skinMat.userData.surface = "skin";
@@ -224,45 +225,14 @@ function pagePoint(c: number, u: number, v: number, out: { x: number; z: number 
 export const pageClock = (t: number) => t % PAGE_EVERY;
 export type BookGrip = { pinch: THREE.Object3D | null; angle: number };
 
+const COVER_TEAL = "#76bdb3";
 let coverM: THREE.MeshStandardMaterial | null = null;
 function coverMat() {
   if (coverM) return coverM;
-  const map = canvasTexture(128, 168, (g) => {
-    g.fillStyle = "#fdf3e4";
-    g.fillRect(0, 0, 128, 168);
-    g.strokeStyle = "#2a1b3d";
-    g.lineWidth = 3;
-    g.strokeRect(6, 6, 116, 156);
-    g.lineWidth = 1.5;
-    g.strokeRect(11, 11, 106, 146);
-    // coral sun
-    g.fillStyle = "#ff6f61";
-    g.beginPath();
-    g.arc(84, 52, 16, 0, Math.PI * 2);
-    g.fill();
-    g.stroke();
-    // turquoise pyramid with an inked diamond
-    g.fillStyle = "#2ec4b6";
-    g.beginPath();
-    g.moveTo(24, 132);
-    g.lineTo(64, 62);
-    g.lineTo(104, 132);
-    g.closePath();
-    g.fill();
-    g.lineWidth = 2;
-    g.stroke();
-    g.fillStyle = "#fdf3e4";
-    g.beginPath();
-    g.moveTo(64, 92); g.lineTo(74, 106); g.lineTo(64, 120); g.lineTo(54, 106);
-    g.closePath();
-    g.fill();
-    g.stroke();
-    // ground line
-    g.beginPath();
-    g.moveTo(16, 138); g.lineTo(112, 138);
-    g.stroke();
-  });
-  return (coverM = new THREE.MeshStandardMaterial({ map, roughness: 0.6 }));
+  const map = new THREE.TextureLoader().load(silentSpringUrl);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  return (coverM = new THREE.MeshStandardMaterial({ map, roughness: 0.7, userData: { keepColor: true } }));
 }
 
 export function Book({ grip }: { grip?: BookGrip } = {}) {
@@ -324,22 +294,23 @@ export function Book({ grip }: { grip?: BookGrip } = {}) {
     <group position={[0, 0.77, 0.34]} rotation={[0.98, Math.PI, 0]}>
       {[-1, 1].map((sd) => (
         <group key={sd}>
-          <mesh position={[sd * 0.075, 0, -0.003]} rotation={[0, sd * -0.12, 0]}>
-            <boxGeometry args={[0.15, 0.2, 0.004]} />
-            <meshStandardMaterial color="#b5179e" roughness={0.6} />
-          </mesh>
+          <group position={[sd * 0.075, 0, -0.003]} rotation={[0, sd * -0.12, 0]}>
+            <mesh>
+              <boxGeometry args={[0.15, 0.2, 0.004]} />
+              <meshStandardMaterial color={COVER_TEAL} roughness={0.7} userData={{ keepColor: true }} />
+            </mesh>
+            {/* front cover jacket (Silent Spring, Rachel Carson); back cover stays solid teal */}
+            {sd === -1 && (
+              <mesh position={[0, 0, -0.0026]} rotation={[0, Math.PI, 0]} material={coverMat()}>
+                <planeGeometry args={[0.148, 0.198]} />
+              </mesh>
+            )}
+          </group>
           <mesh position={[sd * 0.072, 0, 0.004]} rotation={[0, sd * -0.12, 0]}>
             <boxGeometry args={[0.14, 0.19, 0.012]} />
             <meshStandardMaterial map={pageTex} roughness={0.9} />
           </mesh>
         </group>
-      ))}
-      {/* cover art on the outside of both boards (Moebius-style plate:
-          turquoise pyramid and a coral sun inside a plum double border) */}
-      {[-1, 1].map((sd) => (
-        <mesh key={`c${sd}`} position={[sd * 0.075, 0, -0.0065]} rotation={[0, Math.PI + sd * -0.12, 0]} material={coverMat()}>
-          <planeGeometry args={[0.146, 0.196]} />
-        </mesh>
       ))}
       {/* coral ribbon bookmark hanging out at the foot of the spine */}
       <mesh position={[0.008, -0.118, 0.006]} rotation={[0, 0, 0.08]}>
