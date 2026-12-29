@@ -74,9 +74,15 @@ const DAWN: Light = {
   tint: ["#ffe0dc", "#e6d6f4", "#a6dada"], vignette: [0.2, 0.2],
   tiles: ["#a9d2d0", "#efe5d8"], water: "#5a8f9a", sweep: 0.8,
 };
+// Where the crescent moon sits in the night sky (lower on tall screens so it
+// stays inside the opening frame); NIGHT.sun uses the exact same direction so
+// moonlight and night shadows come directly from the moon.
+const TALL = typeof window !== "undefined" && window.innerWidth < window.innerHeight;
+export const MOON_DIR: RGB = TALL ? [0.769, 0.27, -0.555] : [0.825, 0.4, -0.565];
+const moonLen = Math.hypot(...MOON_DIR);
 const NIGHT: Light = {
   ...DAY,
-  sun: [-10, 12, 11], sunColor: "#8fa6ff", sunPower: 0.55,
+  sun: MOON_DIR.map((v) => (v / moonLen) * 19) as RGB, sunColor: "#8fa6ff", sunPower: 0.55,
   sky2: ["#4a5cc0", "#3a2a66"], hemi: 0.34, back: "#6a7cff", backPower: 0.25,
   fog: "#2b2f6c", fogNear: 16, fogFar: 60, env: 0.13, probe: 0.12, exposure: 1,
   bands: ["#4a4488", "#565098", "#3f4088", "#2a2f72", "#1a1f56", "#10133f"],

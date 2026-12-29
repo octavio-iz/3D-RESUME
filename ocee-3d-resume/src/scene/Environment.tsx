@@ -24,7 +24,7 @@ import { ReaderAvatar } from "./ReaderAvatar";
 import { Deferred } from "./Deferred";
 import { LITE } from "../lite";
 import { scrollState } from "../scroll";
-import { glHex, glNum, glVec, light } from "./daylight";
+import { glHex, glNum, glVec, light, MOON_DIR } from "./daylight";
 import { STOP_COUNT } from "./stops";
 import { AvatarErrorBoundary } from "./AvatarErrorBoundary";
 import { Sunflower, sunFacing } from "./Sunflower";
@@ -1829,7 +1829,7 @@ const NIGHT_SKY =
     float words = ${TALL ? "smoothstep( 0.62, 0.68, suv.y )" : "smoothstep( 0.60, 0.66, suv.y ) * ( 1.0 - smoothstep( 0.46, 0.54, suv.x ) )"};
     star *= 1.0 - words * uWords;
     col += vec3( 0.95, 0.9, 0.75 ) * star * ${glNum(light.stars)};
-    vec3 md = normalize( ${TALL ? "vec3( 0.769, 0.270, -0.555 )" : "vec3( 0.825, 0.40, -0.565 )"} );
+    vec3 md = normalize( ${glVec(MOON_DIR)} );
     float am = acos( clamp( dot( dir, md ), -1.0, 1.0 ) );
     float am2 = acos( clamp( dot( dir, normalize( md + vec3( 0.035, 0.018, 0.0 ) ) ), -1.0, 1.0 ) );
     col += vec3( 0.063, 0.07, 0.147 ) * ( 1.0 - smoothstep( 0.05, 0.30, am ) ) * ${glNum(light.stars)};
