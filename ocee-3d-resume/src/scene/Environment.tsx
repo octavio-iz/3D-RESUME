@@ -28,6 +28,7 @@ import { glHex, glNum, glVec, light, MOON_DIR } from "./daylight";
 import { STOP_COUNT } from "./stops";
 import { AvatarErrorBoundary } from "./AvatarErrorBoundary";
 import { Sunflower, sunFacing } from "./Sunflower";
+import { Anhinga } from "./Anhinga";
 
 // The street, curb and sidewalk run on past the island's edge as a low
 // causeway (Ocee, Dec 21: the tiles stopped short inside the frame, and the
@@ -1750,6 +1751,8 @@ export function Swamp() {
           <Cypress at={[x + 2, 0, z + 1.2]} h={h * 0.75} />
         </group>
       ))}
+      {/* anhinga drying its wings toward the sun on a back hammock island (day/dawn only) */}
+      {light.lamps === 0 && <Anhinga at={[5.6, 0, -31.2]} />}
       <SawgrassField clumps={clumps} />
       {/* lily pads + flowers, instanced */}
       <Instanced
