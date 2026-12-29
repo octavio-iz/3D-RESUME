@@ -337,17 +337,6 @@ const FRAG_TOON = /* glsl */ `
     float spe = fwidth( sp ) + 0.01;
     reflectedLight.directSpecular *= smoothstep( 0.35 - spe, 0.35 + spe, sp ) * 0.6;
     reflectedLight.indirectSpecular *= 0.55;
-    ${light.lamps > 0.01 ? "" : `// B9: crisp flat white highlight ribbon on avatar hair by day (thin crescent, not a snow cap)
-    if ( surfK == 13 ) {
-      vec3 sunH = normalize( ${glVec(light.sun)} );
-      vec3 vH = normalize( cameraPosition - vSWPos );
-      vec3 halfV = normalize( sunH + vH );
-      vec3 wn = normalize( vSWNrm );
-      float nh = dot( wn, halfV );
-      float he = fwidth( nh ) * 1.2 + 0.012;
-      float band = smoothstep( 0.87 - he, 0.87 + he, nh ) * ( 1.0 - smoothstep( 0.945 - he, 0.945 + he, nh ) ) * smoothstep( 0.30, 0.50, dot( wn, sunH ) );
-      reflectedLight.directSpecular += vec3( 0.95, 0.93, 0.90 ) * band * 0.44;
-    }`}
   }
   // shade is cooled toward lavender and lit planes warmed a touch, so the
   // shadow side reads as a different colour, not just a darker one
@@ -376,7 +365,7 @@ const FRAG_TOON = /* glsl */ `
       // thin plum ink line along the cast-shadow boundary, fading in the distance
       float camDSh = length( cameraPosition - vSWPos );
       float shFade = 1.0 - smoothstep( 15.0, 32.0, camDSh );
-      float shEdge = smoothstep( 0.22, 0.48, castSh ) * ( 1.0 - smoothstep( 0.48, 0.74, castSh ) ) * sunFace * inBox * shFade;
+      float shEdge = smoothstep( 0.22, 0.48, castSh ) * ( 1.0 - smoothstep( 0.48, 0.74, castSh ) ) * sunFace * inBox * unlit * shFade;
       float inkMix = shEdge * 0.72;
       reflectedLight.directDiffuse *= ( 1.0 - inkMix );
       reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, vec3( 0.025, 0.015, 0.052 ), inkMix );

@@ -38,7 +38,10 @@ function dress(scene: THREE.Object3D): Figure {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     m.castShadow = true;
-    m.receiveShadow = true;
+    // Ocee stands inside the spotlight-lit booth; receiving exterior sun shadows
+    // casts blotchy patches from the water dispenser and his own waving arm onto
+    // his forearm and white tee (directional cel shading still lights him cleanly).
+    m.receiveShadow = false;
     m.frustumCulled = false; // skinned: the bind-pose bounds don't follow the pose
     const mat = m.material as THREE.MeshStandardMaterial;
     if (m.name === "outfit_top") {
