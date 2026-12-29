@@ -222,7 +222,7 @@ function pagePoint(c: number, u: number, v: number, out: { x: number; z: number 
 }
 // seconds into the current page cycle
 export const pageClock = (t: number) => t % PAGE_EVERY;
-export type BookGrip = { pinch: THREE.Object3D | null };
+export type BookGrip = { pinch: THREE.Object3D | null; angle: number };
 
 let coverM: THREE.MeshStandardMaterial | null = null;
 function coverMat() {
@@ -296,13 +296,14 @@ export function Book({ grip }: { grip?: BookGrip } = {}) {
   const pt = useMemo(() => ({ x: 0, z: 0 }), []);
   useFrame((st) => {
     const c = pageClock(st.clock.elapsedTime);
-    // her fingertips stay on the lower outer corner until she lets go
+    // her fingertips pinch the lower outer corner until she lets go
     if (pinch.current) {
       const held = c >= PAGE_EVERY - PAGE_LIFT ? c : c > PAGE_FLIP + PAGE_HOLD ? PAGE_EVERY - PAGE_LIFT : Math.min(c, PAGE_RELEASE);
-      const v = 0.82;
-      pagePoint(held, 0.89, v, pt);
-      const n = pageAngle(held, 0.89, v); // a hair off the paper, on her side
-      pinch.current.position.set(pt.x - Math.sin(n) * 0.01, PAGE_H * (0.5 - v), pt.z + Math.cos(n) * 0.01);
+      const v = 0.8;
+      pagePoint(held, 0.98, v, pt);
+      const n = pageAngle(held, 0.98, v);
+      pinch.current.position.set(pt.x, PAGE_H * (0.5 - v), pt.z);
+      if (grip) grip.angle = n;
     }
     if (!page.current) return;
     const turning = c >= PAGE_EVERY - PAGE_LIFT || c < PAGE_FLIP + PAGE_HOLD;

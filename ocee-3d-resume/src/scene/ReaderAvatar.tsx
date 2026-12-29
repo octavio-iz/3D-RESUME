@@ -19,12 +19,28 @@ import { bend, dup, FINGERS, makeRig, midJoint, modelPos, orient, resetRig, star
 // reader if the file can't load.
 const READER_URL: string = import.meta.env.VITE_READER_GLB || "./reader.glb";
 const SEAT = 0.46;
-// where the book sits (its centre; Book() draws it at [0, 0.77, 0.34]) and
-// half its open width
+// where the book sits (its centre; Book() draws it at [0, 0.77, 0.34])
 const BOOK: V3 = [0, 0.8, 0.31];
-const BOOK_HALF = 0.15;
-// wrist to the tips of a light thumb–finger pinch
-const HAND_REACH = 0.13;
+const BOOK_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.98, Math.PI, 0));
+// finger curl tables [j1, j2, j3] for [Index, Middle, Ring, Pinky]
+const REST_CURL = [
+  [0.34, 0.44, 0.25],
+  [0.44, 0.54, 0.34],
+  [0.52, 0.62, 0.40],
+  [0.58, 0.68, 0.45],
+] as const;
+const PINCH_CURL = [
+  [0.68, 0.88, 0.42],
+  [1.04, 1.24, 0.88],
+  [1.12, 1.26, 0.90],
+  [1.18, 1.28, 0.92],
+] as const;
+const OPEN_CURL = [
+  [0.35, 0.46, 0.26],
+  [0.68, 0.84, 0.52],
+  [0.78, 0.94, 0.60],
+  [0.86, 1.00, 0.66],
+] as const;
 
 export function ReaderAvatar({ position }: { position: V3 }) {
   const { scene } = useGLTF(READER_URL);
@@ -122,54 +138,79 @@ export function ReaderAvatar({ position }: { position: V3 }) {
   };
 
   // Her book hold, and (right hand, sd −1) the page turn: w 0 = holding the
-  // book's side, w 1 = palm down, thumb and fingers pinching the turning
-  // page's corner from above.
-  // The wrist stays to her side of the fingertips, the hand
-  // never bends more than ~50° off the forearm, and the reach never asks for
-  // more arm than she has, so the hand stays attached and the arm stays out
-  // in front of her body.
-  const grip = useMemo<BookGrip>(() => ({ pinch: null }), []);
-  // the wrist's bend limit and the finger curl leave the fingertips a little
-  // off the corner, so the wrist is shifted by what was missing
+  // book's outer edge (four fingers behind the back cover, thumb resting on
+  // the front margin), w 1 = thumb on the front and index behind the lower
+  // corner pinching the turning page as it lifts, with the other fingers
+  // tucked clear outside the edge.
+  const grip = useMemo<BookGrip>(() => ({ pinch: null, angle: 0.12 }), []);
+  // origin of Book's page group in model space, matching Book()'s transform
+  const bookOrigin = useMemo(
+    () => V(BOOK[0], BOOK[1], BOOK[2]).add(V(0, 0, 0.0035).applyQuaternion(BOOK_QUAT)).sub(offset),
+    [offset],
+  );
+  // wrist shift that locks the thumb–index pinch midpoint onto the page corner
   const nudge = useMemo(() => V(0, 0, 0), []);
-  const touchPage = () => {
-    if (!grip.pinch) return;
-    // the very tip isn't a skinned bone, so it's found by name
-    const tip = b.RightHandIndex3.getObjectByName("RightHandIndex4") ?? b.RightHandIndex3;
-    for (let i = 0; i < 2; i++) {
-      arm(-1, 1);
-      const P = rig.scene.worldToLocal(grip.pinch.getWorldPosition(v(0, 0, 0)));
-      nudge.add(P.sub(modelPos(rig, tip))).clampLength(0, 0.14);
-    }
+  const tips = useMemo(() => ({
+    thumb: b.RightHandThumb3.getObjectByName("RightHandThumb4") ?? b.RightHandThumb3,
+    index: b.RightHandIndex3.getObjectByName("RightHandIndex4") ?? b.RightHandIndex3,
+  }), [b]);
+
+  const pinchTargetBook = () => {
+    const a = grip.angle;
+    const eOut = v(Math.cos(a), 0, Math.sin(a));
+    const eNrm = v(-Math.sin(a), 0, Math.cos(a));
+    const lowLift = 1 - THREE.MathUtils.smoothstep(a, 0.25, 0.95);
+    return dup(grip.pinch!.position)
+      .addScaledVector(eOut, 0.004 + 0.011 * lowLift)
+      .addScaledVector(eNrm, 0.007 * lowLift);
   };
-  const arm = (sd: number, w: number, lift = 0) => {
+
+  const arm = (sd: number, w: number, arcX = 0, arcZ = 0, openAmt = 0) => {
     const side = sd > 0 ? "Left" : "Right";
-    const S = modelPos(rig, b[side + "Arm"]);
-    // wrists just outside the book's side edges, a little behind its middle
-    const T = v(sd * (BOOK_HALF + 0.01), BOOK[1] - 0.075, BOOK[2] - 0.07).sub(offset);
-    // palm against the book's edge, thumb on the cover's front
-    const F = v(-sd * 0.45, 0.15, 1).normalize();
-    const U = v(0, 1, -0.15).normalize();
-    const foreUp = v(0, 1, 0);
+    const bx = -sd; // +1 right half of book (+x in book space), −1 left half
+    // resting hold in book space: wrist just outside the cover edge, fingers
+    // angled cleanly behind the back cover (−z), thumb side up and front
+    const Tb = v(bx * 0.188, -0.075, -0.008);
+    const Fb = v(-bx * 0.24, 0.58, -0.78).normalize();
+    const Ub = v(-bx * 0.14, 0.74, 0.66).normalize();
+    const fUpB = v(-bx * 0.22, 0.70, 0.68).normalize();
+
     if (w > 0 && grip.pinch) {
-      // fingertips on the corner (model space); wrist a hand's length below,
-      // out to her side and a touch nearer her, so fingers point at the corner
-      const P = rig.scene.worldToLocal(grip.pinch.getWorldPosition(v(0, 0, 0)));
-      const dir = v(-sd * 0.9, 0.1, 0.35).normalize();
-      const Wr = dup(P).addScaledVector(dir, -HAND_REACH).add(v(0, 0.04, 0)).add(nudge); // wrist a little above the corner
-      T.lerp(Wr, w);
-      F.lerp(dup(dir).add(v(0, -0.25, 0)).normalize(), w).normalize(); // fingers tip down onto the page
-      // palm down over the corner, thumb toward her: the fingertips come
-      // down onto the page and pinch it with the thumb from above
-      U.lerp(v(0, -0.25, -1).normalize(), w).normalize();
-      foreUp.lerp(v(0, 0.3, -1).normalize(), w).normalize();
+      const Pbook = pinchTargetBook();
+      const a = grip.angle;
+      // follow the rising page smoothly, damped near vertical so wrist stays relaxed
+      const ha = Math.min(a, 0.6) * 0.82 + 0.18 * a;
+      const hOut = v(Math.cos(ha), 0, Math.sin(ha));
+      const hNrm = v(-Math.sin(ha), 0, Math.cos(ha));
+      const eUp = v(0, 1, 0);
+      // palm faces front-inward toward the corner so thumb pads the front face,
+      // index opposes behind the corner, and knuckles/other fingers stay outside
+      const pF = dup(hOut).multiplyScalar(-0.42).addScaledVector(eUp, 0.68).addScaledVector(hNrm, -0.4).normalize();
+      const palmN = dup(hNrm).multiplyScalar(0.68).addScaledVector(hOut, -0.7).addScaledVector(eUp, -0.18).normalize();
+      const pU = v(0, 0, 0).crossVectors(pF, palmN).normalize();
+      const pT = dup(Pbook).addScaledVector(pF, -0.105).addScaledVector(palmN, -0.05).addScaledVector(pU, -0.03);
+      Tb.lerp(pT, w);
+      Fb.lerp(pF, w).normalize();
+      Ub.lerp(pU, w).normalize();
+      fUpB.lerp(pU, w).normalize();
     }
-    // on the way to the corner and back, the hand rides up and back over the
-    // turning page in an arc (Ocee: it went through the page on the return)
-    if (lift > 0) {
-      T.add(v(sd * 0.03 * lift, 0.11 * lift, -0.06 * lift));
-      F.add(v(0, 0.5 * lift, 0)).normalize();
+
+    // on reach and return, swing outside the right cover edge (+x) and above
+    // the pages (+z) so no finger clips the turning page or the right stack
+    if (arcX > 0 || arcZ > 0) {
+      Tb.x += 0.082 * arcX;
+      Tb.y += -0.01 * arcZ;
+      Tb.z += 0.048 * arcZ;
+      Fb.add(v(0.08 * arcX, 0.1 * arcZ, 0.28 * arcZ)).normalize();
     }
+
+    const T = dup(Tb).applyQuaternion(BOOK_QUAT).add(bookOrigin);
+    if (w > 0) T.addScaledVector(nudge, w);
+    const F = dup(Fb).applyQuaternion(BOOK_QUAT).normalize();
+    const U = dup(Ub).applyQuaternion(BOOK_QUAT).normalize();
+    const foreUp = dup(fUpB).applyQuaternion(BOOK_QUAT).normalize();
+
+    const S = modelPos(rig, b[side + "Arm"]);
     // never past arm's length
     const reach = (len.upper + len.fore) * 0.97;
     const d = dup(T).sub(S);
@@ -180,30 +221,71 @@ export function ReaderAvatar({ position }: { position: V3 }) {
     const fore = dup(T).sub(modelPos(rig, b[side + "ForeArm"])).normalize();
     orient(rig, b[side + "ForeArm"], f0, u0, fore, foreUp);
     // keep the wrist bend natural
-    const maxBend = 0.9;
+    const maxBend = 0.85;
     const ang = fore.angleTo(F);
     if (ang > maxBend) {
       const axis = v(0, 0, 0).crossVectors(fore, F).normalize();
       F.copy(fore).applyAxisAngle(axis, maxBend);
     }
     orient(rig, b[side + "Hand"], f0, u0, F, U);
-    // fingers wrap round behind the cover; for the page they ease to a light pinch
+
+    // fingers: gentle curve behind the cover at rest; index meets thumb in a
+    // pad-to-pad pinch while middle, ring and pinky tuck softly out of the way
     const curl = v(0, 0, -sd);
     FINGERS.forEach((f, fi) => {
-      const base = [1.0, 1.1, 1.15, 1.2][fi];
-      const c = base * (1 - w) + [0.12, 0.28, 0.38, 0.48][fi] * w; // index slides under the corner, the rest relax
-      for (let j = 1; j <= 3; j++) bend(rig, b[`${side}Hand${f}${j}`], curl, c * (j === 1 ? 0.8 : 0.75));
+      for (let j = 1; j <= 3; j++) {
+        const base = REST_CURL[fi][j - 1] * (1 - w) + PINCH_CURL[fi][j - 1] * w;
+        const val = base * (1 - openAmt) + OPEN_CURL[fi][j - 1] * openAmt;
+        bend(rig, b[`${side}Hand${f}${j}`], curl, val);
+      }
     });
-    // thumb pressed onto the pages (mirrored axis for the left hand)
-    for (let j = 1; j <= 3; j++) bend(rig, b[`${side}HandThumb${j}`], v(0, sd, 0), (j === 1 ? 0.35 : 0.45) * (1 - w) + 0.55 * w);
+    // thumb opposes the index pad cleanly on the front face of the corner
+    const ta1 = v(0, sd, 0);
+    const ta2 = v(0, sd * 0.6, -sd * 0.8).normalize();
+    const t1 = (0.28 * (1 - w) + 0.5 * w) * (1 - openAmt) + 0.22 * openAmt;
+    const t2 = (0.12 * (1 - w) + 0.35 * w) * (1 - openAmt) + 0.14 * openAmt;
+    const t3 = (0.08 * (1 - w) + 0.25 * w) * (1 - openAmt) + 0.08 * openAmt;
+    bend(rig, b[`${side}HandThumb1`], ta1, t1);
+    bend(rig, b[`${side}HandThumb2`], ta2, t2);
+    bend(rig, b[`${side}HandThumb3`], ta2, t3);
   };
+
+  const touchPage = () => {
+    if (!grip.pinch) return;
+    nudge.set(0, 0, 0);
+    const Pmod = pinchTargetBook().applyQuaternion(BOOK_QUAT).add(bookOrigin);
+    for (let i = 0; i < 3; i++) {
+      arm(-1, 1);
+      const mid = modelPos(rig, tips.thumb).add(modelPos(rig, tips.index)).multiplyScalar(0.5);
+      nudge.add(dup(Pmod).sub(mid)).clampLength(0, 0.14);
+    }
+  };
+
   const lastW = useRef(0);
-  const turnWeight = (t: number) => {
+  const turnPhase = (t: number) => {
     const c = pageClock(t);
     const ss = THREE.MathUtils.smoothstep;
-    if (c >= PAGE_EVERY - 1.0) return ss(c, PAGE_EVERY - 1.0, PAGE_EVERY - 0.15); // reach for the corner
-    if (c < PAGE_RELEASE) return 1; // lifting it over
-    return 1 - ss(c, PAGE_RELEASE, PAGE_RELEASE + 0.9); // lets go, back to holding
+    let w = 0, arcX = 0, arcZ = 0, openAmt = 0;
+    if (c >= PAGE_EVERY - 1.0) {
+      w = ss(c, PAGE_EVERY - 1.0, PAGE_EVERY - 0.25);
+      if (c < PAGE_EVERY - 0.25) {
+        const u = (c - (PAGE_EVERY - 1.0)) / 0.75;
+        // slide fingers out past the cover edge early before lifting to the corner
+        arcX = Math.sin(Math.PI * Math.pow(u, 0.55)) * 0.75;
+        arcZ = Math.sin(Math.PI * Math.pow(u, 0.85)) * 0.35;
+        openAmt = Math.sin(Math.PI * u) * 0.65;
+      }
+    } else if (c < PAGE_RELEASE) {
+      w = 1;
+    } else if (c < PAGE_RELEASE + 1.0) {
+      w = 1 - ss(c, PAGE_RELEASE, PAGE_RELEASE + 1.0);
+      const u = (c - PAGE_RELEASE) / 1.0;
+      // release cleanly, arc out past the right cover edge, lower behind it, then tuck in
+      arcX = Math.sin(Math.PI * Math.pow(u, 1.65)) * 1.0;
+      arcZ = Math.sin(Math.PI * Math.pow(u, 0.62)) * 0.65;
+      openAmt = Math.sin(Math.PI * u) * 0.75;
+    }
+    return { w, arcX, arcZ, openAmt };
   };
 
   useFrame((st) => {
@@ -211,14 +293,9 @@ export function ReaderAvatar({ position }: { position: V3 }) {
     startPose();
     if (posed.current) {
       moveHead(t);
-      const w = turnWeight(t);
-      // full lift on the return (the page is falling under the hand), half on
-      // the reach; zero at both ends, so the hold and pinch poses don't move
-      const c = pageClock(t);
-      const back = c >= PAGE_RELEASE && c < PAGE_RELEASE + 0.9;
-      const lift = Math.sin(Math.PI * Math.min(1, w)) * (back ? 1 : 0.5);
+      const { w, arcX, arcZ, openAmt } = turnPhase(t);
       if (w > 0) touchPage();
-      if (w > 0 || lastW.current > 0) arm(-1, w, lift);
+      if (w > 0 || lastW.current > 0) arm(-1, w, arcX, arcZ, openAmt);
       lastW.current = w;
       return;
     }
