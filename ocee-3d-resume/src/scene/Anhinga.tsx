@@ -123,7 +123,7 @@ function wingGeometry() {
   return g;
 }
 
-// Broad fan-shaped tail hanging downward behind the perch
+// Broad fan-shaped tail angled behind the bird, staying cleanly above the ground
 function tailGeometry() {
   const g = new THREE.PlaneGeometry(1, 1, 8, 4);
   const pos = g.attributes.position;
@@ -132,10 +132,10 @@ function tailGeometry() {
     const u = uv.getX(i) - 0.5; // -0.5 .. +0.5 across fan
     const t = 1 - uv.getY(i); // 0 root -> 1 tip
     const width = THREE.MathUtils.lerp(0.075, 0.28, Math.pow(t, 0.78));
-    const len = 0.38;
-    // gentle convex fan curve
-    const z = -t * len * 0.42 - Math.abs(u) * 0.025;
-    const y = -t * len * 0.91;
+    const len = 0.36;
+    // angled ~55 deg behind so tip stays above the grassy shore when standing on ground
+    const z = -t * len * 0.82 - Math.abs(u) * 0.025;
+    const y = -t * len * 0.57;
     pos.setXYZ(i, u * width, y, z);
   }
   g.computeVertexNormals();
@@ -198,29 +198,6 @@ function AnhingaBird({ at, scale }: { at: V3; scale: number }) {
     // individual tapered outer primary feathers at wingtips
     const primary = primaryGeometry();
 
-    // weathered cypress snag / driftwood perch anchored into the island bank
-    const snag = new THREE.TubeGeometry(
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.08, -0.06, -0.04),
-        new THREE.Vector3(-0.03, 0.22, -0.01),
-        new THREE.Vector3(0.0, 0.52, 0.0),
-      ]),
-      10,
-      0.052,
-      8,
-      false,
-    );
-    const fork = new THREE.TubeGeometry(
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.02, 0.28, -0.01),
-        new THREE.Vector3(-0.14, 0.42, -0.05),
-      ]),
-      6,
-      0.026,
-      7,
-      false,
-    );
-
     const keep = { keepColor: true };
     return {
       body,
@@ -228,8 +205,6 @@ function AnhingaBird({ at, scale }: { at: V3; scale: number }) {
       wing: wingGeometry(),
       tail: tailGeometry(),
       primary,
-      snag,
-      fork,
       mats: {
         body: new THREE.MeshStandardMaterial({ color: "#1a1f28", roughness: 0.62, userData: keep }),
         wing: new THREE.MeshStandardMaterial({
@@ -249,7 +224,6 @@ function AnhingaBird({ at, scale }: { at: V3; scale: number }) {
         tip: new THREE.MeshStandardMaterial({ color: "#141820", roughness: 0.7, side: THREE.DoubleSide, userData: keep }),
         bill: new THREE.MeshStandardMaterial({ color: "#e8a838", roughness: 0.45, userData: keep }),
         foot: new THREE.MeshStandardMaterial({ color: "#c9963b", roughness: 0.65, userData: keep }),
-        wood: new THREE.MeshStandardMaterial({ color: "#766253", roughness: 0.95, userData: keep }),
       },
     };
   }, []);
@@ -270,68 +244,61 @@ function AnhingaBird({ at, scale }: { at: V3; scale: number }) {
   const { mats } = parts;
   return (
     <group position={at} rotation={[0, facingSun, 0]} scale={scale} userData={{ dynamic: true }}>
-      {/* weathered cypress snag rising out of the island shore */}
-      <mesh geometry={parts.snag} material={mats.wood} />
-      <mesh geometry={parts.fork} material={mats.wood} />
+      {/* legs and webbed ochre feet standing directly on the island ground */}
+      {[-0.05, 0.05].map((x) => (
+        <group key={x} position={[x, 0, 0]}>
+          <mesh material={mats.body} position={[0, 0.1, -0.015]} rotation={[0.14, 0, 0]}>
+            <cylinderGeometry args={[0.012, 0.014, 0.21, 8]} />
+          </mesh>
+          <mesh material={mats.foot} position={[0, 0.008, 0.025]} scale={[0.036, 0.01, 0.054]}>
+            <sphereGeometry args={[1, 8, 6]} />
+          </mesh>
+        </group>
+      ))}
 
-      {/* perched anhinga on top of the snag */}
-      <group position={[0, 0.52, 0]}>
-        {/* legs and webbed ochre feet gripping the perch */}
-        {[-0.04, 0.04].map((x) => (
-          <group key={x} position={[x, 0, 0]}>
-            <mesh material={mats.body} position={[0, 0.06, -0.01]} rotation={[0.15, 0, 0]}>
-              <cylinderGeometry args={[0.011, 0.013, 0.13, 7]} />
-            </mesh>
-            <mesh material={mats.foot} position={[0, 0.005, 0.018]} scale={[0.032, 0.01, 0.045]}>
-              <sphereGeometry args={[1, 8, 6]} />
-            </mesh>
+      {/* upright tilted body */}
+      <group position={[0, 0.36, 0.01]} rotation={[0.22, 0, 0]}>
+        <mesh geometry={parts.body} material={mats.body} />
+
+        {/* long fanned black tail with buff-white tip angled cleanly above the ground */}
+        <mesh geometry={parts.tail} material={mats.tail} position={[0, -0.15, -0.045]} rotation={[0.05, 0, 0]} />
+
+        {/* long S-curved neck, sleek head and yellow dagger bill */}
+        <group ref={neckHead} position={[0, 0.22, 0.02]} rotation={[-0.2, 0, 0]}>
+          <mesh geometry={parts.neck} material={mats.body} />
+          {/* sleek dark head */}
+          <mesh material={mats.body} position={[0, 0.355, 0.068]} scale={[0.029, 0.026, 0.056]}>
+            <sphereGeometry args={[1, 12, 10]} />
+          </mesh>
+          {/* long sharp yellow-orange dagger bill pointing forward into the sun */}
+          <mesh material={mats.bill} position={[0, 0.352, 0.165]} rotation={[Math.PI / 2 - 0.08, 0, 0]}>
+            <coneGeometry args={[0.014, 0.135, 8]} />
+          </mesh>
+        </group>
+
+        {/* wide spread wings drying in the sun, silver-streaked coverts facing forward */}
+        {[1, -1].map((s) => (
+          <group
+            key={s}
+            ref={s > 0 ? leftWing : rightWing}
+            position={[s * 0.065, 0.11, -0.01]}
+            rotation={[0, 0, s * 0.06]}
+          >
+            <group scale={[s, 1, 1]}>
+              <mesh geometry={parts.wing} material={mats.wing} />
+              {/* fingered outer primaries */}
+              {[0, 1, 2, 3, 4].map((f) => (
+                <mesh
+                  key={f}
+                  geometry={parts.primary}
+                  material={mats.tip}
+                  position={[0.61 - f * 0.024, -0.02 - f * 0.036, 0.035 - f * 0.008]}
+                  rotation={[0, 0, 0.12 - f * 0.18]}
+                />
+              ))}
+            </group>
           </group>
         ))}
-
-        {/* upright tilted body */}
-        <group position={[0, 0.26, 0.01]} rotation={[0.24, 0, 0]}>
-          <mesh geometry={parts.body} material={mats.body} />
-
-          {/* long fanned black tail with buff-white tip hanging behind the perch */}
-          <mesh geometry={parts.tail} material={mats.tail} position={[0, -0.17, -0.04]} rotation={[-0.12, 0, 0]} />
-
-          {/* long S-curved neck, sleek head and yellow dagger bill */}
-          <group ref={neckHead} position={[0, 0.22, 0.02]} rotation={[-0.22, 0, 0]}>
-            <mesh geometry={parts.neck} material={mats.body} />
-            {/* sleek dark head */}
-            <mesh material={mats.body} position={[0, 0.355, 0.068]} scale={[0.029, 0.026, 0.056]}>
-              <sphereGeometry args={[1, 12, 10]} />
-            </mesh>
-            {/* long sharp yellow-orange dagger bill pointing forward into the sun */}
-            <mesh material={mats.bill} position={[0, 0.352, 0.165]} rotation={[Math.PI / 2 - 0.08, 0, 0]}>
-              <coneGeometry args={[0.014, 0.135, 8]} />
-            </mesh>
-          </group>
-
-          {/* wide spread wings drying in the sun, silver-streaked coverts facing forward */}
-          {[1, -1].map((s) => (
-            <group
-              key={s}
-              ref={s > 0 ? leftWing : rightWing}
-              position={[s * 0.065, 0.11, -0.01]}
-              rotation={[0, 0, s * 0.06]}
-            >
-              <group scale={[s, 1, 1]}>
-                <mesh geometry={parts.wing} material={mats.wing} />
-                {/* fingered outer primaries */}
-                {[0, 1, 2, 3, 4].map((f) => (
-                  <mesh
-                    key={f}
-                    geometry={parts.primary}
-                    material={mats.tip}
-                    position={[0.61 - f * 0.024, -0.02 - f * 0.036, 0.035 - f * 0.008]}
-                    rotation={[0, 0, 0.12 - f * 0.18]}
-                  />
-                ))}
-              </group>
-            </group>
-          ))}
-        </group>
       </group>
     </group>
   );

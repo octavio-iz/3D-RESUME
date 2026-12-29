@@ -1751,8 +1751,8 @@ export function Swamp() {
           <Cypress at={[x + 2, 0, z + 1.2]} h={h * 0.75} />
         </group>
       ))}
-      {/* anhinga drying its wings toward the sun on a back hammock island (day/dawn only) */}
-      {light.lamps === 0 && <Anhinga at={[5.6, 0, -31.2]} />}
+      {/* anhinga drying its wings toward the sun on the ground of the back-left hammock island (day/dawn only) */}
+      {light.lamps === 0 && <Anhinga at={[-11.4, -0.04, -35.2]} />}
       <SawgrassField clumps={clumps} />
       {/* lily pads + flowers, instanced */}
       <Instanced
