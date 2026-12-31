@@ -517,10 +517,14 @@ const BUMP: Record<Surface, number> = {
 // Capture the sun's cast-shadow factor from Three.js's existing shadow fetch
 // so B5 never calls getShadow() twice (keeps compile time and phone cost low).
 const LIGHTS_BEGIN =
-  "surfCastSh = 1.0;\n" +
+  "surfCastSh = 1.0;\nfloat sunSh = 1.0;\n" +
   THREE.ShaderChunk.lights_fragment_begin.replace(
     "directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadows[ i ].shadowMapSize, directionalLightShadows[ i ].shadowIntensity, directionalLightShadows[ i ].shadowBias, directionalLightShadows[ i ].shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;",
     "float _dSh = ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadows[ i ].shadowMapSize, directionalLightShadows[ i ].shadowIntensity, directionalLightShadows[ i ].shadowBias, directionalLightShadows[ i ].shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;\n\t\tdirectLight.color *= _dSh;\n\t\tif ( UNROLLED_LOOP_INDEX == 0 ) surfCastSh = _dSh;",
+  )
+  .replace(
+    "directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;",
+    "float _sh = ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;\n\t\tdirectLight.color *= _sh;\n\t\tif ( UNROLLED_LOOP_INDEX == 0 ) sunSh = _sh;",
   )
   // The murals sit out the travelling sun sweep (Ocee, Dec 21). It swings round
   // to their wall mid-move, and the flat light steps below turned that into a
@@ -529,7 +533,7 @@ const LIGHTS_BEGIN =
   // came through the roof and grew a pale disc around the lamp's light.
   .replace(
     "getDirectionalLightInfo( directionalLight, directLight );",
-    "getDirectionalLightInfo( directionalLight, directLight );\n\t\tif ( UNROLLED_LOOP_INDEX == NUM_DIR_LIGHTS - 1 && ( uSurfNoSweep > 0.5 || sweepBlocked( vSWPos ) ) ) directLight.color = vec3( 0.0 );",
+    "getDirectionalLightInfo( directionalLight, directLight );\n\t\tif ( UNROLLED_LOOP_INDEX == NUM_DIR_LIGHTS - 1 && ( uSurfNoSweep > 0.5 || sweepBlocked( vSWPos ) ) ) directLight.color = vec3( 0.0 );\n\t\tif ( UNROLLED_LOOP_INDEX == NUM_DIR_LIGHTS - 1 ) directLight.color *= sunSh;",
   );
 
 // Patches a material in place. Safe to call more than once.
