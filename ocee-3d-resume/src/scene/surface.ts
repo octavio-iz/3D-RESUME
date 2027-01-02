@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { glNum, glVec, lampCode, light } from "./daylight";
+import { FRONT } from "./palette";
 
 // Real-looking surfaces without image downloads. Every standard material in the
 // scene gets a small shader patch that reads one tiny generated noise texture
@@ -314,6 +315,71 @@ surfK = uSurfKind;
 }
 `;
 
+// Trial (Ocee, Jan 2): three ways to shade the studio behind the door, in place
+// of the big pen lines. ?shade=pen | pencil | soft opens one on a trial link.
+const SHADE =
+  typeof window !== "undefined" ? (/[?&]shade=(pen|pencil|soft)\b/.exec(window.location.search)?.[1] ?? "") : "";
+// Shared by the three: where a surface point lies on its own plane, in metres,
+// and how dark the room naturally is there (walls meeting, under the desk, near
+// the floor), so the texture gathers where real shade would.
+const STUDIO_COMMON = /* glsl */ `
+      vec3 rn = abs( normalize( vSWNrm ) );
+      vec2 rp = rn.y > max( rn.x, rn.z ) ? vSWPos.xz : ( rn.x > rn.z ? vSWPos.zy : vSWPos.xy );
+      float corner = 0.0;
+      if ( rn.x < 0.7 ) corner = max( corner, max( exp( - ( vSWPos.x - 0.15 ) * 2.6 ), exp( - ( 3.35 - vSWPos.x ) * 2.6 ) ) );
+      if ( rn.y < 0.7 ) corner = max( corner, exp( - vSWPos.y * 3.2 ) );
+      if ( rn.z < 0.7 ) corner = max( corner, exp( - ( vSWPos.z + 0.7 ) * 3.0 ) );
+      float under = ( 1.0 - smoothstep( 0.55, 0.74, vSWPos.y ) ) * smoothstep( 0.75, 1.05, vSWPos.x ) * ( 1.0 - smoothstep( 2.0, 2.35, vSWPos.x ) ) * ( 1.0 - smoothstep( -0.1, 0.35, vSWPos.z ) );
+      float dark = clamp( 0.3 + 0.55 * corner + 0.4 * under, 0.0, 1.0 ) * ( 1.0 - smoothstep( 0.05, 0.3, lum ) );
+`;
+const STUDIO_SHADE: Record<string, string> = {
+  // fine nib: strokes about 8 mm apart, short, tapering, second set only in the dark
+  pen: /* glsl */ `
+      vec2 a1 = vec2( dot( rp, vec2( 0.809, 0.588 ) ), dot( rp, vec2( -0.588, 0.809 ) ) );
+      vec2 a2 = vec2( dot( rp, vec2( 0.934, -0.358 ) ), dot( rp, vec2( 0.358, 0.934 ) ) );
+      float wob = ( texture2D( uSurfNoise, rp * 0.7 ).g - 0.5 ) * 1.6;
+      float q1 = a1.x * 125.0 + wob, q2 = a2.x * 125.0 - wob;
+      float f1 = fwidth( a1.x ) * 125.0, f2 = fwidth( a2.x ) * 125.0;
+      // each stroke starts, swells and ends on its own
+      float r1 = hash2( vec2( floor( q1 ), 3.0 ) ), r2 = hash2( vec2( floor( q2 ), 9.0 ) );
+      float s1 = smoothstep( 0.0, 0.35, 0.5 - abs( fract( a1.y * 5.0 + r1 * 7.0 ) - 0.5 ) );
+      float s2 = smoothstep( 0.0, 0.35, 0.5 - abs( fract( a2.y * 5.0 + r2 * 7.0 ) - 0.5 ) );
+      float w1 = 0.17 * s1, w2 = 0.15 * s2;
+      float l1 = ( 1.0 - smoothstep( w1 - f1 * 0.7, w1 + f1 * 0.7, abs( fract( q1 ) - 0.5 ) ) ) * s1;
+      float l2 = ( 1.0 - smoothstep( w2 - f2 * 0.7, w2 + f2 * 0.7, abs( fract( q2 ) - 0.5 ) ) ) * s2;
+      // too far or too slanted to draw: their average tone instead
+      l1 = mix( l1, 0.2, smoothstep( 0.35, 0.7, f1 ) );
+      l2 = mix( l2, 0.2, smoothstep( 0.35, 0.7, f2 ) );
+      float amt = l1 * ( 0.1 + 0.3 * dark ) + l2 * smoothstep( 0.45, 0.95, dark ) * 0.2;
+`,
+  // pencil: no separate lines, a slanted graphite grain
+  pencil: /* glsl */ `
+      vec2 a1 = vec2( dot( rp, vec2( 0.809, 0.588 ) ), dot( rp, vec2( -0.588, 0.809 ) ) );
+      float g1 = texture2D( uSurfNoise, vec2( a1.x * 21.0, a1.y * 3.2 ) ).r;
+      float g2 = texture2D( uSurfNoise, vec2( a1.x * 13.0 + 0.37, a1.y * 1.9 + 0.61 ) ).r;
+      float tooth = texture2D( uSurfNoise, rp * 11.0 ).r;
+      float patchy = texture2D( uSurfNoise, rp * 0.45 ).g;
+      float gr = smoothstep( 0.3, 0.72, g1 * 0.42 + g2 * 0.28 + tooth * 0.3 );
+      float amt = ( 0.06 + gr * 0.62 ) * dark * ( 0.75 + 0.5 * patchy );
+`,
+  // no strokes: shade that deepens into the corners, on faintly uneven plaster
+  soft: /* glsl */ `
+      float mott = texture2D( uSurfNoise, rp * 0.5 ).g - 0.5;
+      float tooth = texture2D( uSurfNoise, rp * 2.6 ).r - 0.5;
+      float amt = clamp( ( dark - 0.22 ) * 0.78 + mott * 0.1 + tooth * 0.12 * ( 0.4 + dark ), 0.0, 0.6 );
+`,
+};
+const studioShade = STUDIO_SHADE[SHADE]
+  ? /* glsl */ `
+    if ( vSWPos.x > 0.1 && vSWPos.x < 3.4 && vSWPos.y < 3.39 && vSWPos.z > -0.8 &&
+         // ...up to the front wall, and the sides of the doorway seen past it
+         vSWPos.z < ( abs( vSWNrm.x ) > 0.7 && vSWPos.x < 1.8 ? ${glNum(FRONT + 0.25)} : ${glNum(FRONT - 0.02)} ) ) {
+${STUDIO_COMMON}${STUDIO_SHADE[SHADE]}
+      reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, vec3( 0.03, 0.02, 0.065 ), clamp( amt, 0.0, 0.6 ) );
+      hFade = 0.0; // the big lines stay outside
+    }`
+  : "";
+
 // Gouache light: the direct sun snaps to three flat value steps and the
 // shade side is cooled toward lavender, as in Moebius's flat colour planes. Measured on the light reaching the surface (not its colour),
 // so dark paint isn't mistaken for shadow. On desktop, the deepest shade
@@ -376,7 +442,7 @@ const FRAG_TOON = /* glsl */ `
   // fine parallel nib strokes in shade, asymmetric cross-hatch only in deepest shade.
   if ( surfK != 12 && surfK != 11 && surfK != 13 && surfK != 14 ) {
     float camD = length( cameraPosition - vSWPos );
-    float hFade = 1.0 - smoothstep( 9.0, 20.0, camD );
+    float hFade = 1.0 - smoothstep( 9.0, 20.0, camD );${studioShade}
     if ( hFade > 0.01 ) {
       float hp1 = ( vSWPos.x * 0.9 + vSWPos.y * 0.65 - vSWPos.z * 0.8 ) * 22.0;
       float hw1 = fwidth( hp1 );
